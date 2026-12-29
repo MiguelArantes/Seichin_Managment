@@ -1,5 +1,5 @@
 import * as db from "../data/repository.js";
-import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,generateMissingDebts,createMonthlyDebts,createAnnualDebts,applyPayment,graduationAlerts,birthdays,recordGraduation,saveSchedule,registerEnrollmentEvent} from "../domain/dojo.js";
+import {MODALITIES,AGE_GROUPS,ageGroup,ageOn,money,datePT,dashboardData,generateMissingDebts,createMonthlyDebts,createAnnualDebts,applyPayment,graduationAlerts,birthdays,recordGraduation,saveSchedule,registerEnrollmentEvent} from "../domain/dojo.js";
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,chooseSharedWorkbook,pickerConfigured} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 
@@ -37,9 +37,23 @@ async function render(root){
 }
 async function dashboardView(){
  const d=await dashboardData();
- const [alerts,bday]=await Promise.all([graduationAlerts(),birthdays()]);
+ const [alerts,bday,students,attendance]=await Promise.all([graduationAlerts(),birthdays(),db.all("students"),db.all("attendance")]);
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
+ const recent=attendance.filter(a=>new Date(a.date+"T00:00:00")>=cutoff);
+ const presentIds=new Set(recent.map(a=>a.studentId));
+ const activeStudents=students.filter(s=>s.status!=="inactive");
+ const presentCount=presentIds.size;
  const notices = "<section class=\"panel\"><h2>Aniversários próximos</h2>"+bday.slice(0,8).map(s=>"<article class=\"list-row\"><div><strong>"+esc(s.name)+"</strong><small>"+datePT(s.next.toISOString().slice(0,10))+"</small></div><strong>"+(s.days===0?"Hoje":s.days+" dias")+"</strong></article>").join("")+"</section><section class=\"panel\"><h2>Graduações a acompanhar · mais de 9 meses</h2>"+alerts.map(a=>"<article class=\"list-row\"><div><strong>"+esc(a.student.name)+"</strong><small>"+esc(a.modality)+" · Última graduação: "+datePT(a.lastDate)+"</small></div><strong>"+a.days+" dias</strong></article>").join("")+"</section>";
- return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid"><article class="kpi"><div class="kpi-name">Total</div><div class="kpi-pair"><div><strong>${new Set((await db.all("attendance")).filter(a=>new Date(a.date+"T00:00:00")>=new Date(Date.now()-30*86400000)).map(a=>a.studentId)).size}</strong><small>Ativos · 30 dias</small></div><div><strong>${d.total}</strong><small>Inscritos</small></div></div></article>${d.modalities.map(m=>`<article class="kpi"><div class="kpi-name">${m.name}</div><div class="kpi-pair"><div><strong>${m.active}</strong><small>Ativos · 30 dias</small></div><div><strong>${m.enrolled}</strong><small>Inscritos</small></div></div></article>`).join("")}</section>${notices}<section class="panel"><h2>Atalhos</h2><div class="quick-actions"><button class="button primary" data-go="students">Adicionar aluno</button><button class="button secondary" data-go="attendance">Registar presença</button><button class="button secondary" data-go="finance">Registar pagamento</button></div></section>`;
+ const totalCard=`<article class="kpi"><div class="kpi-name">Total</div><div class="kpi-pair"><div><strong>${presentCount}</strong><small>Presentes</small></div><div><strong>${activeStudents.length}</strong><small>Ativos</small></div></div></article>`;
+ const modalityCards=d.modalities.map(m=>`<article class="kpi"><div class="kpi-name">${m.name}</div><div class="kpi-pair"><div><strong>${m.active}</strong><small>Presentes</small></div><div><strong>${m.enrolled}</strong><small>Ativos</small></div></div></article>`).join("");
+ const ageRanges=["3–5","6–8","9–12","13–17","18+"];
+ const ageCards=ageRanges.map(range=>{
+  const group=activeStudents.filter(s=>ageGroup(ageOn(today(),s.birthDate))===range);
+  const groupIds=new Set(group.map(s=>s.id));
+  const present=new Set(recent.filter(a=>groupIds.has(a.studentId)).map(a=>a.studentId));
+  return `<article class="kpi"><div class="kpi-name">${range} anos</div><div class="kpi-pair"><div><strong>${present.size}</strong><small>Presentes</small></div><div><strong>${group.length}</strong><small>Ativos</small></div></div></article>`;
+ }).join("");
+ return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${totalCard}${modalityCards}</section><section class="kpi-grid age-kpi-grid">${ageCards}</section>${notices}`;
 }
 async function studentsView(){
  const students=await db.all("students");
