@@ -67,6 +67,8 @@ O fixture inclui alunos com múltiplas modalidades, contactos secundários, dife
 - [ ] Confirmar alertas para mais de nove meses sem graduação.
 
 ### Google e permissões
+- [ ] Criar um workbook novo e confirmar que todas as folhas e colunas definidas em `src/integrations/google/schema.js` são geradas, incluindo `InscricoesAlunos` e `data_inscricao`.
+- [ ] Num workbook de teste já existente, acrescentar temporariamente um campo de teste ao schema e confirmar que a sincronização insere a coluna antes de `apagado` e `sync_atualizado_em`, sem perder dados; depois remover o campo de teste do código.
 - [ ] Proprietário cria workbook de teste e confirmar os cabeçalhos, incluindo `data_inscricao`.
 - [ ] Proprietário cria/edita/elimina registos e confirma sincronização.
 - [ ] Utilizador não proprietário com permissão Google de editor abre a app: deve ficar em modo de consulta e não enviar alterações.
