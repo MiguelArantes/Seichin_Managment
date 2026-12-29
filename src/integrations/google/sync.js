@@ -49,7 +49,7 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
    if(readOnly)throw new Error('A ficha de aluno precisa de atualização pelo proprietário.');
    const sheetId=existing.get(name).sheetId;
    await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{insertDimension:{range:{sheetId,dimension:"COLUMNS",startIndex:14,endIndex:18},inheritFromBefore:false}}]})});
-   await api(sheetUrl(spreadsheetId,name,"O1:Q1")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[["numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao"]]})});
+   await api(sheetUrl(spreadsheetId,name,"O1:R1")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[["numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao"]]})});
    actual.splice(14,0,"numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao");
   }
   // Migrate workbooks that already contain the three student identification columns.
