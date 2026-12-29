@@ -29,9 +29,9 @@ export async function generateMissingDebts(now=new Date()){
    cursor.setMonth(cursor.getMonth()+1);
   }
  }
- // A renovação anual é preparada em dezembro para o ano seguinte.
- if(now.getMonth()===11){
-  const year=String(now.getFullYear()+1);
+ // Em dezembro prepara o ano seguinte; em janeiro (ou depois) recupera a renovação desse ano caso a app não tenha sido aberta em dezembro.
+ {
+  const year=String(now.getMonth()===11?now.getFullYear()+1:now.getFullYear());
   for(const s of students.filter(x=>x.status!=="inactive")){
    if(!debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===year)){
     const d=await put("debts",{studentId:s.id,kind:"annual",period:year,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
