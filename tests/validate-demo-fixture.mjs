@@ -29,4 +29,6 @@ assert.equal(data.students.length, 20);
 assert.equal(data.attendance.length, 120);
 assert.equal(data.events.length, 5);
 assert.equal(data.schedules.length, 8);
+assert.ok(data.students.every(row => "karateAssociationNumber" in row && "jiuJitsuAssociationNumber" in row));
+assert.ok(data.payments.every(row => ["Dinheiro","Transferência","MB Way","Outro"].includes(row.method)));
 console.log("Demo fixture OK:", data.students.length, "students,", data.attendance.length, "attendance records,", data.debts.length, "debts.");
