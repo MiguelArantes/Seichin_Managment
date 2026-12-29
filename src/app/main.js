@@ -1,6 +1,5 @@
-// Load the application dynamically so module-resolution and startup errors are visible
-// instead of leaving the static "A iniciar aplicação…" screen forever.
-const BUILD_VERSION="debug-20261229-1600";
+// Inicia a aplicação através do módulo principal.
+const BUILD_VERSION="debug-20261229-1935";
 const root=document.querySelector("#app");
 const showStartupError=error=>{
  console.error("Seichin Dojo startup failed",error);
@@ -10,12 +9,8 @@ const showStartupError=error=>{
  root.querySelector("#retry-start").addEventListener("click",()=>location.reload());
 };
 try{
- const [{renderShell},{generateMissingDebts}]=await Promise.all([
-  import("./shell.js?v=debug-20261229-1600"),
-  import("../domain/dojo.js?v=debug-20261229-1600")
- ]);
+ const {renderShell}=await import("./shell.js?v="+BUILD_VERSION);
  renderShell(root);
- generateMissingDebts().catch(error=>console.error("Debt catch-up failed",error));
 }catch(error){showStartupError(error);}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
  window.addEventListener("load",async()=>{
