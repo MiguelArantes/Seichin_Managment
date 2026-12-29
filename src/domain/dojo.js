@@ -13,12 +13,12 @@ export async function dashboardData(){
 async function consumeCredit(studentId){
  const key="credit:"+studentId,credit=await get("settings",key);if(!credit?.credit)return;
  let left=Number(credit.credit);
- const debts=(await all("debts")).filter(d=>d.studentId===studentId&&d.status!=="paid").sort((a,b)=>a.period.localeCompare(b.period));
+ const debts=(await all("debts")).filter(d=>d.studentId===studentId&&!["paid","annulled"].includes(d.status)).sort((a,b)=>a.period.localeCompare(b.period));
  for(const d of debts){if(left<=0)break;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,left);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);left-=applied;}
  await put("settings",{...credit,credit:left});
 }
 function activeOnDate(events,studentId,date){
- const ordered=events.filter(e=>e.studentId===studentId&&e.eventType!=="cancellation"||e.studentId===studentId&&e.eventType==="cancellation").sort((a,b)=>(a.effectiveDate||a.eventDate||"").localeCompare(b.effectiveDate||b.eventDate||""));
+ const ordered=events.filter(e=>e.studentId===studentId).sort((a,b)=>(a.effectiveDate||a.eventDate||"").localeCompare(b.effectiveDate||b.eventDate||""));
  let active=false;
  for(const event of ordered){const effective=event.effectiveDate||event.eventDate||"";if(effective>date)break;active=event.eventType!=="cancellation";}
  return active;
