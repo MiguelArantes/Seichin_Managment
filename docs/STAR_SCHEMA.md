@@ -1,6 +1,6 @@
 # Seichin Dojo — Star Schema (proposta inicial auditada)
 
-**Estado:** proposta para validação funcional antes de qualquer migração ou alteração da sincronização.  
+**Estado:** proposta atualizada para incluir o histórico de inscrições no dojo; regras financeiras de períodos parciais ainda por validar.  
 **Fonte:** auditoria do código atual da branch main (formulários, operações, regras de domínio e repositório IndexedDB).  
 **Princípio obrigatório:** todas as relações são feitas por IDs. Nomes, emails, datas apresentadas e descrições nunca são chaves de relacionamento.
 
@@ -80,6 +80,17 @@ A aplicação atual define **Karate, Jiu-Jitsu e Defesa Pessoal**. Os nomes são
 | tipo_aula_id | ID estável |
 | designacao | Designação. Valores oficiais: **3–5**, **6–8**, **9–12**, **13–17**, **18+**, **13+** e **Todos**. Os escalões 13–17 e 18+ são opções específicas; 13+ é uma opção adicional que agrega alunos a partir dos 13 anos. **Todos** representa uma aula sem restrição de escalão etário. |
 
+### DimTipoEventoInscricao
+
+**Grão:** um tipo de acontecimento no ciclo de vida da inscrição do aluno.
+
+| Campo | Descrição |
+|---|---|
+| tipo_evento_inscricao_key | Chave substituta |
+| tipo_evento | Inscrição inicial, renovação ou cancelamento |
+
+Os tipos descrevem acontecimentos, não o estado atual do aluno. Uma renovação inicia um novo período de inscrição; um cancelamento termina o período ativo na data efetiva registada.
+
 ### DimEvento
 
 **Grão:** uma linha por evento.
@@ -119,6 +130,25 @@ A aplicação atual define **Karate, Jiu-Jitsu e Defesa Pessoal**. Os nomes são
 **Origem atual:** attendance: id, studentId, date, modality, group. A modalidade identifica Karate, Jiu-Jitsu ou Defesa Pessoal; o tipo de aula identifica o escalão etário ou Todos.
 
 **Nota:** a opção **Todos** é um valor funcional explícito (a aula destina-se a todos os escalões), não deve ser confundida com um valor em falta/desconhecido. **Limite identificado:** o formulário atual não guarda um ID de aula, instrutor ou horário específico. A data permite derivar o dia da semana. Não criar estes relacionamentos artificialmente.
+
+### FactInscricaoAluno
+
+**Grão:** um acontecimento do ciclo de vida da inscrição de um aluno no dojo (inscrição inicial, renovação ou cancelamento).
+
+| Campo | Tipo |
+|---|---|
+| evento_inscricao_id | PK; ID operacional do acontecimento |
+| aluno_key | FK DimAluno |
+| data_evento_key | FK DimData; data em que o acontecimento foi registado/produziu efeito |
+| tipo_evento_inscricao_key | FK DimTipoEventoInscricao |
+| ano_inscricao | Ano de inscrição/renovação a que o acontecimento se refere |
+| data_inicio_efetiva | Início do período de inscrição, quando aplicável |
+| data_fim_efetiva | Fim do período de inscrição, quando aplicável |
+| quantidade_eventos | Medida, valor 1 |
+
+**Origem operacional proposta:** `student_enrollment_events` (a criar). Cada renovação é um novo acontecimento, nunca uma sobrescrita da inscrição anterior. O cancelamento fica registado como acontecimento separado, com a data efetiva do fim. Os períodos ativos podem ser reconstruídos pela sequência de acontecimentos; não se inferem meses de atividade apenas a partir do estado atual do aluno.
+
+**Utilização analítica:** contar novas inscrições, renovações e cancelamentos; analisar retenção e duração dos períodos de inscrição; cruzar com FactDivida e FactPagamento. A dimensão aluno mantém o estado atual, mas não substitui este histórico.
 
 ### FactInscricaoEvento
 
@@ -220,6 +250,10 @@ erDiagram
   DIM_MODALIDADE ||--o{ FACT_PRESENCA : modalidade_key
   DIM_GRUPO_ETARIO ||--o{ FACT_PRESENCA : tipo_aula_key
 
+  DIM_ALUNO ||--o{ FACT_INSCRICAO_ALUNO : aluno_key
+  DIM_DATA ||--o{ FACT_INSCRICAO_ALUNO : data_evento_key
+  DIM_TIPO_EVENTO_INSCRICAO ||--o{ FACT_INSCRICAO_ALUNO : tipo_evento_inscricao_key
+
   DIM_ALUNO ||--o{ FACT_INSCRICAO_EVENTO : aluno_key
   DIM_EVENTO ||--o{ FACT_INSCRICAO_EVENTO : evento_key
   DIM_DATA ||--o{ DIM_EVENTO : data_evento_key
@@ -244,7 +278,7 @@ Estes dados têm de continuar guardados, mesmo que não sejam factos analíticos
 
 | Entidade operacional | Conteúdo atual |
 |---|---|
-| students | Dados pessoais, contactos, modalidades, estado, mensalidade, anuidade e notas |
+| students | Dados pessoais, contactos, modalidades, estado atual, mensalidade, anuidade e notas |\n| student_enrollment_events | Histórico de inscrição inicial, renovação e cancelamento, com datas efetivas e ano de inscrição (tabela operacional proposta) |
 | attendance | Presença por aluno, data, modalidade e grupo |
 | events | Nome, tipo, modalidade, data, local e notas |
 | registrations | Relação aluno-evento e indicador de presença |
@@ -271,7 +305,7 @@ Estas são diferenças entre o que existe hoje no código e um modelo com relaç
 6. **Modalidades do aluno:** guardadas como array, sem tabela de associação nem histórico temporal.
 7. **Tipos de aula:** existem no fluxo de presenças e horários como escalões etários, incluindo a opção Todos (sem escalão específico). O código atual tem uma lista desatualizada/incompatível com a definição funcional do dojo; deve ser corrigida para os escalões oficiais e incluir Todos. Não tratar isto como uma funcionalidade em falta.
 8. **Cópias automáticas:** os backups estão em IndexedDB local, não numa tabela Google Sheets.
-9. **Schema Google atual:** a função de criação inicial de workbook tem cabeçalhos antigos e não corresponde integralmente aos campos atualmente usados pelo IndexedDB. A sincronização real usa a folha técnica Registos com payload JSON.
+9. **Inscrições no dojo:** o código atual não tem histórico operacional de inscrição inicial, renovação anual e cancelamento. O estado ativo/inativo do aluno não permite reconstruir períodos anteriores. É necessária a entidade `student_enrollment_events`.\n10. **Schema Google atual:** a função de criação inicial de workbook tem cabeçalhos antigos e não corresponde integralmente aos campos atualmente usados pelo IndexedDB. A sincronização ativa usa folhas por tabela; `Registos` é apenas fonte de migração histórica.
 
 As lacunas não são automaticamente novas funcionalidades. São pontos para decidir se devem continuar como estão ou se queres alterar a aplicação.
 
@@ -290,7 +324,7 @@ As lacunas não são automaticamente novas funcionalidades. São pontos para dec
 
 ## 8. Sequência de trabalho
 
-1. Validar este inventário funcional e resolver as lacunas assinaladas.
+1. Validar as regras de negócio de inscrição, renovação anual, cancelamento e cobrança em períodos parciais.
 2. Fechar o modelo operacional relacional (tabelas, colunas, tipos, PK/FK e regras).
 3. Fechar o Star Schema (grão e medidas de cada facto).
 4. Implementar o schema versionado no Google Sheets.
