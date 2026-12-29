@@ -9,6 +9,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 const nav=[["dashboard","Resumo"],["students","Alunos"],["attendance","Presenças"],["finance","Financeiro"],["events","Estágios e competições"],["graduations","Graduações"],["schedules","Horários"],["management","Gestão"]];
 window.addEventListener("online",()=>runSync());
+window.addEventListener("focus",()=>runSync());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")runSync();});
+window.setInterval(()=>runSync(),60000);
 window.addEventListener("seichin:data-changed",()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(),900);});
 async function runSync(){if(syncBusy||!googleToken||!navigator.onLine)return;syncBusy=true;const label=$("#sync-state");if(label)label.textContent="A guardar…";try{let meta=await db.get("meta","google");if(!meta?.spreadsheetId){const created=await findOrCreateDojoWorkbook();meta={id:"google",...created,connectedAt:new Date().toISOString()};await db.put("meta",meta);}const result=await syncWorkbook(meta.spreadsheetId,db);const status=$("#sync-status");if(status)status.textContent="Os teus dados estão atualizados.";const link=$("#sheet-link");if(link){link.href=result.url;link.classList.remove("hidden");}const top=$("#sync-state");if(top)top.textContent="Tudo atualizado";}catch(error){const status=$("#sync-status");if(status)status.textContent="Não foi possível atualizar agora. Vamos tentar novamente quando houver ligação.";const top=$("#sync-state");if(top)top.textContent="Por sincronizar";}finally{syncBusy=false;}}
 function layout(content){
