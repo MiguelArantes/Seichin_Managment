@@ -93,7 +93,7 @@ A migração deve ser versionada, idempotente e executada por fases:
 8. Validar contagens, IDs duplicados, FKs órfãs, somas financeiras e igualdade dos dados antes/depois.
 9. Só depois mudar os formulários e a sincronização para escrever o modelo normalizado.
 
-O Google Sheets deve espelhar as tabelas operacionais, com uma folha por tabela e IDs/FKs explícitos. O log append-only `Registos` continua separado e não deve ser substituído sem um protocolo de concorrência testado. A sincronização deve transportar IDs e validar a versão do schema; não reconstruir relações por nomes.
+O Google Sheets deve espelhar as tabelas operacionais, com uma folha por tabela e IDs/FKs explícitos. A implementação atual escreve diretamente nas folhas de cada entidade, usando colunas técnicas de eliminação lógica e timestamp. A folha antiga `Registos`, quando existe, é mantida apenas como fonte de migração histórica; não é o mecanismo ativo de sincronização. A sincronização deve transportar IDs e validar a estrutura das folhas; não reconstruir relações por nomes.
 
 ## Fora do âmbito desta implementação sem decisão explícita
 
