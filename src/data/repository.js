@@ -1,4 +1,5 @@
-const DB_NAME="seichin-dojo";
+export const DEMO_MODE=new URLSearchParams(location.search).get("demo")==="1";
+const DB_NAME=DEMO_MODE?"seichin-dojo-demo":"seichin-dojo";
 const DB_VERSION=5;
 export const TABLES=["students","studentEnrollments","attendance","events","registrations","debts","payments","schedules","graduations","settings","meta"];
 const QUEUE="syncQueue";
