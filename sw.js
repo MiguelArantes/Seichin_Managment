@@ -1,4 +1,4 @@
-const CACHE_NAME="seichin-dojo-shell-v23";
+const CACHE_NAME="seichin-dojo-shell-v24";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
 const NETWORK_FIRST=/\/(?:index\.html|src\/.*\.(?:js|css))$/;
 self.addEventListener("install",event=>{
