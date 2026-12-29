@@ -31,4 +31,8 @@ assert.equal(data.events.length, 5);
 assert.equal(data.schedules.length, 8);
 assert.ok(data.students.every(row => "karateAssociationNumber" in row && "jiuJitsuAssociationNumber" in row));
 assert.ok(data.payments.every(row => ["Dinheiro","Transferência","MB Way","Outro"].includes(row.method)));
+assert.ok(data.students.every(row => Array.isArray(row.classIds)), "Every demo student must carry habitual schedule IDs");
+const scheduleIds = new Set(data.schedules.map(row => row.id));
+assert.ok(data.students.every(row => row.classIds.every(id => scheduleIds.has(id))), "Student class assignments must reference existing schedules");
+assert.ok(data.attendance.every(row => !row.scheduleId || scheduleIds.has(row.scheduleId)), "Attendance schedule IDs must reference existing schedules");
 console.log("Demo fixture OK:", data.students.length, "students,", data.attendance.length, "attendance records,", data.debts.length, "debts.");
