@@ -41,7 +41,7 @@ async function ensureDataTabs(spreadsheetId){
    continue;
   }
   // Safe, additive header migration only. Never reorder or replace existing columns/data.
-  if(headers.slice(0,actual.length).some((h,i)=>h!==actual[i]))
+  if(actual.some((h,i)=>headers[i]!==h))
    throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
   if(actual.length<headers.length){
    const start=col(actual.length+1),end=col(headers.length);
