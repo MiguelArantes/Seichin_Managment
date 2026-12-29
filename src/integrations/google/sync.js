@@ -4,7 +4,7 @@ import {api} from "./client.js";
 // The final two columns are synchronization metadata, not business fields.
 const BASE_HEADERS={
  Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao"],
- Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],TiposAula:["id","designacao"],
+ Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],InscricoesAlunos:["id","aluno_id","tipo_evento","data_evento","data_efetiva","ano_inscricao","notas"],TiposAula:["id","designacao"],
  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
  Inscricoes:["id","evento_id","aluno_id","presente"],
@@ -97,6 +97,7 @@ function serialize(table,r){
  const v=(x)=>x??"";
  switch(table){
  case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[]),v(r.memberNumber),v(r.karateFederationNumber),v(r.jiuJitsuFederationNumber),v(r.enrollmentDate)];
+ case "studentEnrollments":return [r.id,v(r.studentId),v(r.eventType),v(r.eventDate),v(r.effectiveDate),v(r.enrollmentYear),v(r.notes)];
  case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date)];
  case "events":return [r.id,v(r.name),v(r.type),modalityId(r.modality),v(r.date),v(r.location),v(r.notes)];
  case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true];
@@ -113,6 +114,7 @@ function deserialize(table,row){
  const v=x=>x??"";
  switch(table){
  case "students":{let modalities=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities,memberNumber:v(row[14]),karateFederationNumber:v(row[15]),jiuJitsuFederationNumber:v(row[16]),enrollmentDate:v(row[17])};}
+ case "studentEnrollments":return {id,studentId:v(row[1]),eventType:v(row[2]),eventDate:v(row[3]),effectiveDate:v(row[4]),enrollmentYear:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),updatedAt:updatedAt(row)};
  case "events":return {id,name:v(row[1]),type:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),date:v(row[4]),location:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",updatedAt:updatedAt(row)};
@@ -126,7 +128,7 @@ function deserialize(table,row){
 }
 const LOCAL_ONLY_META_IDS=new Set(["google","backup-settings"]);
 const shouldSyncRecord=(table,record)=>table!=="meta"||!LOCAL_ONLY_META_IDS.has(record?.id);
-const SHEET_FOR={students:"Alunos",attendance:"Presencas",events:"Eventos",registrations:"Inscricoes",graduations:"Graduacoes",debts:"Dividas",payments:"Pagamentos",schedules:"Horarios",settings:"Configuracoes",meta:"Metadados"};
+const SHEET_FOR={students:"Alunos",studentEnrollments:"InscricoesAlunos",attendance:"Presencas",events:"Eventos",registrations:"Inscricoes",graduations:"Graduacoes",debts:"Dividas",payments:"Pagamentos",schedules:"Horarios",settings:"Configuracoes",meta:"Metadados"};
 async function writeRecord(spreadsheetId,table,item){
  const name=SHEET_FOR[table];if(!name)throw new Error(`Tabela sem folha de destino: ${table}`);
  const headers=SHEET_HEADERS[name],rows=await readSheet(spreadsheetId,name),index=idIndex(rows.values||[],item.recordId);
@@ -182,7 +184,7 @@ async function initializeTable(spreadsheetId,table,records){
 }
 export async function initializeWorkbookData(spreadsheetId,repository){
  await ensureDataTabs(spreadsheetId);
- const tables=["students","attendance","events","registrations","graduations","debts","payments","schedules","meta","settings"];
+ const tables=["students","studentEnrollments","attendance","events","registrations","graduations","debts","payments","schedules","meta","settings"];
  const snapshots=await Promise.all(tables.map(async t=>(await repository.all(t)).filter(record=>shouldSyncRecord(t,record))));
  let count=0;
  for(let i=0;i<tables.length;i++){count+=snapshots[i].length;await initializeTable(spreadsheetId,tables[i],snapshots[i]);}
