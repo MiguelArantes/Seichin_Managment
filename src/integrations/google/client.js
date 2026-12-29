@@ -92,14 +92,24 @@ export async function api(url,options={},retry=true){
  return data;
 }
 export async function findOrCreateDojoWorkbook(){
- const q=encodeURIComponent("name='Seichin Dojo' and mimeType='application/vnd.google-apps.folder' and trashed=false");
- const found=await api("https://www.googleapis.com/drive/v3/files?q="+q+"&fields=files(id,name)");
- let folder=found.files?.[0];
- if(!folder)folder=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo",mimeType:"application/vnd.google-apps.folder"})});
- const q2=encodeURIComponent("'"+folder.id+"' in parents and name='Seichin Dojo - Dados' and trashed=false");
- const existing=await api("https://www.googleapis.com/drive/v3/files?q="+q2+"&fields=files(id,name,mimeType)");
- let book=existing.files?.find(file=>file.mimeType==="application/vnd.google-apps.spreadsheet");
- if(!book)book=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo - Dados",mimeType:"application/vnd.google-apps.spreadsheet",parents:[folder.id]})});
+ // Primeiro procurar a folha pelo nome em todo o Drive. A existência da folha
+ // tem prioridade sobre a pasta: nunca criar outra só por estar fora da pasta esperada.
+ const bookQuery=encodeURIComponent("name='Seichin Dojo - Dados' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+ const booksResult=await api("https://www.googleapis.com/drive/v3/files?q="+bookQuery+"&pageSize=100&fields=files(id,name,mimeType,parents)");
+ const books=booksResult.files||[];
+ if(books.length>1)throw new Error("Encontrei mais do que uma folha chamada 'Seichin Dojo - Dados'. Para evitar escolher ou criar a folha errada, a criação foi interrompida. É necessário identificar a folha oficial.");
+ let folderId=books[0]?.parents?.[0]||"";
+ let book=books[0];
+ if(!book){
+  const folderQuery=encodeURIComponent("name='Seichin Dojo' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const foldersResult=await api("https://www.googleapis.com/drive/v3/files?q="+folderQuery+"&pageSize=100&fields=files(id,name,mimeType)");
+  const folders=foldersResult.files||[];
+  if(folders.length>1)throw new Error("Encontrei várias pastas chamadas 'Seichin Dojo'. Para evitar criar uma estrutura duplicada, a criação foi interrompida.");
+  let folder=folders[0];
+  if(!folder)folder=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo",mimeType:"application/vnd.google-apps.folder"})});
+  folderId=folder.id;
+  book=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo - Dados",mimeType:"application/vnd.google-apps.spreadsheet",parents:[folderId]})});
+ }
  const tabs=SHEET_HEADERS;
  const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}?fields=sheets.properties`);
  const titles=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));
@@ -111,5 +121,5 @@ export async function findOrCreateDojoWorkbook(){
   const range=encodeURIComponent(title+"!A1:"+last+"1");
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}/values/${range}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[headers]})});
  }
- return {folderId:folder.id,spreadsheetId:book.id,url:"https://docs.google.com/spreadsheets/d/"+book.id+"/edit"};
+ return {folderId,spreadsheetId:book.id,url:"https://docs.google.com/spreadsheets/d/"+book.id+"/edit"};
 }
