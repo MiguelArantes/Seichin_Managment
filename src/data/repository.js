@@ -25,7 +25,7 @@ export async function get(table,id){
 export async function put(table,value){
  const db=await openDatabase();
  const access=await new Promise((resolve,reject)=>{const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
- if(access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes alterar os dados do dojo.");
+ if(table!=="meta"&&access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes alterar os dados do dojo.");
  const now=new Date().toISOString(),record={...value,id:value.id||uuid(),updatedAt:now};
  return new Promise((resolve,reject)=>{
   const tx=db.transaction([table,QUEUE],"readwrite");
@@ -37,7 +37,7 @@ export async function put(table,value){
 export async function remove(table,id){
  const db=await openDatabase();
  const access=await new Promise((resolve,reject)=>{const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
- if(access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes eliminar dados do dojo.");
+ if(table!=="meta"&&access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes eliminar dados do dojo.");
  const now=new Date().toISOString();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction([table,QUEUE],"readwrite");
