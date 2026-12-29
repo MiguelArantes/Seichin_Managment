@@ -86,6 +86,24 @@ export async function grantFolderAccess(folderId,email,role){
 export async function revokeFolderAccess(folderId,permissionId){
  return api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions/"+encodeURIComponent(permissionId)+"?supportsAllDrives=true",{method:"DELETE"});
 }
+export async function alignSpreadsheetAccess(spreadsheetId,email,role){
+ if(!["reader","writer"].includes(role))throw new Error("Permissão inválida.");
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,role,type,permissionDetails,inheritedFrom)&supportsAllDrives=true");
+ const matches=(data.permissions||[]).filter(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase());
+ const direct=matches.find(p=>!(p.permissionDetails||[]).some(d=>d.inherited)||!p.inheritedFrom);
+ if(direct){
+  if(direct.role!==role)await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions/"+encodeURIComponent(direct.id)+"?supportsAllDrives=true",{method:"PATCH",body:JSON.stringify({role})});
+  return;
+ }
+ // Folder access is inherited by the spreadsheet; do not create a duplicate permission.
+ if(matches.length)return;
+ await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?sendNotificationEmail=true&fields=id,emailAddress,role,type",{method:"POST",body:JSON.stringify({type:"user",role,emailAddress:email})});
+}
+export async function removeSpreadsheetDirectAccess(spreadsheetId,email){
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,type,permissionDetails,inheritedFrom)&supportsAllDrives=true");
+ const direct=(data.permissions||[]).filter(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase()&&!(p.permissionDetails||[]).some(d=>d.inherited)&&!p.inheritedFrom);
+ for(const permission of direct)await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions/"+encodeURIComponent(permission.id)+"?supportsAllDrives=true",{method:"DELETE"});
+}
 export async function api(url,options={},retry=true){
  if(!accessToken)throw new Error("É necessário ligar a conta Google para sincronizar.");
  const response=await fetch(url,{...options,headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json",...(options.headers||{})}});
