@@ -350,4 +350,11 @@ window.addEventListener("appinstalled",()=>{
 async function exportBackup(){const data=await db.exportAll(),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="seichin-dojo-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);}
 async function importBackup(e){const file=e.target.files?.[0];if(!file)return;if(!confirm("Atenção: restaurar esta cópia substitui os dados operacionais locais actuais. As definições de ligação Google deste dispositivo serão preservadas. Foi exportada uma cópia de segurança automática antes da substituição. Continuar?")){e.target.value="";return;}try{await db.createAutomaticBackup("pre-import-"+Date.now());const result=await db.importAll(JSON.parse(await file.text()));alert("Cópia restaurada: "+result.records+" registos em "+result.tables+" tabelas. Os registos foram preparados para sincronização.");render($("#app"));}catch(err){alert("Erro ao importar: "+err.message);}e.target.value="";}
 async function restoreGoogleSession(){if(!googleConfigured()||!navigator.onLine)return;try{await loadGIS();await signInGoogle("");googleToken="active";const user=await googleUser();const meta=await db.get("meta","google");if(meta){meta.currentUserEmail=user.email;await db.put("meta",meta);}await runSync();}catch{}}
-export function renderShell(root){render(root);checkDebtGeneration();restoreGoogleSession();}
+export function renderShell(root){
+ render(root).catch(error=>{
+  console.error("Seichin Dojo failed to render",error);
+  root.innerHTML='<main class="boot"><span class="brand">SEICHIN DOJO</span><p>Não foi possível iniciar a aplicação.</p><p class="hint">Verifica a ligação e tenta atualizar a página. Se o problema continuar, contacta o responsável pela aplicação.</p></main>';
+ });
+ checkDebtGeneration().catch(error=>console.error("Debt generation failed",error));
+ restoreGoogleSession();
+}
