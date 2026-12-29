@@ -1,5 +1,5 @@
 const DB_NAME="seichin-dojo";
-const DB_VERSION=3;
+const DB_VERSION=4;
 export const TABLES=["students","attendance","events","registrations","debts","payments","schedules","graduations","settings","meta"];
 const QUEUE="syncQueue";
 let dbPromise;
@@ -9,7 +9,7 @@ export function openDatabase(){
  if(dbPromise)return dbPromise;
  dbPromise=new Promise((resolve,reject)=>{
   const request=indexedDB.open(DB_NAME,DB_VERSION);
-  request.onupgradeneeded=()=>{const db=request.result;for(const name of [...TABLES,QUEUE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:"id"});};
+  request.onupgradeneeded=()=>{const db=request.result;for(const name of [...TABLES,QUEUE,"backups"])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:"id"});};
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
  });
  return dbPromise;
@@ -70,5 +70,7 @@ export async function applySyncedDelete(table,id){
  return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
 }
 export async function exportAll(){const result={version:1,exportedAt:new Date().toISOString(),data:{}};for(const table of TABLES)result.data[table]=await all(table);return result;}
+export async function createAutomaticBackup(id){const snapshot=await exportAll();const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction("backups","readwrite");tx.objectStore("backups").put({id,createdAt:new Date().toISOString(),snapshot});tx.oncomplete=()=>resolve({id,createdAt:snapshot.exportedAt});tx.onerror=()=>reject(tx.error);});}
+export async function getAutomaticBackup(id){const db=await openDatabase();return new Promise((resolve,reject)=>{const req=db.transaction("backups","readonly").objectStore("backups").get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
 export async function importAll(payload){if(!payload?.data)throw new Error("Ficheiro de cópia inválido.");for(const table of TABLES)for(const row of payload.data[table]||[])await put(table,row);}
 export {uuid};
