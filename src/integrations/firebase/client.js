@@ -4,6 +4,7 @@
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFunctions} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 
 export const firebaseConfig={
  apiKey:"AIzaSyALdI7vDWVnNBtG9Lxi-6WRaxWM3ZdNByU",
@@ -15,6 +16,7 @@ export const firebaseConfig={
 };
 export const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
 export const auth=getAuth(app);
+export const functions=getFunctions(app,"europe-west1");
 export const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
