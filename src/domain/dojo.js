@@ -28,19 +28,28 @@ export async function generateMissingDebts(now=new Date()){
    }
    cursor.setMonth(cursor.getMonth()+1);
   }
-  const firstYear=joined.getFullYear();
-  for(let year=firstYear;year<=now.getFullYear();year++){
-   const period=String(year);
-   if(!debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period)){
-    const d=await put("debts",{studentId:s.id,kind:"annual",period,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
+ }
+ // A renovação anual é preparada em dezembro para o ano seguinte.
+ if(now.getMonth()===11){
+  const year=String(now.getFullYear()+1);
+  for(const s of students.filter(x=>x.status!=="inactive")){
+   if(!debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===year)){
+    const d=await put("debts",{studentId:s.id,kind:"annual",period:year,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
    }
   }
-  await consumeCredit(s.id);
  }
  return created;
 }
 export async function createMonthlyDebts(reference=new Date()){return generateMissingDebts(reference);}
-export async function createAnnualDebts(year=new Date().getFullYear()){return generateMissingDebts(new Date(year,11,31));}
+export async function createAnnualDebts(year=new Date().getFullYear()+1){
+ const students=await all("students"),debts=await all("debts"),created=[];
+ for(const s of students.filter(x=>x.status!=="inactive")){
+  const period=String(year);
+  if(debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
+  const d=await put("debts",{studentId:s.id,kind:"annual",period,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
+ }
+ return created;
+}
 export async function applyPayment({studentId,kind,period,amount,note=""}){
  amount=Number(amount);if(!studentId||!Number.isFinite(amount)||amount<=0)throw new Error("Indica um aluno e um valor válido.");
  const payment=await put("payments",{studentId,kind,period,amount,note,date:new Date().toISOString().slice(0,10)});
