@@ -3,7 +3,7 @@ import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,generateMissingDebts,cr
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,chooseSharedWorkbook,pickerConfigured} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 
-let current="dashboard",googleReady=false,googleToken="",deferredInstall=null,syncBusy=false,syncTimer=null,attendanceStudents=[];
+let current="dashboard",googleReady=false,googleToken="",deferredInstall=null,syncBusy=false,syncTimer=null,attendanceStudents=[],attendanceSchedules=[];
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -61,11 +61,14 @@ async function enrollmentsView(){
 }
 async function attendanceView(){
  const [students,rows,schedules]=await Promise.all([db.all("students"),db.all("attendance"),db.all("schedules")]);
- attendanceStudents=students;
+ attendanceStudents=students;attendanceSchedules=schedules;
  const active=students.filter(s=>s.status!=="inactive"),firstMod=MODALITIES[0];
+ const dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+ const scheduleOptions=date=>{const day=dayNames[new Date(date+"T00:00:00").getDay()];return schedules.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<option value="${esc(s.id)}">${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)} · ${esc(s.name||"Turma")}</option>`).join("");};
  return `<div class="page-head"><div><p class="eyebrow">TREINOS</p><h1>Presenças</h1></div></div>
  <form class="panel form-grid" id="attendance-form">
- <label>Data<input type="date" name="date" value="${today()}" required></label>
+ <label>Data<input type="date" name="date" id="attendance-date" value="${today()}" required></label>
+ <label>Horário / turma<select name="scheduleChoice" id="attendance-schedule"><option value="">Escolher manualmente · todas as turmas</option>${scheduleOptions(today())}</select></label>
  <label>Modalidade<select name="modality" id="attendance-modality">${MODALITIES.map(m=>`<option>${m}</option>`).join("")}</select></label>
  <label>Turma<select name="group">${AGE_GROUPS.map(m=>`<option>${m}</option>`).join("")}</select></label>
  
@@ -186,6 +189,9 @@ function bind(root){
  $("#student-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f)),previous=d.id?await db.get("students",d.id):null;d.status=previous?.status||"active";d.modalities=[...f.querySelectorAll('[name="modalities"]:checked')].map(x=>x.value);d.monthlyFee=Number(d.monthlyFee);d.annualFee=Number(d.annualFee);if(!previous){d.createdAt=new Date().toISOString();d.enrollmentDate=today();}else if(previous.status==="inactive"&&d.status!=="inactive"){d.enrollmentDate=today();}else{d.createdAt=previous.createdAt;d.enrollmentDate=previous.enrollmentDate||previous.createdAt?.slice(0,10)||today();}const saved=await db.put("students",d);if(!previous){const year=String(new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear());await db.put("studentEnrollments",{studentId:saved.id,eventType:"initial_enrollment",eventDate:today(),effectiveDate:today(),enrollmentYear:year,notes:"Registo inicial do aluno"});await db.put("debts",{studentId:saved.id,kind:"annual",period:year,amount:Number(saved.annualFee)||0,paid:0,status:"open"});}$("#student-dialog",root).close();render(root);});
  $("#enrollment-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await registerEnrollmentEvent(Object.fromEntries(new FormData(e.currentTarget)));alert("Acontecimento de inscrição registado.");render(root);}catch(err){alert(err.message);}});
  $("#attendance-modality",root)?.addEventListener("change",e=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,e.target.value);});
+ const updateAttendanceStudents=()=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,$("#attendance-modality",root).value);};
+ $("#attendance-schedule",root)?.addEventListener("change",e=>{const schedule=attendanceSchedules.find(s=>s.id===e.target.value);if(!schedule)return;$("#attendance-modality",root).value=schedule.modality;$("#attendance-form",root).elements.group.value=schedule.group;updateAttendanceStudents();});
+ $("#attendance-date",root)?.addEventListener("change",e=>{const date=e.target.value,dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"],day=dayNames[new Date(date+"T00:00:00").getDay()],select=$("#attendance-schedule",root);if(select)select.innerHTML='<option value="">Escolher manualmente · todas as turmas</option>'+attendanceSchedules.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<option value="${esc(s.id)}">${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)} · ${esc(s.name||"Turma")}</option>`).join("");});
  $("#attendance-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,values=new FormData(form),studentIds=values.getAll("studentIds"),date=values.get("date"),modality=values.get("modality"),group=values.get("group");if(!studentIds.length){alert("Seleciona pelo menos um aluno.");return;}const existing=await db.all("attendance");let added=0;for(const studentId of studentIds){if(existing.some(a=>a.studentId===studentId&&a.date===date&&a.modality===modality&&a.group===group))continue;await db.put("attendance",{studentId,date,modality,group});added++;}alert(added+" presenças registadas.");render(root);});
  $("#generate-debts",root)?.addEventListener("click",async()=>{const n=await createMonthlyDebts();alert(n.length+" dívidas mensais criadas.");render(root);});
  const applyDebtFilters=()=>{const kind=$("#debt-kind-filter",root)?.value||"all",state=$("#debt-state-filter",root)?.value||"all";root.querySelectorAll(".debt-row").forEach(row=>row.classList.toggle("hidden",(kind!=="all"&&row.dataset.kind!==kind)||(state!=="all"&&row.dataset.status!==state)));};
