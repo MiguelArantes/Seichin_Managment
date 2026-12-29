@@ -2,6 +2,12 @@ name: Deploy Firebase backend
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Git branch or commit to deploy
+        required: true
+        default: feature/firebase-app-integration
+        type: string
 
 permissions:
   contents: read
@@ -14,8 +20,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout selected revision
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
