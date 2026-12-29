@@ -90,10 +90,13 @@ const SHEET_FOR={students:"Alunos",attendance:"Presencas",events:"Eventos",regis
 async function writeRecord(spreadsheetId,table,item){
  const name=SHEET_FOR[table];if(!name)throw new Error(`Tabela sem folha de destino: ${table}`);
  const headers=SHEET_HEADERS[name],rows=await readSheet(spreadsheetId,name),index=idIndex(rows.values||[],item.recordId);
+ const stamp=item.updatedAt||new Date().toISOString();
  const base=item.operation==="delete"?[item.recordId]:serialize(table,item.payload||{});
- const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",item.updatedAt||new Date().toISOString()];
+ const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",stamp];
  if(index>=0){
-  const line=index+1,end=col(headers.length);
+  const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
+  // A different device may already have written a newer version. Never overwrite it.
+  if(remoteStamp>stamp)return false;
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
