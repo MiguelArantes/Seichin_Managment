@@ -52,6 +52,23 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
    await api(sheetUrl(spreadsheetId,name,`${col(headers.length)}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[["sync_atualizado_em"]]})});
    actual[actual.length-1]="sync_atualizado_em";
   }
+  // Schema evolution: append newly declared business columns immediately before
+  // the two technical columns. Existing data and tombstone/timestamp values shift
+  // together; no existing column is overwritten.
+  const expectedBusiness=headers.slice(0,-2);
+  if(actual.length>=2&&actual.at(-2)==="apagado"&&actual.at(-1)==="sync_atualizado_em"){
+   const actualBusiness=actual.slice(0,-2);
+   const isCompatiblePrefix=actualBusiness.every((header,index)=>expectedBusiness[index]===header);
+   if(isCompatiblePrefix&&actualBusiness.length<expectedBusiness.length){
+    if(readOnly)throw new Error(`A estrutura da folha "${name}" precisa de atualização pelo proprietário.`);
+    const missing=expectedBusiness.slice(actualBusiness.length);
+    const sheetId=existing.get(name).sheetId;
+    await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{insertDimension:{range:{sheetId,dimension:"COLUMNS",startIndex:actualBusiness.length,endIndex:expectedBusiness.length},inheritFromBefore:false}}]})});
+    const start=col(actualBusiness.length+1),end=col(expectedBusiness.length);
+    await api(sheetUrl(spreadsheetId,name,`${start}1:${end}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[missing]})});
+    actual.splice(actualBusiness.length,0,...missing);
+   }
+  }
   if(actual.some((h,i)=>headers[i]!==h))
    throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
   if(actual.length<headers.length){
