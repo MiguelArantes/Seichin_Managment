@@ -118,7 +118,7 @@ async function renderAuthenticated(root){
   myDojos=await listMyDojos();
   const saved=await db.get("meta","active-dojo");
   const chosen=myDojos.find(d=>d.id===saved?.dojoId)||myDojos[0];
-  if(chosen){await activateCloudDojo(chosen.id,chosen.role);await generateMissingDebts();}
+  if(chosen){await activateCloudDojo(chosen.id,chosen.role);if(chosen.role!=="reader")await generateMissingDebts().catch(error=>console.warn("Debt catch-up failed:",error));}
   if(!chosen){root.innerHTML=`<div class="app"><main class="content"><section class="panel"><h1>Vamos criar o teu dojo</h1><p class="hint">Indica o nome do dojo para começar.</p><form id="first-dojo-form" class="form-grid"><label class="span-all">Nome do dojo<input name="name" required maxlength="100" placeholder="Nome do dojo"></label><button class="button primary span-all" type="submit">Inserir dojo</button></form><button class="button secondary" id="firebase-logout">Terminar sessão</button></section></main></div>`;
    $("#first-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{const name=new FormData(e.currentTarget).get("name").trim();const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");await generateMissingDebts();render(root);}catch(err){alert(err.message);}});
    $("#firebase-logout",root)?.addEventListener("click",()=>signOutUser());return;
