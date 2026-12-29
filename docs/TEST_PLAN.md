@@ -93,3 +93,14 @@ O fixture inclui alunos com múltiplas modalidades, contactos secundários, dife
 - A aplicação não guarda alocação individual de cada pagamento a cada dívida.
 - A integração Google deve ser testada com contas reais de teste e permissões efectivas; a validação automatizada do fixture não substitui esses testes.
 \nSee [the full v16 prototype parity audit](./PROTOTYPE_PARITY_AUDIT.md) for the feature-by-feature comparison and the two remaining model decisions.\n
+## Turmas habituais e presenças ligadas ao horário
+
+- [ ] Editar um aluno e associar duas turmas habituais de horários diferentes; guardar, reabrir a ficha e confirmar as duas associações.
+- [ ] Remover uma associação habitual e confirmar que o horário continua disponível para outros alunos.
+- [ ] Registar presença escolhendo um horário concreto; confirmar que a lista de alunos habituais prioriza os alunos associados a esse horário e mantém os restantes disponíveis como outros alunos.
+- [ ] Guardar presenças e confirmar que cada registo contém o horário seleccionado, incluindo quando se registam vários alunos de uma vez.
+- [ ] Reabrir o histórico do aluno e confirmar que as presenças e associações continuam correctas.
+- [ ] Editar o horário e confirmar que as referências das presenças continuam válidas.
+- [ ] Tentar eliminar um horário já usado em presenças; a aplicação deve impedir a eliminação para proteger o histórico.
+- [ ] Confirmar sincronização Google Sheets das colunas `turmas_ids` e `horario_id`, tanto em workbook novo como numa migração aditiva de workbook existente.
+- [ ] Confirmar que Defesa Pessoal não apresenta nem permite registar graduações.
