@@ -1,3 +1,4 @@
+import {SHEET_HEADERS} from "./schema.js";
 // Public OAuth client identifier for the Seichin Dojo web application.
 export const GOOGLE_CLIENT_ID="808978476237-m9q8isea8vi0qbsa0lovd4njnlbstvou.apps.googleusercontent.com";
 // Google Picker requires a browser API key and the numeric Cloud project number.
@@ -99,22 +100,7 @@ export async function findOrCreateDojoWorkbook(){
  const existing=await api("https://www.googleapis.com/drive/v3/files?q="+q2+"&fields=files(id,name,mimeType)");
  let book=existing.files?.find(file=>file.mimeType==="application/vnd.google-apps.spreadsheet");
  if(!book)book=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo - Dados",mimeType:"application/vnd.google-apps.spreadsheet",parents:[folder.id]})});
- const tabs={
-  Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","apagado","sync_atualizado_em"],
-  Modalidades:["id","nome","apagado","sync_atualizado_em"],
-  AlunoModalidade:["id","aluno_id","modalidade_id","apagado","sync_atualizado_em"],
-  TiposAula:["id","designacao","apagado","sync_atualizado_em"],
-  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data","apagado","sync_atualizado_em"],
-  Eventos:["id","nome","tipo","modalidade_id","data","local","notas","apagado","sync_atualizado_em"],
-  Inscricoes:["id","evento_id","aluno_id","presente","apagado","sync_atualizado_em"],
-  Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas","apagado","sync_atualizado_em"],
-  CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem","apagado","sync_atualizado_em"],
-  Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em","apagado","sync_atualizado_em"],
-  Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data","apagado","sync_atualizado_em"],
-  Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto","apagado","sync_atualizado_em"],
-  Configuracoes:["id","valor","apagado","sync_atualizado_em"],
-  Metadados:["id","valor","apagado","sync_atualizado_em"]
- }
+ const tabs=SHEET_HEADERS;
  const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}?fields=sheets.properties`);
  const titles=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));
  const requests=Object.keys(tabs).filter(title=>!titles.has(title)).map(title=>({addSheet:{properties:{title}}}));

@@ -1,6 +1,6 @@
 # Seichin Dojo — Modelo operacional relacional
 
-**Estado:** implementado no IndexedDB e no sincronizador Google Sheets; o workbook recebe a folha `InscricoesAlunos`.  
+**Estado:** modelo operacional alvo parcialmente implementado. O sincronizador Google Sheets já usa folhas por entidade e IDs/FKs explícitos, mas o IndexedDB ainda mantém alguns campos legados como arrays/rótulos (por exemplo, `students.modalities`). A normalização integral depende da migração faseada descrita no final deste documento.  
 **Regra:** todas as relações usam IDs estáveis. Nomes e rótulos são atributos mutáveis e nunca são chaves. IDs eliminados não são reutilizados.
 
 Este modelo operacional normalizado é a fonte transacional. O [Star Schema](./STAR_SCHEMA.md) é uma camada analítica separada, alimentada a partir destas entidades.

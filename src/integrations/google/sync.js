@@ -1,21 +1,6 @@
 import {api} from "./client.js";
 
-// Each operational table has its own worksheet. IDs are the only relationship keys.
-// The final two columns are synchronization metadata, not business fields.
-const BASE_HEADERS={
- Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao"],
- Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],InscricoesAlunos:["id","aluno_id","tipo_evento","data_evento","data_efetiva","ano_inscricao","notas"],TiposAula:["id","designacao"],
- Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
- Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
- Inscricoes:["id","evento_id","aluno_id","presente"],
- Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas"],
- CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem"],
- Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
- Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data"],
- Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
- Configuracoes:["id","valor"],Metadados:["id","valor"]
-};
-const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","sync_atualizado_em"]]));
+import {SHEET_HEADERS} from "./schema.js";
 const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
 const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -67,6 +52,23 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
    await api(sheetUrl(spreadsheetId,name,`${col(headers.length)}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[["sync_atualizado_em"]]})});
    actual[actual.length-1]="sync_atualizado_em";
   }
+  // Schema evolution: append newly declared business columns immediately before
+  // the two technical columns. Existing data and tombstone/timestamp values shift
+  // together; no existing column is overwritten.
+  const expectedBusiness=headers.slice(0,-2);
+  if(actual.length>=2&&actual.at(-2)==="apagado"&&actual.at(-1)==="sync_atualizado_em"){
+   const actualBusiness=actual.slice(0,-2);
+   const isCompatiblePrefix=actualBusiness.every((header,index)=>expectedBusiness[index]===header);
+   if(isCompatiblePrefix&&actualBusiness.length<expectedBusiness.length){
+    if(readOnly)throw new Error(`A estrutura da folha "${name}" precisa de atualização pelo proprietário.`);
+    const missing=expectedBusiness.slice(actualBusiness.length);
+    const sheetId=existing.get(name).sheetId;
+    await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{insertDimension:{range:{sheetId,dimension:"COLUMNS",startIndex:actualBusiness.length,endIndex:expectedBusiness.length},inheritFromBefore:false}}]})});
+    const start=col(actualBusiness.length+1),end=col(expectedBusiness.length);
+    await api(sheetUrl(spreadsheetId,name,`${start}1:${end}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[missing]})});
+    actual.splice(actualBusiness.length,0,...missing);
+   }
+  }
   if(actual.some((h,i)=>headers[i]!==h))
    throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
   if(actual.length<headers.length){
@@ -96,14 +98,14 @@ function modalityRows(students){return students.flatMap(s=>(s.modalities||[]).ma
 function serialize(table,r){
  const v=(x)=>x??"";
  switch(table){
- case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[]),v(r.memberNumber),v(r.karateFederationNumber),v(r.jiuJitsuFederationNumber),v(r.enrollmentDate)];
+ case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[]),v(r.memberNumber),v(r.karateFederationNumber),v(r.jiuJitsuFederationNumber),v(r.enrollmentDate),v(r.karateAssociationNumber),v(r.jiuJitsuAssociationNumber),JSON.stringify(r.classIds||[])];
  case "studentEnrollments":return [r.id,v(r.studentId),v(r.eventType),v(r.eventDate),v(r.effectiveDate),v(r.enrollmentYear),v(r.notes)];
- case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date)];
+ case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date),v(r.scheduleId)];
  case "events":return [r.id,v(r.name),v(r.type),modalityId(r.modality),v(r.date),v(r.location),v(r.notes)];
  case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true];
  case "graduations":return [r.id,v(r.studentId),modalityId(r.modality),v(r.catalogueGraduationId),v(r.belt),v(r.date),v(r.notes)];
  case "debts":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,Number(r.paid)||0,v(r.status),v(r.createdAt)];
- case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date)];
+ case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date),v(r.method)];
  case "schedules":return [r.id,v(r.day),v(r.time),modalityId(r.modality),classTypeId(r.group),v(r.name),v(r.teacher)];
  case "settings":case "meta":return [r.id,JSON.stringify(r)];
  default:return [r.id,JSON.stringify(r)];
@@ -113,14 +115,14 @@ function deserialize(table,row){
  const [id]=row;if(!id)return null;
  const v=x=>x??"";
  switch(table){
- case "students":{let modalities=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities,memberNumber:v(row[14]),karateFederationNumber:v(row[15]),jiuJitsuFederationNumber:v(row[16]),enrollmentDate:v(row[17])};}
+ case "students":{let modalities=[],classIds=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}try{classIds=JSON.parse(row[20]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities,memberNumber:v(row[14]),karateFederationNumber:v(row[15]),jiuJitsuFederationNumber:v(row[16]),enrollmentDate:v(row[17]),karateAssociationNumber:v(row[18]),jiuJitsuAssociationNumber:v(row[19]),classIds};}
  case "studentEnrollments":return {id,studentId:v(row[1]),eventType:v(row[2]),eventDate:v(row[3]),effectiveDate:v(row[4]),enrollmentYear:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
- case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),updatedAt:updatedAt(row)};
+ case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),scheduleId:v(row[5]),updatedAt:updatedAt(row)};
  case "events":return {id,name:v(row[1]),type:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),date:v(row[4]),location:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",updatedAt:updatedAt(row)};
  case "graduations":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),catalogueGraduationId:v(row[3]),belt:v(row[4]),date:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "debts":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,paid:Number(row[5])||0,status:v(row[6]),createdAt:v(row[7]),updatedAt:updatedAt(row)};
- case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),updatedAt:updatedAt(row)};
+ case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),method:v(row[7]),updatedAt:updatedAt(row)};
  case "schedules":return {id,day:v(row[1]),time:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[4])||v(row[4]),name:v(row[5]),teacher:v(row[6]),updatedAt:updatedAt(row)};
  case "settings":case "meta":try{return JSON.parse(row[1]||"{}");}catch{return {id};}
  default:try{return JSON.parse(row[1]||"{}");}catch{return {id};}

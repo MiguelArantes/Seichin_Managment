@@ -1,0 +1,2622 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-29T08:00:00.000Z",
+  "data": {
+    "students": [
+      {
+        "id": "demo-student-01",
+        "name": "Ana Silva",
+        "birthDate": "1984-01-03",
+        "status": "active",
+        "phone1": "911000000",
+        "phone2": "932000000",
+        "email1": "aluno1@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-02T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-100",
+        "karateFederationNumber": "K-200",
+        "jiuJitsuFederationNumber": "JJ-300",
+        "enrollmentDate": "2026-01-02",
+        "karateAssociationNumber": "KA-500",
+        "jiuJitsuAssociationNumber": "JJA-600",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-02",
+        "name": "Bruno Costa",
+        "birthDate": "1985-02-04",
+        "status": "active",
+        "phone1": "911000001",
+        "phone2": "",
+        "email1": "aluno2@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-03T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-101",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-03",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
+      },
+      {
+        "id": "demo-student-03",
+        "name": "Carolina Ferreira",
+        "birthDate": "1986-03-05",
+        "status": "active",
+        "phone1": "911000002",
+        "phone2": "",
+        "email1": "aluno3@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-04T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-102",
+        "karateFederationNumber": "K-202",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-04",
+        "karateAssociationNumber": "KA-502",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-04",
+        "name": "Diogo Martins",
+        "birthDate": "1987-04-06",
+        "status": "active",
+        "phone1": "911000003",
+        "phone2": "",
+        "email1": "aluno4@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-05T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-103",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "JJ-303",
+        "enrollmentDate": "2026-01-05",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "JJA-603",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-05",
+        "name": "Eva Rodrigues",
+        "birthDate": "1988-05-07",
+        "status": "active",
+        "phone1": "911000004",
+        "phone2": "932000004",
+        "email1": "aluno5@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-06T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-104",
+        "karateFederationNumber": "K-204",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-06",
+        "karateAssociationNumber": "KA-504",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-06",
+        "name": "Fábio Almeida",
+        "birthDate": "1989-06-08",
+        "status": "active",
+        "phone1": "911000005",
+        "phone2": "",
+        "email1": "aluno6@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "Alergia indicada apenas para simulação; não usar dados reais.",
+        "createdAt": "2026-01-07T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-105",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-07",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-07",
+        "name": "Gabriela Sousa",
+        "birthDate": "1990-07-09",
+        "status": "active",
+        "phone1": "911000006",
+        "phone2": "",
+        "email1": "aluno7@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-08T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-106",
+        "karateFederationNumber": "K-206",
+        "jiuJitsuFederationNumber": "JJ-306",
+        "enrollmentDate": "2026-01-08",
+        "karateAssociationNumber": "KA-506",
+        "jiuJitsuAssociationNumber": "JJA-606",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-08",
+        "name": "Hugo Pereira",
+        "birthDate": "1991-08-10",
+        "status": "active",
+        "phone1": "911000007",
+        "phone2": "",
+        "email1": "aluno8@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-09T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-107",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-09",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
+      },
+      {
+        "id": "demo-student-09",
+        "name": "Inês Carvalho",
+        "birthDate": "1992-09-11",
+        "status": "active",
+        "phone1": "911000008",
+        "phone2": "932000008",
+        "email1": "aluno9@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-10T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-108",
+        "karateFederationNumber": "K-208",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-10",
+        "karateAssociationNumber": "KA-508",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-10",
+        "name": "João Ribeiro",
+        "birthDate": "1993-10-12",
+        "status": "active",
+        "phone1": "911000009",
+        "phone2": "",
+        "email1": "aluno10@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-11T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-109",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "JJ-309",
+        "enrollmentDate": "2026-01-11",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "JJA-609",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-11",
+        "name": "Leonor Gomes",
+        "birthDate": "1994-11-13",
+        "status": "active",
+        "phone1": "911000010",
+        "phone2": "",
+        "email1": "aluno11@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-12T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-110",
+        "karateFederationNumber": "K-210",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-12",
+        "karateAssociationNumber": "KA-510",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-12",
+        "name": "Martim Santos",
+        "birthDate": "1995-12-14",
+        "status": "active",
+        "phone1": "911000011",
+        "phone2": "",
+        "email1": "aluno12@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-13T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-111",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-13",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-13",
+        "name": "Marta Lopes",
+        "birthDate": "1996-01-15",
+        "status": "active",
+        "phone1": "911000012",
+        "phone2": "932000012",
+        "email1": "aluno13@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-14T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-112",
+        "karateFederationNumber": "K-212",
+        "jiuJitsuFederationNumber": "JJ-312",
+        "enrollmentDate": "2026-01-14",
+        "karateAssociationNumber": "KA-512",
+        "jiuJitsuAssociationNumber": "JJA-612",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-14",
+        "name": "Nuno Teixeira",
+        "birthDate": "1997-02-16",
+        "status": "active",
+        "phone1": "911000013",
+        "phone2": "",
+        "email1": "aluno14@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-15T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-113",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-15",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
+      },
+      {
+        "id": "demo-student-15",
+        "name": "Olívia Moreira",
+        "birthDate": "1998-03-17",
+        "status": "active",
+        "phone1": "911000014",
+        "phone2": "",
+        "email1": "aluno15@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-16T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-114",
+        "karateFederationNumber": "K-214",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-16",
+        "karateAssociationNumber": "KA-514",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-16",
+        "name": "Pedro Neves",
+        "birthDate": "1984-04-18",
+        "status": "active",
+        "phone1": "911000015",
+        "phone2": "",
+        "email1": "aluno16@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-17T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-115",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "JJ-315",
+        "enrollmentDate": "2026-01-17",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "JJA-615",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-17",
+        "name": "Rita Correia",
+        "birthDate": "1985-05-19",
+        "status": "active",
+        "phone1": "911000016",
+        "phone2": "932000016",
+        "email1": "aluno17@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-18T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-116",
+        "karateFederationNumber": "K-216",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-18",
+        "karateAssociationNumber": "KA-516",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-18",
+        "name": "Salvador Pinto",
+        "birthDate": "1986-06-20",
+        "status": "active",
+        "phone1": "911000017",
+        "phone2": "",
+        "email1": "aluno18@example.test",
+        "email2": "",
+        "monthlyFee": 40,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-19T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-117",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-19",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
+      },
+      {
+        "id": "demo-student-19",
+        "name": "Teresa Rocha",
+        "birthDate": "1987-07-21",
+        "status": "inactive",
+        "phone1": "911000018",
+        "phone2": "",
+        "email1": "aluno19@example.test",
+        "email2": "",
+        "monthlyFee": 30,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-20T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Karate",
+          "Defesa Pessoal"
+        ],
+        "memberNumber": "SD-118",
+        "karateFederationNumber": "K-218",
+        "jiuJitsuFederationNumber": "JJ-318",
+        "enrollmentDate": "2026-01-20",
+        "karateAssociationNumber": "KA-518",
+        "jiuJitsuAssociationNumber": "JJA-618",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
+      },
+      {
+        "id": "demo-student-20",
+        "name": "Vasco Mendes",
+        "birthDate": "1988-08-22",
+        "status": "inactive",
+        "phone1": "911000019",
+        "phone2": "",
+        "email1": "aluno20@example.test",
+        "email2": "",
+        "monthlyFee": 35,
+        "annualFee": 25,
+        "notes": "",
+        "createdAt": "2026-01-21T10:00:00.000Z",
+        "updatedAt": "2026-12-01T10:00:00.000Z",
+        "modalities": [
+          "Jiu-Jitsu"
+        ],
+        "memberNumber": "SD-119",
+        "karateFederationNumber": "",
+        "jiuJitsuFederationNumber": "",
+        "enrollmentDate": "2026-01-21",
+        "karateAssociationNumber": "",
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
+      }
+    ],
+    "studentEnrollments": [
+      {
+        "id": "demo-enrol-1",
+        "studentId": "demo-student-01",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-02",
+        "effectiveDate": "2026-01-02",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-2",
+        "studentId": "demo-student-02",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-03",
+        "effectiveDate": "2026-01-03",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-3",
+        "studentId": "demo-student-03",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-04",
+        "effectiveDate": "2026-01-04",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-4",
+        "studentId": "demo-student-04",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-05",
+        "effectiveDate": "2026-01-05",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-5",
+        "studentId": "demo-student-05",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-06",
+        "effectiveDate": "2026-01-06",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-6",
+        "studentId": "demo-student-06",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-07",
+        "effectiveDate": "2026-01-07",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-7",
+        "studentId": "demo-student-07",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-08",
+        "effectiveDate": "2026-01-08",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-8",
+        "studentId": "demo-student-08",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-09",
+        "effectiveDate": "2026-01-09",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-9",
+        "studentId": "demo-student-09",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-10",
+        "effectiveDate": "2026-01-10",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-10",
+        "studentId": "demo-student-10",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-11",
+        "effectiveDate": "2026-01-11",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-11",
+        "studentId": "demo-student-11",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-12",
+        "effectiveDate": "2026-01-12",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-12",
+        "studentId": "demo-student-12",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-13",
+        "effectiveDate": "2026-01-13",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-13",
+        "studentId": "demo-student-13",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-14",
+        "effectiveDate": "2026-01-14",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-14",
+        "studentId": "demo-student-14",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-15",
+        "effectiveDate": "2026-01-15",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-15",
+        "studentId": "demo-student-15",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-16",
+        "effectiveDate": "2026-01-16",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-16",
+        "studentId": "demo-student-16",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-17",
+        "effectiveDate": "2026-01-17",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-17",
+        "studentId": "demo-student-17",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-18",
+        "effectiveDate": "2026-01-18",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-18",
+        "studentId": "demo-student-18",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-19",
+        "effectiveDate": "2026-01-19",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-19",
+        "studentId": "demo-student-19",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-20",
+        "effectiveDate": "2026-01-20",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-20",
+        "studentId": "demo-student-20",
+        "eventType": "initial_enrollment",
+        "eventDate": "2026-01-21",
+        "effectiveDate": "2026-01-21",
+        "enrollmentYear": "2026",
+        "notes": "Dados de demonstração"
+      },
+      {
+        "id": "demo-enrol-cancel-19",
+        "studentId": "demo-student-19",
+        "eventType": "cancellation",
+        "eventDate": "2026-11-15",
+        "effectiveDate": "2026-11-15",
+        "enrollmentYear": "2026",
+        "notes": "Cancelamento de demonstração"
+      },
+      {
+        "id": "demo-enrol-cancel-20",
+        "studentId": "demo-student-20",
+        "eventType": "cancellation",
+        "eventDate": "2026-10-01",
+        "effectiveDate": "2026-10-01",
+        "enrollmentYear": "2026",
+        "notes": "Cancelamento de demonstração"
+      }
+    ],
+    "attendance": [
+      {
+        "id": "demo-att-1-1",
+        "studentId": "demo-student-01",
+        "modality": "Karate",
+        "group": "6–8",
+        "date": "2026-07-05",
+        "scheduleId": "demo-schedule-1"
+      },
+      {
+        "id": "demo-att-1-2",
+        "studentId": "demo-student-01",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-08-06"
+      },
+      {
+        "id": "demo-att-1-3",
+        "studentId": "demo-student-01",
+        "modality": "Karate",
+        "group": "6–8",
+        "date": "2026-09-07",
+        "scheduleId": "demo-schedule-1"
+      },
+      {
+        "id": "demo-att-1-4",
+        "studentId": "demo-student-01",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-10-08"
+      },
+      {
+        "id": "demo-att-1-5",
+        "studentId": "demo-student-01",
+        "modality": "Karate",
+        "group": "6–8",
+        "date": "2026-11-09",
+        "scheduleId": "demo-schedule-1"
+      },
+      {
+        "id": "demo-att-1-6",
+        "studentId": "demo-student-01",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-12-10"
+      },
+      {
+        "id": "demo-att-2-1",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-07-08",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-2-2",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-08-09",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-2-3",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-09-10",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-2-4",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-10-11",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-2-5",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-11-12",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-2-6",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-12-13",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-3-1",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-07-11"
+      },
+      {
+        "id": "demo-att-3-2",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-08-12"
+      },
+      {
+        "id": "demo-att-3-3",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-09-13"
+      },
+      {
+        "id": "demo-att-3-4",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-10-14"
+      },
+      {
+        "id": "demo-att-3-5",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-11-15"
+      },
+      {
+        "id": "demo-att-3-6",
+        "studentId": "demo-student-03",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-12-16"
+      },
+      {
+        "id": "demo-att-4-1",
+        "studentId": "demo-student-04",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-07-14"
+      },
+      {
+        "id": "demo-att-4-2",
+        "studentId": "demo-student-04",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-08-15",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-4-3",
+        "studentId": "demo-student-04",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-09-16"
+      },
+      {
+        "id": "demo-att-4-4",
+        "studentId": "demo-student-04",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-10-17",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-4-5",
+        "studentId": "demo-student-04",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-11-18"
+      },
+      {
+        "id": "demo-att-4-6",
+        "studentId": "demo-student-04",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-12-19",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-5-1",
+        "studentId": "demo-student-05",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-07-17"
+      },
+      {
+        "id": "demo-att-5-2",
+        "studentId": "demo-student-05",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-08-18"
+      },
+      {
+        "id": "demo-att-5-3",
+        "studentId": "demo-student-05",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-09-19"
+      },
+      {
+        "id": "demo-att-5-4",
+        "studentId": "demo-student-05",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-10-20"
+      },
+      {
+        "id": "demo-att-5-5",
+        "studentId": "demo-student-05",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-11-21"
+      },
+      {
+        "id": "demo-att-5-6",
+        "studentId": "demo-student-05",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-12-22"
+      },
+      {
+        "id": "demo-att-6-1",
+        "studentId": "demo-student-06",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-07-20",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-6-2",
+        "studentId": "demo-student-06",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-08-21",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-6-3",
+        "studentId": "demo-student-06",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-09-22",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-6-4",
+        "studentId": "demo-student-06",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-10-23",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-6-5",
+        "studentId": "demo-student-06",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-11-24",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-6-6",
+        "studentId": "demo-student-06",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-12-25",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-7-1",
+        "studentId": "demo-student-07",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-07-23",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-7-2",
+        "studentId": "demo-student-07",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-08-24"
+      },
+      {
+        "id": "demo-att-7-3",
+        "studentId": "demo-student-07",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-09-25",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-7-4",
+        "studentId": "demo-student-07",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-10-26"
+      },
+      {
+        "id": "demo-att-7-5",
+        "studentId": "demo-student-07",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-11-05",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-7-6",
+        "studentId": "demo-student-07",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-12-06"
+      },
+      {
+        "id": "demo-att-8-1",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-07-26",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-8-2",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-08-05",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-8-3",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-09-06",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-8-4",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-10-07",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-8-5",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-11-08",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-8-6",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-12-09",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-9-1",
+        "studentId": "demo-student-09",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-07-07"
+      },
+      {
+        "id": "demo-att-9-2",
+        "studentId": "demo-student-09",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-08-08"
+      },
+      {
+        "id": "demo-att-9-3",
+        "studentId": "demo-student-09",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-09-09"
+      },
+      {
+        "id": "demo-att-9-4",
+        "studentId": "demo-student-09",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-10-10"
+      },
+      {
+        "id": "demo-att-9-5",
+        "studentId": "demo-student-09",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-11-11"
+      },
+      {
+        "id": "demo-att-9-6",
+        "studentId": "demo-student-09",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-12-12"
+      },
+      {
+        "id": "demo-att-10-1",
+        "studentId": "demo-student-10",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-07-10",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-10-2",
+        "studentId": "demo-student-10",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-08-11"
+      },
+      {
+        "id": "demo-att-10-3",
+        "studentId": "demo-student-10",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-09-12",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-10-4",
+        "studentId": "demo-student-10",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-10-13"
+      },
+      {
+        "id": "demo-att-10-5",
+        "studentId": "demo-student-10",
+        "modality": "Karate",
+        "group": "9–12",
+        "date": "2026-11-14",
+        "scheduleId": "demo-schedule-2"
+      },
+      {
+        "id": "demo-att-10-6",
+        "studentId": "demo-student-10",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-12-15"
+      },
+      {
+        "id": "demo-att-11-1",
+        "studentId": "demo-student-11",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-07-13",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-11-2",
+        "studentId": "demo-student-11",
+        "modality": "Jiu-Jitsu",
+        "group": "13–17",
+        "date": "2026-08-14"
+      },
+      {
+        "id": "demo-att-11-3",
+        "studentId": "demo-student-11",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-09-15",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-11-4",
+        "studentId": "demo-student-11",
+        "modality": "Jiu-Jitsu",
+        "group": "13–17",
+        "date": "2026-10-16"
+      },
+      {
+        "id": "demo-att-11-5",
+        "studentId": "demo-student-11",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-11-17",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-11-6",
+        "studentId": "demo-student-11",
+        "modality": "Jiu-Jitsu",
+        "group": "13–17",
+        "date": "2026-12-18"
+      },
+      {
+        "id": "demo-att-12-1",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-07-16",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-12-2",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-08-17",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-12-3",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-09-18",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-12-4",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-10-19",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-12-5",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-11-20",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-12-6",
+        "studentId": "demo-student-12",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "date": "2026-12-21",
+        "scheduleId": "demo-schedule-5"
+      },
+      {
+        "id": "demo-att-13-1",
+        "studentId": "demo-student-13",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-07-19"
+      },
+      {
+        "id": "demo-att-13-2",
+        "studentId": "demo-student-13",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-08-20"
+      },
+      {
+        "id": "demo-att-13-3",
+        "studentId": "demo-student-13",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-09-21"
+      },
+      {
+        "id": "demo-att-13-4",
+        "studentId": "demo-student-13",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-10-22"
+      },
+      {
+        "id": "demo-att-13-5",
+        "studentId": "demo-student-13",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-11-23"
+      },
+      {
+        "id": "demo-att-13-6",
+        "studentId": "demo-student-13",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-12-24"
+      },
+      {
+        "id": "demo-att-14-1",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-07-22",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-14-2",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-08-23",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-14-3",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-09-24",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-14-4",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-10-25",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-14-5",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-11-26",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-14-6",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "date": "2026-12-05",
+        "scheduleId": "demo-schedule-8"
+      },
+      {
+        "id": "demo-att-15-1",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-07-25"
+      },
+      {
+        "id": "demo-att-15-2",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-08-26"
+      },
+      {
+        "id": "demo-att-15-3",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-09-05"
+      },
+      {
+        "id": "demo-att-15-4",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-10-06"
+      },
+      {
+        "id": "demo-att-15-5",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-11-07"
+      },
+      {
+        "id": "demo-att-15-6",
+        "studentId": "demo-student-15",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-12-08"
+      },
+      {
+        "id": "demo-att-16-1",
+        "studentId": "demo-student-16",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-07-06"
+      },
+      {
+        "id": "demo-att-16-2",
+        "studentId": "demo-student-16",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-08-07",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-16-3",
+        "studentId": "demo-student-16",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-09-08"
+      },
+      {
+        "id": "demo-att-16-4",
+        "studentId": "demo-student-16",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-10-09",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-16-5",
+        "studentId": "demo-student-16",
+        "modality": "Karate",
+        "group": "18+",
+        "date": "2026-11-10"
+      },
+      {
+        "id": "demo-att-16-6",
+        "studentId": "demo-student-16",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-12-11",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-17-1",
+        "studentId": "demo-student-17",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-07-09"
+      },
+      {
+        "id": "demo-att-17-2",
+        "studentId": "demo-student-17",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-08-10"
+      },
+      {
+        "id": "demo-att-17-3",
+        "studentId": "demo-student-17",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-09-11"
+      },
+      {
+        "id": "demo-att-17-4",
+        "studentId": "demo-student-17",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-10-12"
+      },
+      {
+        "id": "demo-att-17-5",
+        "studentId": "demo-student-17",
+        "modality": "Jiu-Jitsu",
+        "group": "6–8",
+        "date": "2026-11-13"
+      },
+      {
+        "id": "demo-att-17-6",
+        "studentId": "demo-student-17",
+        "modality": "Defesa Pessoal",
+        "group": "6–8",
+        "date": "2026-12-14"
+      },
+      {
+        "id": "demo-att-18-1",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-07-12"
+      },
+      {
+        "id": "demo-att-18-2",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-08-13"
+      },
+      {
+        "id": "demo-att-18-3",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-09-14"
+      },
+      {
+        "id": "demo-att-18-4",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-10-15"
+      },
+      {
+        "id": "demo-att-18-5",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-11-16"
+      },
+      {
+        "id": "demo-att-18-6",
+        "studentId": "demo-student-18",
+        "modality": "Defesa Pessoal",
+        "group": "9–12",
+        "date": "2026-12-17"
+      },
+      {
+        "id": "demo-att-19-1",
+        "studentId": "demo-student-19",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-07-15",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-19-2",
+        "studentId": "demo-student-19",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-08-16"
+      },
+      {
+        "id": "demo-att-19-3",
+        "studentId": "demo-student-19",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-09-17",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-19-4",
+        "studentId": "demo-student-19",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-10-18"
+      },
+      {
+        "id": "demo-att-19-5",
+        "studentId": "demo-student-19",
+        "modality": "Karate",
+        "group": "13–17",
+        "date": "2026-11-19",
+        "scheduleId": "demo-schedule-7"
+      },
+      {
+        "id": "demo-att-19-6",
+        "studentId": "demo-student-19",
+        "modality": "Defesa Pessoal",
+        "group": "13–17",
+        "date": "2026-12-20"
+      },
+      {
+        "id": "demo-att-20-1",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-07-18",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-20-2",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-08-19",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-20-3",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-09-20",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-20-4",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-10-21",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-20-5",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-11-22",
+        "scheduleId": "demo-schedule-6"
+      },
+      {
+        "id": "demo-att-20-6",
+        "studentId": "demo-student-20",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "date": "2026-12-23",
+        "scheduleId": "demo-schedule-6"
+      }
+    ],
+    "events": [
+      {
+        "id": "demo-event-1",
+        "name": "Estágio de Verão",
+        "type": "Estágio",
+        "modality": "Karate",
+        "date": "2026-07-12",
+        "location": "Porto",
+        "notes": "Evento fictício para testes"
+      },
+      {
+        "id": "demo-event-2",
+        "name": "Torneio de Outono",
+        "type": "Competição",
+        "modality": "Karate",
+        "date": "2026-10-18",
+        "location": "Matosinhos",
+        "notes": "Evento fictício para testes"
+      },
+      {
+        "id": "demo-event-3",
+        "name": "Workshop de Defesa Pessoal",
+        "type": "Estágio",
+        "modality": "Defesa Pessoal",
+        "date": "2026-09-05",
+        "location": "Porto",
+        "notes": "Evento fictício para testes"
+      },
+      {
+        "id": "demo-event-4",
+        "name": "Open de Jiu-Jitsu",
+        "type": "Competição",
+        "modality": "Jiu-Jitsu",
+        "date": "2026-11-22",
+        "location": "Gaia",
+        "notes": "Evento fictício para testes"
+      },
+      {
+        "id": "demo-event-5",
+        "name": "Estágio de Inverno",
+        "type": "Estágio",
+        "modality": "Jiu-Jitsu",
+        "date": "2026-12-12",
+        "location": "Porto",
+        "notes": "Evento fictício para testes"
+      }
+    ],
+    "registrations": [
+      {
+        "id": "demo-reg-1-1",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-01",
+        "present": false
+      },
+      {
+        "id": "demo-reg-1-2",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-02",
+        "present": true
+      },
+      {
+        "id": "demo-reg-1-3",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-03",
+        "present": true
+      },
+      {
+        "id": "demo-reg-1-4",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-04",
+        "present": false
+      },
+      {
+        "id": "demo-reg-1-5",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-05",
+        "present": true
+      },
+      {
+        "id": "demo-reg-1-6",
+        "eventId": "demo-event-1",
+        "studentId": "demo-student-06",
+        "present": true
+      },
+      {
+        "id": "demo-reg-2-1",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-04",
+        "present": false
+      },
+      {
+        "id": "demo-reg-2-2",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-05",
+        "present": true
+      },
+      {
+        "id": "demo-reg-2-3",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-06",
+        "present": true
+      },
+      {
+        "id": "demo-reg-2-4",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-07",
+        "present": false
+      },
+      {
+        "id": "demo-reg-2-5",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-08",
+        "present": true
+      },
+      {
+        "id": "demo-reg-2-6",
+        "eventId": "demo-event-2",
+        "studentId": "demo-student-09",
+        "present": true
+      },
+      {
+        "id": "demo-reg-3-1",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-07",
+        "present": false
+      },
+      {
+        "id": "demo-reg-3-2",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-08",
+        "present": true
+      },
+      {
+        "id": "demo-reg-3-3",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-09",
+        "present": true
+      },
+      {
+        "id": "demo-reg-3-4",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-10",
+        "present": false
+      },
+      {
+        "id": "demo-reg-3-5",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-11",
+        "present": true
+      },
+      {
+        "id": "demo-reg-3-6",
+        "eventId": "demo-event-3",
+        "studentId": "demo-student-12",
+        "present": true
+      },
+      {
+        "id": "demo-reg-4-1",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-10",
+        "present": false
+      },
+      {
+        "id": "demo-reg-4-2",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-11",
+        "present": true
+      },
+      {
+        "id": "demo-reg-4-3",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-12",
+        "present": true
+      },
+      {
+        "id": "demo-reg-4-4",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-13",
+        "present": false
+      },
+      {
+        "id": "demo-reg-4-5",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-14",
+        "present": true
+      },
+      {
+        "id": "demo-reg-4-6",
+        "eventId": "demo-event-4",
+        "studentId": "demo-student-15",
+        "present": true
+      },
+      {
+        "id": "demo-reg-5-1",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-13",
+        "present": false
+      },
+      {
+        "id": "demo-reg-5-2",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-14",
+        "present": true
+      },
+      {
+        "id": "demo-reg-5-3",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-15",
+        "present": true
+      },
+      {
+        "id": "demo-reg-5-4",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-16",
+        "present": false
+      },
+      {
+        "id": "demo-reg-5-5",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-17",
+        "present": true
+      },
+      {
+        "id": "demo-reg-5-6",
+        "eventId": "demo-event-5",
+        "studentId": "demo-student-18",
+        "present": true
+      }
+    ],
+    "graduations": [
+      {
+        "id": "demo-grad-1",
+        "studentId": "demo-student-01",
+        "modality": "Karate",
+        "belt": "Branco",
+        "date": "2025-01-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-2",
+        "studentId": "demo-student-02",
+        "modality": "Jiu-Jitsu",
+        "belt": "Branco-Amarelo",
+        "date": "2025-02-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-4",
+        "studentId": "demo-student-04",
+        "modality": "Karate",
+        "belt": "Laranja",
+        "date": "2025-04-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-5",
+        "studentId": "demo-student-05",
+        "modality": "Jiu-Jitsu",
+        "belt": "Verde",
+        "date": "2025-05-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-6",
+        "studentId": "demo-student-06",
+        "modality": "Karate",
+        "belt": "Azul",
+        "date": "2025-06-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-7",
+        "studentId": "demo-student-07",
+        "modality": "Karate",
+        "belt": "Branco",
+        "date": "2025-07-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-8",
+        "studentId": "demo-student-08",
+        "modality": "Jiu-Jitsu",
+        "belt": "Branco-Amarelo",
+        "date": "2025-08-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-9",
+        "studentId": "demo-student-09",
+        "modality": "Jiu-Jitsu",
+        "belt": "Amarelo",
+        "date": "2025-09-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-10",
+        "studentId": "demo-student-10",
+        "modality": "Karate",
+        "belt": "Laranja",
+        "date": "2025-10-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-11",
+        "studentId": "demo-student-11",
+        "modality": "Karate",
+        "belt": "Verde",
+        "date": "2025-11-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-13",
+        "studentId": "demo-student-13",
+        "modality": "Jiu-Jitsu",
+        "belt": "Branco",
+        "date": "2025-01-15",
+        "notes": "Graduação fictícia"
+      },
+      {
+        "id": "demo-grad-14",
+        "studentId": "demo-student-14",
+        "modality": "Jiu-Jitsu",
+        "belt": "Branco-Amarelo",
+        "date": "2025-02-15",
+        "notes": "Graduação fictícia"
+      }
+    ],
+    "debts": [
+      {
+        "id": "demo-debt-1-1",
+        "studentId": "demo-student-01",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 30,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-1-2",
+        "studentId": "demo-student-01",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 25,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-2-1",
+        "studentId": "demo-student-02",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 17.5,
+        "status": "partial",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-2-2",
+        "studentId": "demo-student-02",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-3-1",
+        "studentId": "demo-student-03",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-3-2",
+        "studentId": "demo-student-03",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-4-1",
+        "studentId": "demo-student-04",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-4-2",
+        "studentId": "demo-student-04",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-5-1",
+        "studentId": "demo-student-05",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 35,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-5-2",
+        "studentId": "demo-student-05",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-6-1",
+        "studentId": "demo-student-06",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 20,
+        "status": "partial",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-6-2",
+        "studentId": "demo-student-06",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 25,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-7-1",
+        "studentId": "demo-student-07",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-7-2",
+        "studentId": "demo-student-07",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-8-1",
+        "studentId": "demo-student-08",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-8-2",
+        "studentId": "demo-student-08",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-9-1",
+        "studentId": "demo-student-09",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 40,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-9-2",
+        "studentId": "demo-student-09",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-10-1",
+        "studentId": "demo-student-10",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 15,
+        "status": "partial",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-10-2",
+        "studentId": "demo-student-10",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-11-1",
+        "studentId": "demo-student-11",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-11-2",
+        "studentId": "demo-student-11",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 25,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-12-1",
+        "studentId": "demo-student-12",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-12-2",
+        "studentId": "demo-student-12",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-13-1",
+        "studentId": "demo-student-13",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 30,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-13-2",
+        "studentId": "demo-student-13",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-14-1",
+        "studentId": "demo-student-14",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 17.5,
+        "status": "partial",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-14-2",
+        "studentId": "demo-student-14",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-15-1",
+        "studentId": "demo-student-15",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-15-2",
+        "studentId": "demo-student-15",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-16-1",
+        "studentId": "demo-student-16",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-16-2",
+        "studentId": "demo-student-16",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 25,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-17-1",
+        "studentId": "demo-student-17",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 35,
+        "status": "paid",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-17-2",
+        "studentId": "demo-student-17",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-18-1",
+        "studentId": "demo-student-18",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 40,
+        "paid": 20,
+        "status": "partial",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-18-2",
+        "studentId": "demo-student-18",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-19-1",
+        "studentId": "demo-student-19",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-19-2",
+        "studentId": "demo-student-19",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-20-1",
+        "studentId": "demo-student-20",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      },
+      {
+        "id": "demo-debt-20-2",
+        "studentId": "demo-student-20",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 25,
+        "paid": 0,
+        "status": "open",
+        "createdAt": "2026-01-01T09:00:00.000Z"
+      }
+    ],
+    "payments": [
+      {
+        "id": "demo-payment-1",
+        "studentId": "demo-student-01",
+        "kind": "credit",
+        "period": "2026",
+        "amount": 15,
+        "note": "Adiantamento",
+        "date": "2026-12-02",
+        "method": "Dinheiro"
+      },
+      {
+        "id": "demo-payment-2",
+        "studentId": "demo-student-02",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 25,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-03",
+        "method": "Transferência"
+      },
+      {
+        "id": "demo-payment-3",
+        "studentId": "demo-student-03",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 30,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-04",
+        "method": "MB Way"
+      },
+      {
+        "id": "demo-payment-4",
+        "studentId": "demo-student-04",
+        "kind": "credit",
+        "period": "2026-11",
+        "amount": 35,
+        "note": "Adiantamento",
+        "date": "2026-12-05",
+        "method": "Outro"
+      },
+      {
+        "id": "demo-payment-5",
+        "studentId": "demo-student-05",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 40,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-06",
+        "method": "Dinheiro"
+      },
+      {
+        "id": "demo-payment-6",
+        "studentId": "demo-student-06",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 15,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-07",
+        "method": "Transferência"
+      },
+      {
+        "id": "demo-payment-7",
+        "studentId": "demo-student-07",
+        "kind": "credit",
+        "period": "2026",
+        "amount": 25,
+        "note": "Adiantamento",
+        "date": "2026-12-08",
+        "method": "MB Way"
+      },
+      {
+        "id": "demo-payment-8",
+        "studentId": "demo-student-08",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 30,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-09",
+        "method": "Outro"
+      },
+      {
+        "id": "demo-payment-9",
+        "studentId": "demo-student-09",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 35,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-10",
+        "method": "Dinheiro"
+      },
+      {
+        "id": "demo-payment-10",
+        "studentId": "demo-student-10",
+        "kind": "credit",
+        "period": "2026-11",
+        "amount": 40,
+        "note": "Adiantamento",
+        "date": "2026-12-11",
+        "method": "Transferência"
+      },
+      {
+        "id": "demo-payment-11",
+        "studentId": "demo-student-11",
+        "kind": "annual",
+        "period": "2026",
+        "amount": 15,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-12",
+        "method": "MB Way"
+      },
+      {
+        "id": "demo-payment-12",
+        "studentId": "demo-student-12",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 25,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-13",
+        "method": "Outro"
+      },
+      {
+        "id": "demo-payment-13",
+        "studentId": "demo-student-13",
+        "kind": "credit",
+        "period": "2026",
+        "amount": 30,
+        "note": "Adiantamento",
+        "date": "2026-12-14",
+        "method": "Dinheiro"
+      },
+      {
+        "id": "demo-payment-14",
+        "studentId": "demo-student-14",
+        "kind": "monthly",
+        "period": "2026-11",
+        "amount": 35,
+        "note": "Pagamento de demonstração",
+        "date": "2026-12-15",
+        "method": "Transferência"
+      }
+    ],
+    "schedules": [
+      {
+        "id": "demo-schedule-1",
+        "day": "Segunda-feira",
+        "time": "17:00",
+        "modality": "Karate",
+        "group": "6–8",
+        "name": "Infantis",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-2",
+        "day": "Segunda-feira",
+        "time": "18:00",
+        "modality": "Karate",
+        "group": "9–12",
+        "name": "Juvenis",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-3",
+        "day": "Terça-feira",
+        "time": "19:00",
+        "modality": "Jiu-Jitsu",
+        "group": "13+",
+        "name": "Jiu-Jitsu adultos",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-4",
+        "day": "Quarta-feira",
+        "time": "17:00",
+        "modality": "Karate",
+        "group": "6–8",
+        "name": "Infantis",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-5",
+        "day": "Quarta-feira",
+        "time": "18:30",
+        "modality": "Defesa Pessoal",
+        "group": "18+",
+        "name": "Defesa pessoal",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-6",
+        "day": "Quinta-feira",
+        "time": "19:00",
+        "modality": "Jiu-Jitsu",
+        "group": "18+",
+        "name": "Jiu-Jitsu adultos",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-7",
+        "day": "Sábado",
+        "time": "10:00",
+        "modality": "Karate",
+        "group": "13–17",
+        "name": "Karate juvenil",
+        "teacher": "Sensei Demo"
+      },
+      {
+        "id": "demo-schedule-8",
+        "day": "Sábado",
+        "time": "11:30",
+        "modality": "Jiu-Jitsu",
+        "group": "9–12",
+        "name": "Jiu-Jitsu juvenil",
+        "teacher": "Sensei Demo"
+      }
+    ],
+    "settings": [],
+    "meta": []
+  }
+}
