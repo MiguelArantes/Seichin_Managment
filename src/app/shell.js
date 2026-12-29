@@ -64,6 +64,7 @@ async function schedulesView(){
 }
 async function managementView(){
  const meta=await db.get("meta","google");
+ const backupSettings=await db.get("meta","backup-settings");
  let user=null,permissions=[],permissionError="";
  if(googleToken){try{user=await googleUser();if(meta?.spreadsheetId){const access=await getFileAccess(meta.spreadsheetId);meta.accessRole=access.ownerEmail&&access.ownerEmail.toLowerCase()===user.email.toLowerCase()?"owner":access.canEdit?"writer":"reader";if(access.ownerEmail)meta.ownerEmail=access.ownerEmail;await db.put("meta",meta);permissions=await listFolderPermissions(meta.spreadsheetId);}}catch(err){permissionError=err.message;}}
  const ownerEmail=meta?.ownerEmail||"Ainda não definido";
