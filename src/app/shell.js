@@ -149,7 +149,8 @@ async function printEventRoster(eventId){
  }).filter(Boolean).sort((a,b)=>(a.age??999)-(b.age??999)||a.belt.localeCompare(b.belt,"pt-PT",{numeric:true,sensitivity:"base"})||a.name.localeCompare(b.name,"pt-PT",{sensitivity:"base"}));
  const printWindow=window.open("","_blank");
  if(!printWindow){alert("O navegador bloqueou a janela de impressão. Permite janelas de pop-up para esta aplicação e tenta novamente.");return;}
- const showWeight=event.type==="Competição";\n const rows=participants.map((p,i)=>`<tr><td class="number">${i+1}</td><td class="participant-name">${esc(p.name)}</td><td class="age">${p.age===null?"—":p.age}</td>${showWeight?`<td class="weight">${p.weightKg?esc(p.weightKg)+" kg":"—"}</td>`:""}<td>${esc(p.belt)}</td></tr>`).join("");
+ const showWeight=event.type==="Competição";
+ const rows=participants.map((p,i)=>`<tr><td class="number">${i+1}</td><td class="participant-name">${esc(p.name)}</td><td class="age">${p.age===null?"—":p.age}</td>${showWeight?`<td class="weight">${p.weightKg?esc(p.weightKg)+" kg":"—"}</td>`:""}<td>${esc(p.belt)}</td></tr>`).join("");
  const logoUrl=new URL("./assets/seichin-logo.webp",window.location.href).href;
  const eventName=esc(event.name||"Competição");
  const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${eventName} · Seichin Dojo</title><style>
