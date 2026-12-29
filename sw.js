@@ -1,5 +1,5 @@
-const CACHE_NAME="seichin-dojo-shell-v26";
-const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
+const CACHE_NAME="seichin-dojo-shell-v27";
+const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./assets/icon-192.png","./assets/icon-512.png","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
 const NETWORK_FIRST=/\/(?:index\.html|src\/.*\.(?:js|css))$/;
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
