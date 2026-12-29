@@ -26,7 +26,7 @@
 | Pagamentos: valor, data e método | Implementado nesta branch | Métodos: Dinheiro, Transferência, MB Way e Outro. |
 | Pagamento parcial/integral ligado ao período | Implementado | Se ainda não existir dívida do período, cria-a a partir do valor configurado antes de aplicar o pagamento. |
 | Crédito/adiantamento e aplicação a dívidas vencidas | Implementado nesta branch | Crédito disponível é aplicado por ordem de período apenas a dívidas já vencidas. |
-| Histórico de pagamentos, dívidas em aberto e anuladas | Implementado | Mantém histórico e permite anular/apagar dívida. |
+| Histórico de pagamentos, saldos positivos, dívidas pagas/em aberto/anuladas | Implementado nesta branch | Inclui saldo de crédito por aluno, filtros de estado completos e preenchimento do pagamento a partir de uma dívida concreta. |
 | Graduações e filtros por aluno/modalidade | Implementado | Histórico em texto livre por Karate/Jiu-Jitsu. |
 | Alertas de graduação há mais de nove meses | Implementado nesta branch | Visíveis no ecrã Graduações e no Resumo. |
 | Backups, sincronização Google, permissões e modo offline | Melhorias no Git | Não faziam parte do protótipo local; são funcionalidades adicionais. |
@@ -38,7 +38,7 @@ Há duas funções no protótipo que não foram transportadas para o modelo apro
 1. **Turmas habituais por aluno (`classIds`)** — permite assinalar as turmas recorrentes em que cada aluno está inscrito e destacar esses alunos ao registar presenças.
 2. **Presença ligada a um horário (`scheduleId`)** — cada registo de presença identifica a sessão/turma específica, em vez de apenas data, modalidade e escalão.
 
-Estas relações foram anteriormente excluídas do modelo relacional aprovado. Não foram reintroduzidas silenciosamente nesta auditoria. Para obter paridade literal com o protótipo, é necessário aprovar a sua inclusão e definir a migração de dados e as colunas/FKs correspondentes.
+Estas relações foram anteriormente excluídas do modelo relacional aprovado. Não foram reintroduzidas silenciosamente nesta auditoria. Para obter paridade literal com o protótipo, é necessário aprovar a sua inclusão e definir a migração de dados e as colunas/FKs correspondentes.\n\n3. **Graduação de Defesa Pessoal:** o protótipo permite guardar um texto livre de graduação para esta modalidade. O modelo aprovado no Git não permite graduações de Defesa Pessoal, porque a modalidade não tem um sistema formal de cintos/graduação. Esta diferença também precisa de confirmação se se pretender paridade literal.
 
 ## Regra de Google Sheets
 
@@ -47,7 +47,7 @@ Todas as folhas e colunas são definidas em `src/integrations/google/schema.js`.
 ## Verificações antes de declarar paridade concluída
 
 - [ ] Decidir as duas relações aluno-horário e presença-horário acima.
-- [ ] Executar testes manuais de pagamento parcial, integral, crédito, anuidade e cobrança mensal em ambiente dummy.
+- [ ] Executar testes manuais de pagamento parcial, integral, crédito, anuidade e cobrança mensal em ambiente dummy.\n- [ ] Confirmar os saldos positivos, os filtros de dívidas pagas/anuladas e o preenchimento do pagamento a partir de uma dívida.
 - [ ] Criar workbook Google Sheets novo e verificar todas as folhas/cabeçalhos.
 - [ ] Migrar workbook de teste com cabeçalhos antigos e verificar que os novos campos são inseridos sem perda de dados.
 - [ ] Testar sincronização, offline e dois dispositivos.
