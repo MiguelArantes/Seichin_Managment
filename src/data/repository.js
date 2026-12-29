@@ -27,7 +27,7 @@ export async function put(table,value){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction([table,QUEUE],"readwrite");
   tx.objectStore(table).put(record);
-  tx.objectStore(QUEUE).put({id:table+":"+record.id,table,recordId:record.id,operation:"put",updatedAt:now,payload:record});
+  tx.objectStore(QUEUE).put({id:table+":"+record.id,changeId:uuid(),table,recordId:record.id,operation:"put",updatedAt:now,payload:record});
   tx.oncomplete=()=>{changed();resolve(record);};tx.onerror=()=>reject(tx.error);
  });
 }
@@ -36,7 +36,7 @@ export async function remove(table,id){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction([table,QUEUE],"readwrite");
   tx.objectStore(table).delete(id);
-  tx.objectStore(QUEUE).put({id:table+":"+id,table,recordId:id,operation:"delete",updatedAt:now});
+  tx.objectStore(QUEUE).put({id:table+":"+id,changeId:uuid(),table,recordId:id,operation:"delete",updatedAt:now});
   tx.oncomplete=()=>{changed();resolve();};tx.onerror=()=>reject(tx.error);
  });
 }
@@ -49,7 +49,7 @@ export async function clearPendingChanges(snapshot=[]){
    const request=store.get(item.id);
    request.onsuccess=()=>{
     const current=request.result;
-    if(current&&current.updatedAt===item.updatedAt&&current.operation===item.operation&&JSON.stringify(current.payload??null)===JSON.stringify(item.payload??null))store.delete(item.id);
+    if(current&&current.updatedAt===item.updatedAt&&current.operation===item.operation&&current.changeId===item.changeId&&JSON.stringify(current.payload??null)===JSON.stringify(item.payload??null))store.delete(item.id);
    };
   }
   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
