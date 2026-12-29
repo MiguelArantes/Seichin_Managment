@@ -27,7 +27,9 @@ The current application still keeps some values in its local model as labels/arr
 - Events, registrations and separate attendance state.
 - Technical graduation history and alerts after more than nine months.
 - Weekly class schedule records by day, time, modality and age group.
-- Upcoming birthday overview.
+- Upcoming birthday overview and dedicated birthday page.
+- Student profile with consolidated personal, enrollment, attendance, event, graduation and financial history.
+- Financial debt filters by type and status, monthly receipts KPI, and graduation history filters by student and modality.
 - Local IndexedDB persistence and JSON backup/restore.
 - PWA manifest and service-worker app-shell caching.
 
@@ -43,7 +45,8 @@ The Google OAuth Client ID, Picker API key and Cloud project number in `src/inte
 - Legacy `Registos` history is imported into the corresponding entity worksheets when an owner/editor synchronizes. The legacy tab is retained; it is not the active data store.
 - Record timestamps are used for conflict resolution. Device clocks should be accurate.
 - Export a JSON backup before migration and test with sample data before relying on the workbook operationally.
-- Readers download cloud changes but do not upload local business-data changes.
+- Backup restore validates IDs and student/event references before replacing local operational tables in one IndexedDB transaction. Device-local Google connection and backup preferences are preserved; an automatic pre-restore snapshot is created by the UI.
+- Only the dojo owner may write operational data to the shared workbook. Non-owner accounts are read-only in the app, even if Drive grants them edit capability. They download cloud changes but do not upload local business-data changes.
 
 ## Validation status
 
@@ -56,3 +59,9 @@ Automated CI currently checks JavaScript syntax. That is not equivalent to behav
 - `src/domain/` — dojo rules and calculations
 - `src/integrations/google/` — Google OAuth, Drive setup and synchronization
 - `src/styles/` — responsive UI
+
+## Isolated demo environment
+
+Open the application with `?demo=1` to use a separate IndexedDB database named `seichin-dojo-demo`. The normal production database is not read or modified. In Gestão, use **Carregar dataset de demonstração** to load `tests/fixtures/seichin-dojo-demo.json` (20 fictitious students, 120 attendance records, 5 events, 12 graduations, 40 debts, 14 payments and 8 schedules). If connecting Google Sheets, associate only a dedicated test workbook; the demo database can synchronize just like the normal app, so never link it to the production workbook.
+
+See [the end-to-end test plan](./docs/TEST_PLAN.md) for the manual validation sequence. CI validates fixture shape and referential integrity; this does not replace live Google account and multi-device testing.
