@@ -1,6 +1,6 @@
 # Seichin Dojo — Modelo operacional relacional
 
-**Estado:** desenho técnico de destino; ainda não aplicado à base de dados nem à sincronização.  
+**Estado:** desenho técnico de destino, atualizado com o ciclo de vida da inscrição; ainda não aplicado à base de dados nem à sincronização.  
 **Regra:** todas as relações usam IDs estáveis. Nomes e rótulos são atributos mutáveis e nunca são chaves. IDs eliminados não são reutilizados.
 
 Este modelo operacional normalizado é a fonte transacional. O [Star Schema](./STAR_SCHEMA.md) é uma camada analítica separada, alimentada a partir destas entidades.
@@ -40,6 +40,21 @@ Modalidades e graduação:
 | `student_modalities` | `id`, `student_id`, `modality_id` | Associação N:N. Unicidade lógica em `(student_id, modality_id)`. Substitui o array `students.modalities` depois de migração validada. |
 
 Não foram adicionadas datas de início/fim à associação, porque não existem nos dados atuais.
+
+### Inscrição e renovação no dojo
+
+| Tabela | Campos principais | Relações / regras |
+|---|---|---|
+| `student_enrollment_events` | `id`, `student_id`, `event_type`, `event_date`, `enrollment_year`, `effective_start_date`, `effective_end_date`, `notes` | Histórico imutável de acontecimentos: `initial_enrollment`, `renewal` e `cancellation`. Cada renovação cria um novo registo. O cancelamento regista a data efetiva de fim do período ativo. O aluno mantém-se em `students`; não é apagado. |
+
+Regras:
+- `student_id` é FK para `students.id`.
+- `event_date` é a data do acontecimento; `effective_start_date`/`effective_end_date` determinam o período de inscrição a que se aplica.
+- Inscrição inicial e renovação iniciam um período de inscrição; cancelamento termina-o. Não alterar nem apagar acontecimentos anteriores: corrigir através de um novo registo auditável, se necessário.
+- O estado atual do aluno é um resumo operacional; o histórico de inscrição é a fonte para determinar em que períodos deve haver cobrança.
+- A renovação anual é um acontecimento explícito, não uma simples alteração do estado `active`.
+- As dívidas mensais/anuais só podem ser geradas para períodos cobertos por uma inscrição válida. Não gerar dívidas nos intervalos cancelados/inativos nem cobrar retroativamente esses intervalos quando o aluno regressa.
+- A regra de cobrança quando a inscrição/cancelamento ocorre a meio do mês (mês completo ou proporcional) permanece por definir; não assumir prorrata.
 
 ### Aulas e presenças
 
@@ -97,4 +112,4 @@ O Google Sheets deve espelhar as tabelas operacionais, com uma folha por tabela 
 
 ## Fora do âmbito desta implementação sem decisão explícita
 
-Não adicionar instrutores como entidade, aulas ligadas às presenças, durações de aulas, cancelamentos, faltas justificadas, métodos de pagamento, alocação pagamento-dívida, datas de associação modalidade-aluno ou novos estados financeiros. Não estão confirmados no funcionamento atual.
+Não adicionar instrutores como entidade, aulas ligadas às presenças, durações de aulas, faltas justificadas, métodos de pagamento, alocação pagamento-dívida, datas de associação modalidade-aluno ou novos estados financeiros. O histórico de cancelamento referido neste modelo é exclusivamente o cancelamento da inscrição no dojo.
