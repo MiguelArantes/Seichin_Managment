@@ -24,7 +24,7 @@ async function render(root){
  if(current==="graduations")content=await graduationsView();
  if(current==="schedules")content=await schedulesView();
  if(current==="management")content=await managementView();
- root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
+ root.innerHTML=layout(content);bind(root);const access=db.getActiveDojo();if(access?.role==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
 }
 async function dashboardView(){
  const d=await dashboardData();
@@ -118,7 +118,7 @@ async function renderAuthenticated(root){
   myDojos=await listMyDojos();
   const saved=await db.get("meta","active-dojo");
   const chosen=myDojos.find(d=>d.id===saved?.dojoId)||myDojos[0];
-  if(chosen&&!db.getActiveDojo())await activateCloudDojo(chosen.id,chosen.role);
+  if(chosen)await activateCloudDojo(chosen.id,chosen.role);
   if(!chosen){root.innerHTML=`<div class="app"><main class="content"><section class="panel"><h1>Vamos criar o teu dojo</h1><p class="hint">Indica o nome do dojo para começar.</p><form id="first-dojo-form" class="form-grid"><label class="span-all">Nome do dojo<input name="name" required maxlength="100" placeholder="Nome do dojo"></label><button class="button primary span-all" type="submit">Inserir dojo</button></form><button class="button secondary" id="firebase-logout">Terminar sessão</button></section></main></div>`;
    $("#first-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{const name=new FormData(e.currentTarget).get("name").trim();const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");render(root);}catch(err){alert(err.message);}});
    $("#firebase-logout",root)?.addEventListener("click",()=>signOutUser());return;
