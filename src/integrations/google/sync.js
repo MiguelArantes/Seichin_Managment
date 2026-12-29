@@ -185,6 +185,7 @@ async function migrateLegacyLog(spreadsheetId){
  }
  let migrated=0;
  for(const item of latest.values()){
+  if(!shouldSyncRecord(item.table,item.payload||{id:item.recordId}))continue;
   if(item.operation==="delete"||item.payload){await writeRecord(spreadsheetId,item.table,item);migrated++;}
  }
  return migrated;
