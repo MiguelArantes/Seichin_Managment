@@ -3,7 +3,7 @@ import {api} from "./client.js";
 // Each operational table has its own worksheet. IDs are the only relationship keys.
 // The final two columns are synchronization metadata, not business fields.
 const BASE_HEADERS={
- Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em_registo","modalidades"],
+ Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades"],
  Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],TiposAula:["id","designacao"],
  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
@@ -15,7 +15,7 @@ const BASE_HEADERS={
  Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
  Configuracoes:["id","valor"],Metadados:["id","valor"]
 };
-const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","atualizado_em"]]));
+const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","sync_atualizado_em"]]));
 const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
 const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -196,11 +196,23 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={})
  }
  if(!readOnly){
   for(const [table,name] of Object.entries(SHEET_FOR)){
-   const local=await repository.all(table),localById=new Map(local.map(r=>[r.id,r]));
+   const local=(await repository.all(table)).filter(record=>shouldSyncRecord(table,record)),localById=new Map(local.map(r=>[r.id,r]));
+   const remoteById=new Map(remoteByTable[table].map(item=>[item.record.id,item]));
    for(const remote of remoteByTable[table]){
     const current=localById.get(remote.record.id);
-    if(remote.deleted){if(current)await repository.applySyncedDelete(table,remote.record.id);continue;}
+    if(remote.deleted){
+     if(current&&(remote.updatedAt||"")>=(current.updatedAt||current.createdAt||""))await repository.applySyncedDelete(table,remote.record.id);
+     continue;
+    }
     if(!current||remote.updatedAt>(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
+   }
+   // Recover local records absent from the workbook, or newer than its current version.
+   for(const record of local){
+    const remote=remoteById.get(record.id);
+    const localStamp=record.updatedAt||record.createdAt||"";
+    if(!remote||(remote.updatedAt||"")<localStamp){
+     await writeRecord(spreadsheetId,table,{table,recordId:record.id,operation:"put",updatedAt:localStamp,payload:record});
+    }
    }
   }
   // Keep the modality and class-type lookup tabs populated and deterministic.
