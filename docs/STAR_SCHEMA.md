@@ -70,15 +70,15 @@ O dia da semana de uma presença é derivado da data da aula. Não é uma identi
 
 A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atributos, não chaves.
 
-### DimGrupoEtario
+### DimTipoAula
 
-**Grão:** uma linha por grupo etário configurado.
+**Grão:** uma linha por tipo de aula configurado.
 
 | Campo | Descrição |
 |---|---|
-| grupo_etario_key | Chave substituta |
-| grupo_etario_id | ID estável |
-| designacao | Designação apresentada (atualmente 3–5, 6–8, 9–12, 13–17, 18+) |
+| tipo_aula_key | Chave substituta |
+| tipo_aula_id | ID estável |
+| designacao | Designação do escalão etário. A definição funcional inclui, pelo menos, 3–6 e 7–9. A lista completa deve corresponder aos escalões oficiais definidos pelo dojo; os valores antigos no código não são a fonte de verdade. |
 
 ### DimEvento
 
@@ -98,15 +98,14 @@ A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atr
 ### Dimensões/atributos ainda não confirmados
 
 - **Instrutor:** o horário atual guarda teacher como texto livre. Não existe entidade Instrutor nem ID no formulário atual. Não se pode criar uma relação segura por nome. Para ligar instrutores por ID, é necessária uma entidade e um fluxo de gestão aprovados.
-- **Tipo de aula:** o formulário atual de presenças não apresenta campo de tipo de aula, e o formulário de horários também não. Não foi identificado um catálogo de tipos de aula no código atual. Não inventar valores nem preencher esta dimensão antes de confirmar a funcionalidade pretendida.
 - **Cinto/graduação:** o código guarda belt como texto livre. Não há catálogo de cintos definido no domínio atual. No facto de graduações, guardar o valor tal como registado; uma dimensão de cintos só deve ser criada quando existir um catálogo aprovado.
-- **Turma:** o horário tem nome livre e as presenças guardam um grupo etário, mas o registo de presença não tem schedule_id/turma_id. Não ligar presenças a horários por comparação de nomes ou por inferência.
+- **Turma:** o horário tem nome livre e as presenças guardam um tipo de aula, mas o registo de presença não tem schedule_id/turma_id. Não ligar presenças a horários por comparação de nomes ou por inferência.
 
 ## 3. Tabelas de factos
 
 ### FactPresenca
 
-**Grão:** um registo de presença de um aluno numa data, modalidade e grupo etário, conforme o formulário atual.
+**Grão:** um registo de presença de um aluno numa data, modalidade e tipo de aula, conforme o formulário atual.
 
 | Campo | Tipo |
 |---|---|
@@ -114,7 +113,7 @@ A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atr
 | aluno_key | FK DimAluno |
 | data_key | FK DimData |
 | modalidade_key | FK DimModalidade |
-| grupo_etario_key | FK DimGrupoEtario |
+| tipo_aula_key | FK DimTipoAula |
 | quantidade_presencas | Medida, valor 1 |
 
 **Origem atual:** attendance: id, studentId, date, modality, group.
@@ -200,7 +199,7 @@ O instrutor responsável não é recolhido no formulário atual; não o adiciona
 |---|---|
 | horario_id | PK; ID do registo atual |
 | modalidade_key | FK DimModalidade |
-| grupo_etario_key | FK DimGrupoEtario |
+| tipo_aula_key | FK DimTipoAula |
 | dia_semana_num | Dia da semana |
 | hora | Hora configurada |
 | nome_turma | Nome livre atual |
@@ -218,7 +217,7 @@ erDiagram
   DIM_ALUNO ||--o{ FACT_PRESENCA : aluno_key
   DIM_DATA ||--o{ FACT_PRESENCA : data_key
   DIM_MODALIDADE ||--o{ FACT_PRESENCA : modalidade_key
-  DIM_GRUPO_ETARIO ||--o{ FACT_PRESENCA : grupo_etario_key
+  DIM_GRUPO_ETARIO ||--o{ FACT_PRESENCA : tipo_aula_key
 
   DIM_ALUNO ||--o{ FACT_INSCRICAO_EVENTO : aluno_key
   DIM_EVENTO ||--o{ FACT_INSCRICAO_EVENTO : evento_key
@@ -235,7 +234,7 @@ erDiagram
   DIM_DATA ||--o{ FACT_PAGAMENTO : data_pagamento_key
 
   DIM_MODALIDADE ||--o{ FACT_HORARIO : modalidade_key
-  DIM_GRUPO_ETARIO ||--o{ FACT_HORARIO : grupo_etario_key
+  DIM_GRUPO_ETARIO ||--o{ FACT_HORARIO : tipo_aula_key
 ~~~
 
 ## 5. Dados operacionais que também existem na aplicação
@@ -263,13 +262,13 @@ As modalidades de cada aluno estão atualmente guardadas num array no registo do
 
 Estas são diferenças entre o que existe hoje no código e um modelo com relações explícitas:
 
-1. **Presenças:** não têm aula_id, horario_id, tipo de aula ou instrutor. Guardam data, modalidade, grupo e aluno.
-2. **Horários:** têm dia da semana, hora, modalidade, grupo etário, nome livre e instrutor em texto; não têm ID de instrutor nem duração/hora de fim.
+1. **Presenças:** não têm aula_id, horario_id, tipo de aula ou instrutor. Guardam data, modalidade, tipo de aula e aluno.
+2. **Horários:** têm dia da semana, hora, modalidade, tipo de aula, nome livre e instrutor em texto; não têm ID de instrutor nem duração/hora de fim.
 3. **Eventos:** têm data única, não intervalo de datas.
 4. **Pagamentos:** não têm método de pagamento nem alocação individual do montante às dívidas.
 5. **Crédito:** o saldo é guardado em settings com uma chave textual credit:<studentId>; não existe livro de movimentos de crédito.
 6. **Modalidades do aluno:** guardadas como array, sem tabela de associação nem histórico temporal.
-7. **Instrutores e tipos de aula:** não há entidades/catálogos dedicados nos formulários atuais.
+7. **Tipos de aula:** existem no fluxo de presenças e horários como escalões etários. O código atual tem uma lista desatualizada/incompatível com a definição funcional do dojo; deve ser corrigida para os escalões oficiais. Não tratar isto como uma funcionalidade em falta.
 8. **Cópias automáticas:** os backups estão em IndexedDB local, não numa tabela Google Sheets.
 9. **Schema Google atual:** a função de criação inicial de workbook tem cabeçalhos antigos e não corresponde integralmente aos campos atualmente usados pelo IndexedDB. A sincronização real usa a folha técnica Registos com payload JSON.
 
