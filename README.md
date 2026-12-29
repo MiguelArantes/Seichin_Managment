@@ -27,15 +27,17 @@ Progressive Web App for managing dojo operations.
 
 ## Google connection
 
-The Google integration creates a `Seichin Dojo` folder and a `Seichin Dojo - Dados` spreadsheet in the connected user's Drive. It uses the `drive.file` and Sheets scopes so Drive access is limited to files created or opened by this app.
+The owner creates one `Seichin Dojo` folder and one `Seichin Dojo - Dados` spreadsheet. Collaborators must select that existing spreadsheet through Google Picker; the app must never silently create a separate workbook for a collaborator. Access invitations and role management are applied to the shared spreadsheet itself. The app uses `drive.file` and Sheets scopes.
 
-A valid Web OAuth Client ID is still required by Google Identity Services. Set it in `src/integrations/google/client.js` and authorize the GitHub Pages origin. The application does not need a Google login to open or work offline; authorization is needed only for cloud synchronization.
+Google connection requires a Web OAuth Client ID, a Google Picker API key, the numeric Google Cloud project number (Picker App ID), and the relevant APIs enabled in the same Google Cloud project. The OAuth origin must include `https://miguelarantes.github.io`. These are application-owner deployment credentials, not per-user settings. They are currently placeholders in `src/integrations/google/client.js`; until replaced with real project credentials, Google sign-in and Picker cannot work in production. The app can still open and work offline.
 
 ## Operational notes
 
 - The change log in the `Registos` sheet is append-only. It retains historical events to support synchronization across devices.
 - Conflict resolution currently uses record timestamps, with event IDs as a deterministic tie-breaker. Devices should keep their clocks accurate.
 - Export JSON backups regularly until multi-device synchronization has been tested with real data.
+- Before production use, configure `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, and `GOOGLE_APP_ID` in `src/integrations/google/client.js`, enable Google Drive API, Google Sheets API, and Google Picker API, and test with separate owner, editor, and reader accounts.
+- A collaborator signs in, chooses the shared dojo spreadsheet in the Picker, and thereafter syncs against that same workbook. A reader downloads cloud changes but never uploads local pending changes.
 - This is not yet a production-validated system for student personal data. Test with sample records before relying on it operationally.
 
 ## Development
