@@ -28,15 +28,18 @@ const isDeleted=row=>String(row.at(-2)||"").toLowerCase()==="true";
 const updatedAt=row=>row.at(-1)||"";
 const idIndex=(rows,id)=>rows.findIndex((r,i)=>i>0&&r[0]===id);
 
-async function ensureDataTabs(spreadsheetId){
+async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
  const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
  const existing=new Map((book.sheets||[]).map(s=>[s.properties.title,s.properties]));
- const requests=Object.keys(SHEET_HEADERS).filter(name=>!existing.has(name)).map(title=>({addSheet:{properties:{title}}}));
+ const missing=Object.keys(SHEET_HEADERS).filter(name=>!existing.has(name));
+ if(readOnly&&missing.length)throw new Error("A folha do dojo ainda não está totalmente configurada. Pede ao proprietário para concluir a configuração.");
+ const requests=missing.map(title=>({addSheet:{properties:{title}}}));
  if(requests.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests})});
  for(const [name,headers] of Object.entries(SHEET_HEADERS)){
   const current=await api(sheetUrl(spreadsheetId,name,"A1:ZZ1"));
   const actual=current.values?.[0]||[];
   if(!actual.length){
+   if(readOnly)throw new Error(`A folha "${name}" ainda não tem cabeçalhos. Pede ao proprietário para concluir a configuração.`);
    await api(sheetUrl(spreadsheetId,name,"A1")+ "?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers]})});
    continue;
   }
@@ -116,10 +119,16 @@ async function initializeTable(spreadsheetId,table,records){
  for(let i=1;i<values.length;i++)if(values[i]?.[0])positions.set(values[i][0],i+1);
  const updates=[],newRows=[];
  for(const record of records){
-  const base=serialize(table,record),row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),"false",record.updatedAt||record.createdAt||new Date().toISOString()];
+  const base=serialize(table,record),stamp=record.updatedAt||record.createdAt||new Date().toISOString();
+  const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),"false",stamp];
   const line=positions.get(record.id);
-  if(line)updates.push({range:`${name}!A${line}:${col(headers.length)}${line}`,values:[row]});
-  else newRows.push(row);
+  if(line){
+   const remote=values[line-1]||[];
+   if(String(remote.at(-2)||"").toLowerCase()==="true")continue;
+   const remoteStamp=remote.at(-1)||"";
+   if(remoteStamp>stamp)continue;
+   updates.push({range:`${name}!A${line}:${col(headers.length)}${line}`,values:[row]});
+  }else newRows.push(row);
  }
  if(newRows.length){
   const start=Math.max(2,values.length+1),end=start+newRows.length-1;
@@ -137,7 +146,7 @@ export async function initializeWorkbookData(spreadsheetId,repository){
  return {sheets:Object.keys(SHEET_HEADERS).length,records:count+MODALITIES.length+CLASS_TYPES.length};
 }
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
- await ensureDataTabs(spreadsheetId);
+ await ensureDataTabs(spreadsheetId,{readOnly});
  const pending=readOnly?[]:await repository.pendingChanges();
  for(const item of pending)await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
