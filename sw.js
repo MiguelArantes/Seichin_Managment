@@ -1,4 +1,4 @@
-const CACHE_NAME="seichin-dojo-shell-v5";
+const CACHE_NAME="seichin-dojo-shell-v6";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("seichin-dojo-shell-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})());});
