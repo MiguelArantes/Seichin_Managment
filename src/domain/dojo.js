@@ -90,8 +90,12 @@ export async function applyPayment({studentId,kind,period,amount,note="",date=ne
  if(!date||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error("Indica uma data de pagamento válida.");
  if(kind==="monthly"&&!/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(period||"")))throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");
  if(kind==="annual"&&!/^\\d{4}$/.test(String(period||"")))throw new Error("A anuidade exige apenas o ano no formato AAAA.");
+ if(kind!=="credit"){
+  const existing=(await all("debts")).some(d=>d.studentId===studentId&&d.kind===kind&&d.period===period);
+  if(!existing){const student=await get("students",studentId);const fee=Number(kind==="annual"?student?.annualFee:student?.monthlyFee)||0;if(student&&fee>0)await put("debts",{studentId,kind,period,amount:fee,paid:0,status:"open"});}
+ }
  const payment=await put("payments",{studentId,kind,period,amount,note,date,method});
- let remaining=amount;const debts=(await all("debts")).filter(d=>d.studentId===studentId&&!["paid","annulled"].includes(d.status)).sort((a,b)=>a.period.localeCompare(b.period));
+ let remaining=amount;const todayKey=new Date().toISOString().slice(0,10);const debts=(await all("debts")).filter(d=>{if(d.studentId!==studentId||["paid","annulled"].includes(d.status))return false;if(kind==="credit"){const due=d.kind==="annual"?String(d.period)+"-01-01":String(d.period)+"-01";return due<=todayKey;}return true;}).sort((a,b)=>a.period.localeCompare(b.period));
  for(const d of debts){if(remaining<=0)break;if(kind!=="credit"&&d.kind!==kind)continue;if(period&&kind!=="credit"&&d.period!==period)continue;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,remaining);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);remaining-=applied;}
  if(remaining>0){const key="credit:"+studentId,old=await get("settings",key);await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+remaining});}
  return payment;
