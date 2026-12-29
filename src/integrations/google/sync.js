@@ -3,7 +3,7 @@ import {api} from "./client.js";
 // Each operational table has its own worksheet. IDs are the only relationship keys.
 // The final two columns are synchronization metadata, not business fields.
 const BASE_HEADERS={
- Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades"],
+ Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em_registo","modalidades"],
  Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],TiposAula:["id","designacao"],
  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
