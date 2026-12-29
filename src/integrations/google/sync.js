@@ -1,18 +1,9 @@
 import {api} from "./client.js";
 
-const HEADERS=["tabela","id","atualizado_em","apagado","dados","event_id"];
-const RANGE=encodeURIComponent("Registos!A1:F");
-const rowKey=row=>row.table+":"+row.id;
-const eventId=item=>item.changeId||item.id+":"+item.updatedAt+":"+item.operation;
-const toRow=item=>[item.table,item.recordId,item.updatedAt,item.operation==="delete"?"true":"false",item.payload?JSON.stringify(item.payload):"",eventId(item)];
-
-
-const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
-const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase();
-const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
-const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
-const SHEET_HEADERS={
- Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em"],
+// Each operational table has its own worksheet. IDs are the only relationship keys.
+// The final two columns are synchronization metadata, not business fields.
+const BASE_HEADERS={
+ Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades"],
  Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],TiposAula:["id","designacao"],
  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
@@ -22,117 +13,131 @@ const SHEET_HEADERS={
  Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
  Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data"],
  Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
- Configuracoes:["id","valor"],Metadados:["id","valor"],Registos:HEADERS
+ Configuracoes:["id","valor"],Metadados:["id","valor"]
 };
+const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","atualizado_em"]]));
+const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
+const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
+const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase().replace(/^-|-$/g,"");
+const col=n=>{let s="";while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;};
+const enc=s=>encodeURIComponent(s);
+const sheetUrl=(id,name,range)=>`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${enc(name+"!"+range)}`;
+const readSheet=async(id,name)=>api(sheetUrl(id,name,"A1:ZZ"));
+const isDeleted=row=>String(row.at(-2)||"").toLowerCase()==="true";
+const updatedAt=row=>row.at(-1)||"";
+const idIndex=(rows,id)=>rows.findIndex((r,i)=>i>0&&r[0]===id);
+
 async function ensureDataTabs(spreadsheetId){
  const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
  const existing=new Map((book.sheets||[]).map(s=>[s.properties.title,s.properties]));
  const requests=Object.keys(SHEET_HEADERS).filter(name=>!existing.has(name)).map(title=>({addSheet:{properties:{title}}}));
  if(requests.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests})});
  for(const [name,headers] of Object.entries(SHEET_HEADERS)){
-  const current=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(name+"!A1:Z1")}`);
-  if(!current.values?.length){
-   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(name+"!A1")}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[headers]})});
-  }else if(JSON.stringify(current.values[0])!==JSON.stringify(headers)){
-   throw new Error(`A folha "${name}" já existe com uma estrutura antiga ou diferente. Os dados foram preservados; é necessária uma migração assistida antes de a reutilizar.`);
+  const current=await api(sheetUrl(spreadsheetId,name,"A1:ZZ1"));
+  const actual=current.values?.[0]||[];
+  if(!actual.length){
+   await api(sheetUrl(spreadsheetId,name,"A1")+ "?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers]})});
+   continue;
+  }
+  // Safe, additive header migration only. Never reorder or replace existing columns/data.
+  if(headers.slice(0,actual.length).some((h,i)=>h!==actual[i]))
+   throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
+  if(actual.length<headers.length){
+   const start=col(actual.length+1),end=col(headers.length);
+   await api(sheetUrl(spreadsheetId,name,`${start}1:${end}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers.slice(actual.length)]})});
   }
  }
 }
-async function seedSheet(spreadsheetId,name,rows){
- if(!rows.length)return;
- const range=encodeURIComponent(name+"!A2");
- const current=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(name+"!A2:Z")}`);
- if(current.values?.length)return;
- await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:rows})});
+
+function modalityRows(students){return students.flatMap(s=>(s.modalities||[]).map(m=>[`sm-${s.id}-${modalityId(m)}`,s.id,modalityId(m),false,s.updatedAt||s.createdAt||""]));}
+function serialize(table,r){
+ const v=(x)=>x??"";
+ switch(table){
+ case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[])];
+ case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date)];
+ case "events":return [r.id,v(r.name),v(r.type),modalityId(r.modality),v(r.date),v(r.location),v(r.notes)];
+ case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true];
+ case "graduations":return [r.id,v(r.studentId),modalityId(r.modality),v(r.catalogueGraduationId),v(r.belt),v(r.date),v(r.notes)];
+ case "debts":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,Number(r.paid)||0,v(r.status),v(r.createdAt)];
+ case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date)];
+ case "schedules":return [r.id,v(r.day),v(r.time),modalityId(r.modality),classTypeId(r.group),v(r.name),v(r.teacher)];
+ case "settings":case "meta":return [r.id,JSON.stringify(r)];
+ default:return [r.id,JSON.stringify(r)];
+ }
+}
+function deserialize(table,row){
+ const [id]=row;if(!id)return null;
+ const v=x=>x??"";
+ switch(table){
+ case "students":{let modalities=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities};}
+ case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),updatedAt:updatedAt(row)};
+ case "events":return {id,name:v(row[1]),type:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),date:v(row[4]),location:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
+ case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",updatedAt:updatedAt(row)};
+ case "graduations":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),catalogueGraduationId:v(row[3]),belt:v(row[4]),date:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
+ case "debts":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,paid:Number(row[5])||0,status:v(row[6]),createdAt:v(row[7]),updatedAt:updatedAt(row)};
+ case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),updatedAt:updatedAt(row)};
+ case "schedules":return {id,day:v(row[1]),time:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[4])||v(row[4]),name:v(row[5]),teacher:v(row[6]),updatedAt:updatedAt(row)};
+ case "settings":case "meta":try{return JSON.parse(row[1]||"{}");}catch{return {id};}
+ default:try{return JSON.parse(row[1]||"{}");}catch{return {id};}
+ }
+}
+const SHEET_FOR={students:"Alunos",attendance:"Presencas",events:"Eventos",registrations:"Inscricoes",graduations:"Graduacoes",debts:"Dividas",payments:"Pagamentos",schedules:"Horarios",settings:"Configuracoes",meta:"Metadados"};
+async function writeRecord(spreadsheetId,table,item){
+ const name=SHEET_FOR[table];if(!name)throw new Error(`Tabela sem folha de destino: ${table}`);
+ const headers=SHEET_HEADERS[name],rows=await readSheet(spreadsheetId,name),index=idIndex(rows.values||[],item.recordId);
+ const base=item.operation==="delete"?[item.recordId]:serialize(table,item.payload||{});
+ const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",item.updatedAt||new Date().toISOString()];
+ if(index>=0){
+  const line=index+1,end=col(headers.length);
+  await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
+ }else{
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A1:append")}?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
+ }
+}
+async function seedInitial(spreadsheetId,repository){
+ const [students]=await Promise.all([repository.all("students")]);
+ const seed={Modalidades:MODALITIES.map(m=>[modalityId(m),m]),TiposAula:CLASS_TYPES.map(t=>[classTypeId(t),t]),AlunoModalidade:modalityRows(students)};
+ for(const [name,rows] of Object.entries(seed)){
+  if(!rows.length)continue;
+  const current=await readSheet(spreadsheetId,name);
+  if((current.values||[]).length<=1)await api(sheetUrl(spreadsheetId,name,"A2")+ "?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
+ }
 }
 export async function initializeWorkbookData(spreadsheetId,repository){
  await ensureDataTabs(spreadsheetId);
- const read=async table=>repository.all(table);
- const [students,attendance,events,registrations,graduations,debts,payments,schedules,settings,meta]=await Promise.all(["students","attendance","events","registrations","graduations","debts","payments","schedules","settings","meta"].map(read));
- const rows={
-  Modalidades:MODALITIES.map(m=>[modalityId(m),m]),
-  TiposAula:CLASS_TYPES.map(t=>[classTypeId(t),t]),
-  Alunos:students.map(s=>[s.id,s.name||"",s.birthDate||"",s.status||"active",s.phone1||"",s.phone2||"",s.email1||"",s.email2||"",Number(s.monthlyFee)||0,Number(s.annualFee)||0,s.notes||"",s.createdAt||"",s.updatedAt||""]),
-  AlunoModalidade:students.flatMap(s=>(s.modalities||[]).map(m=>[`sm-${s.id}-${modalityId(m)}`,s.id,modalityId(m)])),
-  Presencas:attendance.map(a=>[a.id,a.studentId,modalityId(a.modality),classTypeId(a.group),a.date||""]),
-  Eventos:events.map(e=>[e.id,e.name||"",e.type||"",modalityId(e.modality),e.date||"",e.location||"",e.notes||""]),
-  Inscricoes:registrations.map(r=>[r.id,r.eventId,r.studentId,r.present===true]),
-  Graduacoes:graduations.map(g=>[g.id,g.studentId,modalityId(g.modality),"",g.belt||"",g.date||"",g.notes||""]),
-  CatalogoGraduacoes:[],
-  Dividas:debts.map(d=>[d.id,d.studentId,d.kind||"",d.period||"",Number(d.amount)||0,Number(d.paid)||0,d.status||"",d.createdAt||""]),
-  Pagamentos:payments.map(p=>[p.id,p.studentId,p.kind||"",p.period||"",Number(p.amount)||0,p.note||"",p.date||""]),
-  Horarios:schedules.map(s=>[s.id,s.day||"",s.time||"",modalityId(s.modality),classTypeId(s.group),s.name||"",s.teacher||""]),
-  Configuracoes:settings.map(x=>[x.id,JSON.stringify(x)]),
-  Metadados:meta.map(x=>[x.id,JSON.stringify(x)])
- };
- for(const [name,data] of Object.entries(rows))await seedSheet(spreadsheetId,name,data);
- return {sheets:Object.keys(SHEET_HEADERS).length,records:Object.values(rows).reduce((n,a)=>n+a.length,0)};
+ const [students,...rest]=await Promise.all(["students","attendance","events","registrations","graduations","debts","payments","schedules","settings","meta"].map(t=>repository.all(t)));
+ const tables=["students","attendance","events","registrations","graduations","debts","payments","schedules","settings","meta"];
+ const snapshots={students,...Object.fromEntries(tables.slice(1).map((t,i)=>[t,rest[i]]))};
+ const writes=[];
+ for(const table of tables)for(const record of snapshots[table])writes.push({table,recordId:record.id,updatedAt:record.updatedAt||record.createdAt||new Date().toISOString(),operation:"put",payload:record});
+ for(const item of writes)await writeRecord(spreadsheetId, item.table,item);
+ await seedInitial(spreadsheetId,repository);
+ return {sheets:Object.keys(SHEET_HEADERS).length+2,records:writes.length+MODALITIES.length+CLASS_TYPES.length};
 }
-
-function parseRows(values){
- const latest=new Map();
- for(const row of (values||[]).slice(1)){
-  if(row.length<4)continue;
-  const [table,id,updatedAt,deleted,payload,sourceEventId]=row;
-  if(!table||!id)continue;
-  let parsed=null;
-  try{parsed=payload?JSON.parse(payload):null;}catch{continue;}
-  const item={table,id,updatedAt:updatedAt||"",deleted:deleted==="true",payload:parsed,eventId:sourceEventId||""};
-  // The last appended event is the latest server-accepted change for this record.
-  latest.set(rowKey(item),item);
- }
- return latest;
-}
-
-async function ensureLog(spreadsheetId,readOnly=false){
- const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
- if(!(book.sheets||[]).some(sheet=>sheet.properties.title==="Registos")){
-  if(readOnly)throw new Error("A folha partilhada ainda não tem o registo de sincronização. Pede ao proprietário para concluir a configuração.");
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{addSheet:{properties:{title:"Registos"}}}]})});
- }
- const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:F1`);
- if(!result.values?.length){
-  if(readOnly)throw new Error("O registo de sincronização ainda não foi inicializado pelo proprietário.");
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[HEADERS]})});
- }else if(!result.values[0][5]&&!readOnly){
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!F1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[["event_id"]]})});
- }
-}
-
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
- await ensureLog(spreadsheetId,readOnly);
- const queue=readOnly?[]:await repository.pendingChanges();
- if(queue.length){
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:queue.map(toRow)})});
+ await ensureDataTabs(spreadsheetId);
+ const pending=readOnly?[]:await repository.pendingChanges();
+ for(const item of pending)await writeRecord(spreadsheetId,item.table,item);
+ const remoteByTable={};
+ for(const [table,name] of Object.entries(SHEET_FOR)){
+  const result=await readSheet(spreadsheetId,name),rows=result.values||[];
+  remoteByTable[table]=rows.slice(1).filter(row=>row[0]).map(row=>({row,record:deserialize(table,row),deleted:isDeleted(row),updatedAt:updatedAt(row)}));
  }
- let remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${RANGE}`);
- let remoteMap=parseRows(remote.values);
- const localMap=new Map();
- for(const table of repository.TABLES){
-  for(const record of await repository.all(table)){
-   localMap.set(table+":"+record.id,{table,id:record.id,updatedAt:record.updatedAt||record.createdAt||"",deleted:false,payload:record,eventId:""});
+ if(!readOnly){
+  for(const [table,name] of Object.entries(SHEET_FOR)){
+   const local=await repository.all(table),localById=new Map(local.map(r=>[r.id,r]));
+   for(const remote of remoteByTable[table]){
+    const current=localById.get(remote.record.id);
+    if(remote.deleted){if(current)await repository.applySyncedDelete(table,remote.record.id);continue;}
+    if(!current||remote.updatedAt>(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
+   }
   }
+  // Keep the modality and class-type lookup tabs populated and deterministic.
+  await seedInitial(spreadsheetId,repository);
+  await repository.clearPendingChanges(pending);
+ }else{
+  for(const [table] of Object.entries(SHEET_FOR))for(const remote of remoteByTable[table])if(remote.deleted===false)await repository.applySyncedRecord(table,remote.record);
  }
- // Reconcile legacy/local records that exist without a pending queue entry.
- const recovery=[];
- if(!readOnly)for(const [key,local] of localMap){
-  const remoteRow=remoteMap.get(key);
-  if(!remoteRow||local.updatedAt>remoteRow.updatedAt){
-   recovery.push({id:"recovery:"+key,changeId:"recovery:"+key+":"+local.updatedAt,table:local.table,recordId:local.id,updatedAt:local.updatedAt,operation:"put",payload:local.payload});
-  }
- }
- if(recovery.length){
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:recovery.map(toRow)})});
-  remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${RANGE}`);
-  remoteMap=parseRows(remote.values);
- }
- for(const [key,remoteRow] of remoteMap){
-  const local=localMap.get(key);
-  if(readOnly||!local||remoteRow.updatedAt>local.updatedAt||(remoteRow.updatedAt===local.updatedAt&&remoteRow.eventId>(local.eventId||""))){
-   if(remoteRow.deleted)await repository.applySyncedDelete(remoteRow.table,remoteRow.id);
-   else if(remoteRow.payload)await repository.applySyncedRecord(remoteRow.table,remoteRow.payload);
-  }
- }
- if(!readOnly)await repository.clearPendingChanges(queue);
- return {count:remoteMap.size,url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
+ return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
 }
