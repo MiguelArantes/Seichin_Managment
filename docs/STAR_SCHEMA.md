@@ -98,7 +98,7 @@ A aplicação atual define **Karate, Jiu-Jitsu e Defesa Pessoal**. Os nomes são
 ### Dimensões/atributos ainda não confirmados
 
 - **Instrutor:** o horário atual guarda teacher como texto livre. Não existe entidade Instrutor nem ID no formulário atual. Não se pode criar uma relação segura por nome. Para ligar instrutores por ID, é necessária uma entidade e um fluxo de gestão aprovados.
-- **Graduações e cintos:** os graus/cintos dependem da modalidade e não podem ser tratados como uma lista universal. No Karate, a progressão inclui meios-cintos (por exemplo, branco-amarelo). No Jiu-Jitsu, deve suportar graus por tiras no próprio cinto (por exemplo, branco com 1 tira, branco com 2 tiras, etc.). A estrutura deve permitir representar modalidade, cor/base do cinto, meio-cinto quando aplicável, número de tiras quando aplicável e ordem da graduação. As designações e sequências completas de cada modalidade ainda têm de ser confirmadas; não inventar graus. O código atual guarda belt como texto livre, pelo que a migração para catálogo estruturado exige preservar os valores existentes e mapear apenas os que forem reconhecidos.
+- **Graduações por modalidade:** Karate tem meios-cintos (por exemplo, branco-amarelo). Jiu-Jitsu deve suportar a cor do cinto e as tiras/graus no cinto (por exemplo, branco com 1 tira, branco com 2 tiras). Defesa Pessoal não usa cintos nem terá um catálogo de graduações formais nesta implementação. Não assumir uma sequência universal. A estrutura de catálogo só se aplica às modalidades com graduação formal confirmada. O código atual guarda `belt` como texto livre; a migração deve preservar todos os valores históricos, sem converter automaticamente registos de Defesa Pessoal em graduações inventadas.
 - **Turma:** o horário tem nome livre e as presenças guardam um tipo de aula, mas o registo de presença não tem schedule_id/turma_id. Não ligar presenças a horários por comparação de nomes ou por inferência.
 
 ## 3. Tabelas de factos
@@ -154,7 +154,7 @@ A data e modalidade do evento são obtidas pela FK de evento, sem duplicar o nom
 
 **Origem atual:** graduations: id, studentId, modality, belt, date, notes.
 
-O catálogo de graduações tem de ser específico por modalidade: Karate suporta meios-cintos; Jiu-Jitsu suporta graus/tiras no cinto. Não assumir que os dois sistemas têm a mesma estrutura. O instrutor responsável não é recolhido no formulário atual; não o adicionar ao modelo como se já existisse.
+O catálogo de graduações tem de ser específico por modalidade: Karate suporta meios-cintos; Jiu-Jitsu suporta cor do cinto e tiras/graus; Defesa Pessoal não tem catálogo de cintos nem graduação formal. Os registos históricos existentes são preservados tal como estão. Não assumir que Karate e Jiu-Jitsu têm a mesma estrutura. O instrutor responsável não é recolhido no formulário atual; não o adicionar ao modelo como se já existisse.
 
 ### FactDivida
 
@@ -298,4 +298,4 @@ As lacunas não são automaticamente novas funcionalidades. São pontos para dec
 6. Testar sincronização concorrente, leitura, escrita e modo offline com dados de teste.
 7. Só depois ativar o novo modelo para dados reais.
 
-**Este documento é uma proposta de modelo baseada no código atual, não uma migração executada. Nenhum dado foi alterado.**
+**Estado:** decisões funcionais registadas; implementação e migração ainda não executadas. Nenhum dado operacional foi alterado por esta atualização documental.
