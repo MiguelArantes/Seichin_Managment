@@ -26,7 +26,11 @@
         "jiuJitsuFederationNumber": "JJ-300",
         "enrollmentDate": "2026-01-02",
         "karateAssociationNumber": "KA-500",
-        "jiuJitsuAssociationNumber": "JJA-600"
+        "jiuJitsuAssociationNumber": "JJA-600",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-02",
@@ -50,7 +54,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-03",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
       },
       {
         "id": "demo-student-03",
@@ -74,7 +82,10 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-04",
         "karateAssociationNumber": "KA-502",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-04",
@@ -99,7 +110,11 @@
         "jiuJitsuFederationNumber": "JJ-303",
         "enrollmentDate": "2026-01-05",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": "JJA-603"
+        "jiuJitsuAssociationNumber": "JJA-603",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-05",
@@ -124,7 +139,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-06",
         "karateAssociationNumber": "KA-504",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-06",
@@ -149,7 +168,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-07",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-07",
@@ -174,7 +197,11 @@
         "jiuJitsuFederationNumber": "JJ-306",
         "enrollmentDate": "2026-01-08",
         "karateAssociationNumber": "KA-506",
-        "jiuJitsuAssociationNumber": "JJA-606"
+        "jiuJitsuAssociationNumber": "JJA-606",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-08",
@@ -198,7 +225,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-09",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
       },
       {
         "id": "demo-student-09",
@@ -223,7 +254,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-10",
         "karateAssociationNumber": "KA-508",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-10",
@@ -248,7 +283,11 @@
         "jiuJitsuFederationNumber": "JJ-309",
         "enrollmentDate": "2026-01-11",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": "JJA-609"
+        "jiuJitsuAssociationNumber": "JJA-609",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-11",
@@ -273,7 +312,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-12",
         "karateAssociationNumber": "KA-510",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-12",
@@ -297,7 +340,10 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-13",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-13",
@@ -322,7 +368,11 @@
         "jiuJitsuFederationNumber": "JJ-312",
         "enrollmentDate": "2026-01-14",
         "karateAssociationNumber": "KA-512",
-        "jiuJitsuAssociationNumber": "JJA-612"
+        "jiuJitsuAssociationNumber": "JJA-612",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-14",
@@ -346,7 +396,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-15",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
       },
       {
         "id": "demo-student-15",
@@ -370,7 +424,10 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-16",
         "karateAssociationNumber": "KA-514",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-16",
@@ -395,7 +452,11 @@
         "jiuJitsuFederationNumber": "JJ-315",
         "enrollmentDate": "2026-01-17",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": "JJA-615"
+        "jiuJitsuAssociationNumber": "JJA-615",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-17",
@@ -420,7 +481,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-18",
         "karateAssociationNumber": "KA-516",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-18",
@@ -444,7 +509,10 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-19",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-5"
+        ]
       },
       {
         "id": "demo-student-19",
@@ -469,7 +537,11 @@
         "jiuJitsuFederationNumber": "JJ-318",
         "enrollmentDate": "2026-01-20",
         "karateAssociationNumber": "KA-518",
-        "jiuJitsuAssociationNumber": "JJA-618"
+        "jiuJitsuAssociationNumber": "JJA-618",
+        "classIds": [
+          "demo-schedule-1",
+          "demo-schedule-2"
+        ]
       },
       {
         "id": "demo-student-20",
@@ -493,7 +565,11 @@
         "jiuJitsuFederationNumber": "",
         "enrollmentDate": "2026-01-21",
         "karateAssociationNumber": "",
-        "jiuJitsuAssociationNumber": ""
+        "jiuJitsuAssociationNumber": "",
+        "classIds": [
+          "demo-schedule-3",
+          "demo-schedule-6"
+        ]
       }
     ],
     "studentEnrollments": [
@@ -702,7 +778,8 @@
         "studentId": "demo-student-01",
         "modality": "Karate",
         "group": "6–8",
-        "date": "2026-07-05"
+        "date": "2026-07-05",
+        "scheduleId": "demo-schedule-1"
       },
       {
         "id": "demo-att-1-2",
@@ -716,7 +793,8 @@
         "studentId": "demo-student-01",
         "modality": "Karate",
         "group": "6–8",
-        "date": "2026-09-07"
+        "date": "2026-09-07",
+        "scheduleId": "demo-schedule-1"
       },
       {
         "id": "demo-att-1-4",
@@ -730,7 +808,8 @@
         "studentId": "demo-student-01",
         "modality": "Karate",
         "group": "6–8",
-        "date": "2026-11-09"
+        "date": "2026-11-09",
+        "scheduleId": "demo-schedule-1"
       },
       {
         "id": "demo-att-1-6",
@@ -744,42 +823,48 @@
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-07-08"
+        "date": "2026-07-08",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-2-2",
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-08-09"
+        "date": "2026-08-09",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-2-3",
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-09-10"
+        "date": "2026-09-10",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-2-4",
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-10-11"
+        "date": "2026-10-11",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-2-5",
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-11-12"
+        "date": "2026-11-12",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-2-6",
         "studentId": "demo-student-02",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-12-13"
+        "date": "2026-12-13",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-3-1",
@@ -835,7 +920,8 @@
         "studentId": "demo-student-04",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-08-15"
+        "date": "2026-08-15",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-4-3",
@@ -849,7 +935,8 @@
         "studentId": "demo-student-04",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-10-17"
+        "date": "2026-10-17",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-4-5",
@@ -863,7 +950,8 @@
         "studentId": "demo-student-04",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-12-19"
+        "date": "2026-12-19",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-5-1",
@@ -912,49 +1000,56 @@
         "studentId": "demo-student-06",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-07-20"
+        "date": "2026-07-20",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-6-2",
         "studentId": "demo-student-06",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-08-21"
+        "date": "2026-08-21",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-6-3",
         "studentId": "demo-student-06",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-09-22"
+        "date": "2026-09-22",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-6-4",
         "studentId": "demo-student-06",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-10-23"
+        "date": "2026-10-23",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-6-5",
         "studentId": "demo-student-06",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-11-24"
+        "date": "2026-11-24",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-6-6",
         "studentId": "demo-student-06",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-12-25"
+        "date": "2026-12-25",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-7-1",
         "studentId": "demo-student-07",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-07-23"
+        "date": "2026-07-23",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-7-2",
@@ -968,7 +1063,8 @@
         "studentId": "demo-student-07",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-09-25"
+        "date": "2026-09-25",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-7-4",
@@ -982,7 +1078,8 @@
         "studentId": "demo-student-07",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-11-05"
+        "date": "2026-11-05",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-7-6",
@@ -996,42 +1093,48 @@
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-07-26"
+        "date": "2026-07-26",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-8-2",
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-08-05"
+        "date": "2026-08-05",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-8-3",
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-09-06"
+        "date": "2026-09-06",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-8-4",
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-10-07"
+        "date": "2026-10-07",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-8-5",
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-11-08"
+        "date": "2026-11-08",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-8-6",
         "studentId": "demo-student-08",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-12-09"
+        "date": "2026-12-09",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-9-1",
@@ -1080,7 +1183,8 @@
         "studentId": "demo-student-10",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-07-10"
+        "date": "2026-07-10",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-10-2",
@@ -1094,7 +1198,8 @@
         "studentId": "demo-student-10",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-09-12"
+        "date": "2026-09-12",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-10-4",
@@ -1108,7 +1213,8 @@
         "studentId": "demo-student-10",
         "modality": "Karate",
         "group": "9–12",
-        "date": "2026-11-14"
+        "date": "2026-11-14",
+        "scheduleId": "demo-schedule-2"
       },
       {
         "id": "demo-att-10-6",
@@ -1122,7 +1228,8 @@
         "studentId": "demo-student-11",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-07-13"
+        "date": "2026-07-13",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-11-2",
@@ -1136,7 +1243,8 @@
         "studentId": "demo-student-11",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-09-15"
+        "date": "2026-09-15",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-11-4",
@@ -1150,7 +1258,8 @@
         "studentId": "demo-student-11",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-11-17"
+        "date": "2026-11-17",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-11-6",
@@ -1164,42 +1273,48 @@
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-07-16"
+        "date": "2026-07-16",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-12-2",
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-08-17"
+        "date": "2026-08-17",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-12-3",
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-09-18"
+        "date": "2026-09-18",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-12-4",
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-10-19"
+        "date": "2026-10-19",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-12-5",
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-11-20"
+        "date": "2026-11-20",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-12-6",
         "studentId": "demo-student-12",
         "modality": "Defesa Pessoal",
         "group": "18+",
-        "date": "2026-12-21"
+        "date": "2026-12-21",
+        "scheduleId": "demo-schedule-5"
       },
       {
         "id": "demo-att-13-1",
@@ -1248,42 +1363,48 @@
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-07-22"
+        "date": "2026-07-22",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-14-2",
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-08-23"
+        "date": "2026-08-23",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-14-3",
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-09-24"
+        "date": "2026-09-24",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-14-4",
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-10-25"
+        "date": "2026-10-25",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-14-5",
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-11-26"
+        "date": "2026-11-26",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-14-6",
         "studentId": "demo-student-14",
         "modality": "Jiu-Jitsu",
         "group": "9–12",
-        "date": "2026-12-05"
+        "date": "2026-12-05",
+        "scheduleId": "demo-schedule-8"
       },
       {
         "id": "demo-att-15-1",
@@ -1339,7 +1460,8 @@
         "studentId": "demo-student-16",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-08-07"
+        "date": "2026-08-07",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-16-3",
@@ -1353,7 +1475,8 @@
         "studentId": "demo-student-16",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-10-09"
+        "date": "2026-10-09",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-16-5",
@@ -1367,7 +1490,8 @@
         "studentId": "demo-student-16",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-12-11"
+        "date": "2026-12-11",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-17-1",
@@ -1458,7 +1582,8 @@
         "studentId": "demo-student-19",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-07-15"
+        "date": "2026-07-15",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-19-2",
@@ -1472,7 +1597,8 @@
         "studentId": "demo-student-19",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-09-17"
+        "date": "2026-09-17",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-19-4",
@@ -1486,7 +1612,8 @@
         "studentId": "demo-student-19",
         "modality": "Karate",
         "group": "13–17",
-        "date": "2026-11-19"
+        "date": "2026-11-19",
+        "scheduleId": "demo-schedule-7"
       },
       {
         "id": "demo-att-19-6",
@@ -1500,42 +1627,48 @@
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-07-18"
+        "date": "2026-07-18",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-20-2",
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-08-19"
+        "date": "2026-08-19",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-20-3",
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-09-20"
+        "date": "2026-09-20",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-20-4",
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-10-21"
+        "date": "2026-10-21",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-20-5",
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-11-22"
+        "date": "2026-11-22",
+        "scheduleId": "demo-schedule-6"
       },
       {
         "id": "demo-att-20-6",
         "studentId": "demo-student-20",
         "modality": "Jiu-Jitsu",
         "group": "18+",
-        "date": "2026-12-23"
+        "date": "2026-12-23",
+        "scheduleId": "demo-schedule-6"
       }
     ],
     "events": [
