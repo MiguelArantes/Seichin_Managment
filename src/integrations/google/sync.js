@@ -128,9 +128,9 @@ async function initializeTable(spreadsheetId,table,records){
   const line=positions.get(record.id);
   if(line){
    const remote=values[line-1]||[];
-   if(String(remote.at(-2)||"").toLowerCase()==="true")continue;
+   const remoteDeleted=String(remote.at(-2)||"").toLowerCase()==="true";
    const remoteStamp=remote.at(-1)||"";
-   if(remoteStamp>stamp)continue;
+   if(remoteStamp>stamp||(remoteDeleted&&remoteStamp===stamp))continue;
    updates.push({range:`${name}!A${line}:${col(headers.length)}${line}`,values:[row]});
   }else newRows.push(row);
  }
