@@ -119,7 +119,7 @@ export async function initializeWorkbookData(spreadsheetId,repository){
  for(const table of tables)for(const record of snapshots[table])writes.push({table,recordId:record.id,updatedAt:record.updatedAt||record.createdAt||new Date().toISOString(),operation:"put",payload:record});
  for(const item of writes)await writeRecord(spreadsheetId, item.table,item);
  await seedInitial(spreadsheetId,repository);
- return {sheets:Object.keys(SHEET_HEADERS).length+2,records:writes.length+MODALITIES.length+CLASS_TYPES.length};
+ return {sheets:Object.keys(SHEET_HEADERS).length,records:writes.length+MODALITIES.length+CLASS_TYPES.length};
 }
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
  await ensureDataTabs(spreadsheetId);
@@ -143,7 +143,10 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={})
   await seedInitial(spreadsheetId,repository);
   await repository.clearPendingChanges(pending);
  }else{
-  for(const [table] of Object.entries(SHEET_FOR))for(const remote of remoteByTable[table])if(remote.deleted===false)await repository.applySyncedRecord(table,remote.record);
+  for(const [table] of Object.entries(SHEET_FOR))for(const remote of remoteByTable[table]){
+   if(remote.deleted)await repository.applySyncedDelete(table,remote.record.id);
+   else await repository.applySyncedRecord(table,remote.record);
+  }
  }
  return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
 }
