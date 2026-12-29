@@ -8,7 +8,7 @@ export function initGoogle(onToken){
  if(!window.google?.accounts?.oauth2)throw new Error("A biblioteca Google Identity Services não foi carregada.");
  tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,callback:r=>{if(r.error)throw new Error(r.error);accessToken=r.access_token;onToken?.(accessToken);}});
 }
-export function signInGoogle(){return new Promise((resolve,reject)=>{if(!tokenClient)return reject(new Error("Integração Google ainda não inicializada."));tokenClient.callback=r=>{if(r.error)return reject(new Error(r.error));accessToken=r.access_token;resolve(accessToken);};tokenClient.requestAccessToken({prompt:"consent"});});}
+export function signInGoogle(){return new Promise((resolve,reject)=>{if(!googleConfigured())return reject(new Error("Falta configurar o Google OAuth Client ID em src/integrations/google/client.js."));if(!tokenClient)initGoogle();tokenClient.callback=r=>{if(r.error)return reject(new Error(r.error));accessToken=r.access_token;resolve(accessToken);};tokenClient.requestAccessToken({prompt:"consent"});});}
 export function token(){return accessToken;}
 export async function api(url,options={}){
  if(!accessToken)throw new Error("Inicia sessão Google primeiro.");
