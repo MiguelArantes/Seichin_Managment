@@ -68,7 +68,7 @@ O dia da semana de uma presença é derivado da data da aula. Não é uma identi
 | modalidade_id | ID estável da modalidade |
 | nome | Designação apresentada |
 
-A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atributos, não chaves.
+A aplicação atual define **Karate, Jiu-Jitsu e Defesa Pessoal**. Os nomes são atributos, não chaves.
 
 ### DimTipoAula
 
@@ -78,7 +78,7 @@ A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atr
 |---|---|
 | tipo_aula_key | Chave substituta |
 | tipo_aula_id | ID estável |
-| designacao | Designação do escalão etário. A definição funcional inclui, pelo menos, 3–6 e 7–9. A lista completa deve corresponder aos escalões oficiais definidos pelo dojo; os valores antigos no código não são a fonte de verdade. |
+| designacao | Designação do tipo de aula/escalão etário. Inclui os escalões etários definidos pelo dojo (pelo menos 3–6 e 7–9) e a opção explícita **Todos** (aula sem escalão etário específico). A lista completa dos escalões deve corresponder à definição oficial do dojo; os valores antigos no código não são a fonte de verdade. |
 
 ### DimEvento
 
@@ -116,9 +116,9 @@ A aplicação atual define Karate, Jiu-Jitsu e Defesa Pessoal. Os nomes são atr
 | tipo_aula_key | FK DimTipoAula |
 | quantidade_presencas | Medida, valor 1 |
 
-**Origem atual:** attendance: id, studentId, date, modality, group.
+**Origem atual:** attendance: id, studentId, date, modality, group. A modalidade identifica Karate, Jiu-Jitsu ou Defesa Pessoal; o tipo de aula identifica o escalão etário ou Todos.
 
-**Limite identificado:** o formulário atual não guarda um ID de aula, tipo de aula, instrutor ou horário específico. A data permite derivar o dia da semana. Não criar estes relacionamentos artificialmente.
+**Nota:** a opção **Todos** é um valor funcional explícito (a aula destina-se a todos os escalões), não deve ser confundida com um valor em falta/desconhecido. **Limite identificado:** o formulário atual não guarda um ID de aula, instrutor ou horário específico. A data permite derivar o dia da semana. Não criar estes relacionamentos artificialmente.
 
 ### FactInscricaoEvento
 
@@ -206,7 +206,7 @@ O instrutor responsável não é recolhido no formulário atual; não o adiciona
 | instrutor_texto | Valor atual de teacher, sem relação por nome |
 | quantidade_horarios | Medida, valor 1 |
 
-**Origem atual:** schedules: id, day, time, modality, group, name, teacher.
+**Origem atual:** schedules: id, day, time, modality, group, name, teacher. A modalidade e o tipo de aula são dimensões distintas; o tipo de aula pode ser um escalão etário ou Todos.
 
 Não existe uma relação atual entre este horário e os registos de presença.
 
@@ -268,7 +268,7 @@ Estas são diferenças entre o que existe hoje no código e um modelo com relaç
 4. **Pagamentos:** não têm método de pagamento nem alocação individual do montante às dívidas.
 5. **Crédito:** o saldo é guardado em settings com uma chave textual credit:<studentId>; não existe livro de movimentos de crédito.
 6. **Modalidades do aluno:** guardadas como array, sem tabela de associação nem histórico temporal.
-7. **Tipos de aula:** existem no fluxo de presenças e horários como escalões etários. O código atual tem uma lista desatualizada/incompatível com a definição funcional do dojo; deve ser corrigida para os escalões oficiais. Não tratar isto como uma funcionalidade em falta.
+7. **Tipos de aula:** existem no fluxo de presenças e horários como escalões etários, incluindo a opção Todos (sem escalão específico). O código atual tem uma lista desatualizada/incompatível com a definição funcional do dojo; deve ser corrigida para os escalões oficiais e incluir Todos. Não tratar isto como uma funcionalidade em falta.
 8. **Cópias automáticas:** os backups estão em IndexedDB local, não numa tabela Google Sheets.
 9. **Schema Google atual:** a função de criação inicial de workbook tem cabeçalhos antigos e não corresponde integralmente aos campos atualmente usados pelo IndexedDB. A sincronização real usa a folha técnica Registos com payload JSON.
 
