@@ -10,8 +10,8 @@ const showStartupError=error=>{
 };
 try{
  const [{renderShell},{generateMissingDebts}]=await Promise.all([
-  import("./shell.js"),
-  import("../domain/dojo.js")
+  import("./shell.js?v=ec887271"),
+  import("../domain/dojo.js?v=ec887271")
  ]);
  renderShell(root);
  generateMissingDebts().catch(error=>console.error("Debt catch-up failed",error));
