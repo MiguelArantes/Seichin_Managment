@@ -1,10 +1,36 @@
 // Public OAuth client identifier for the Seichin Dojo web application.
 export const GOOGLE_CLIENT_ID="CONFIGURE_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
+// Google Picker requires a browser API key and the numeric Cloud project number.
+export const GOOGLE_API_KEY="CONFIGURE_GOOGLE_API_KEY";
+export const GOOGLE_APP_ID="CONFIGURE_GOOGLE_CLOUD_PROJECT_NUMBER";
 // drive.file limits Drive access to files created or explicitly opened by this app.
 const SCOPES="openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
 let tokenClient,accessToken="";
 
 export function googleConfigured(){return Boolean(GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.startsWith("CONFIGURE_"));}
+export function pickerConfigured(){return googleConfigured()&&GOOGLE_API_KEY&&!GOOGLE_API_KEY.startsWith("CONFIGURE_")&&GOOGLE_APP_ID&&!GOOGLE_APP_ID.startsWith("CONFIGURE_");}
+export async function chooseSharedWorkbook(){
+ if(!pickerConfigured())throw new Error("O seletor Google ainda não está ativado. Falta a configuração técnica única do projeto Google da aplicação.");
+ await loadPicker();
+ return new Promise((resolve,reject)=>{
+  const picker=new window.google.picker.PickerBuilder()
+   .addView(window.google.picker.ViewId.SPREADSHEETS)
+   .setOAuthToken(accessToken).setDeveloperKey(GOOGLE_API_KEY).setAppId(GOOGLE_APP_ID)
+   .setTitle("Escolhe a folha partilhada do Seichin Dojo")
+   .setCallback(async data=>{
+    if(data.action===window.google.picker.Action.CANCEL)return resolve(null);
+    if(data.action!==window.google.picker.Action.PICKED)return;
+    const file=data.docs?.[0];
+    if(!file?.id)return reject(new Error("Não foi possível identificar a folha selecionada."));
+    try{const info=await getFileAccess(file.id);resolve({spreadsheetId:file.id,name:file.name||"Seichin Dojo - Dados",ownerEmail:info.ownerEmail,accessRole:info.ownerEmail&&info.ownerEmail.toLowerCase()===(await googleUser()).email.toLowerCase()?"owner":info.canEdit?"writer":"reader",url:"https://docs.google.com/spreadsheets/d/"+file.id+"/edit"});}catch(error){reject(error);}
+   }).build();
+  picker.setVisible(true);
+ });
+}
+async function loadPicker(){
+ if(window.google?.picker)return;
+ await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://apis.google.com/js/api.js";script.onload=()=>window.gapi.load("picker",{callback:resolve,onerror:()=>reject(new Error("Não foi possível carregar o seletor Google."))});script.onerror=()=>reject(new Error("Não foi possível carregar o seletor Google."));document.head.append(script);});
+}
 export function initGoogle(onToken){
  if(!googleConfigured())throw new Error("A ligação Google ainda não está preparada.");
  if(!window.google?.accounts?.oauth2)throw new Error("Não foi possível iniciar a ligação Google.");
@@ -35,6 +61,11 @@ export async function googleUser(){
 export async function getFolderOwnerEmail(folderId){
  const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"?fields=owners(emailAddress)&supportsAllDrives=true");
  return data.owners?.[0]?.emailAddress||"";
+}
+export async function getFileAccess(fileId){
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+"?fields=id,name,mimeType,parents,capabilities(canEdit),owners(emailAddress)&supportsAllDrives=true");
+ if(data.mimeType!=="application/vnd.google-apps.spreadsheet")throw new Error("Seleciona a folha Google Sheets do Seichin Dojo.");
+ return {id:data.id,name:data.name,folderId:data.parents?.[0]||"",canEdit:Boolean(data.capabilities?.canEdit),ownerEmail:data.owners?.[0]?.emailAddress||""};
 }
 export async function getFolderAccess(folderId){
  const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"?fields=id,name,capabilities(canEdit),owners(emailAddress)&supportsAllDrives=true");
