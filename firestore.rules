@@ -42,8 +42,8 @@ service cloud.firestore {
     match /users/{uid}/memberships/{dojoId} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && exists(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid))
-        && request.resource.data.role == get(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid)).data.role;
+        && existsAfter(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid))
+        && request.resource.data.role == getAfter(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid)).data.role;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
   }
