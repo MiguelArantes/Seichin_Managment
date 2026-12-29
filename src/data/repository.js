@@ -87,8 +87,8 @@ export async function importAll(payload){
  if(access?.accessRole&&access.accessRole!=="owner")throw new Error("Apenas o proprietário pode restaurar dados partilhados.");
  const prepared={};
  for(const table of TABLES){
-  const rows=payload.data[table]??[];
-  if(!Array.isArray(rows))throw new Error("Estrutura inválida na tabela "+table+".");
+  const rows=payload.data[table];
+  if(!Array.isArray(rows))throw new Error("A cópia não contém uma tabela válida: "+table+". Nenhum dado foi alterado.");
   const ids=new Set();
   prepared[table]=rows.map(row=>{
    if(!row||typeof row!=="object"||!row.id)throw new Error("Foi encontrado um registo sem ID em "+table+".");
@@ -102,7 +102,7 @@ export async function importAll(payload){
  const studentIds=new Set(prepared.students.map(row=>row.id));
  const eventIds=new Set(prepared.events.map(row=>row.id));
  for(const [table,field,valid] of [["studentEnrollments","studentId",studentIds],["attendance","studentId",studentIds],["registrations","studentId",studentIds],["graduations","studentId",studentIds],["debts","studentId",studentIds],["payments","studentId",studentIds],["registrations","eventId",eventIds]]){
-  for(const row of prepared[table])if(row[field]&&!valid.has(row[field]))throw new Error("Referência inválida em "+table+": "+row[field]+". A cópia não foi importada.");
+  for(const row of prepared[table])if(!row[field]||!valid.has(row[field]))throw new Error("Referência inválida em "+table+": "+(row[field]||"(vazia)")+". A cópia não foi importada.");
  }
  return new Promise((resolve,reject)=>{
   const tx=database.transaction([...TABLES,QUEUE],"readwrite");
