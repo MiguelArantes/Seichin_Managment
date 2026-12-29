@@ -19,5 +19,8 @@ assert.ok(SHEET_HEADERS.Alunos.includes("data_inscricao"), "Student enrollment d
 assert.ok(SHEET_HEADERS.Alunos.includes("numero_associado_karate"), "Karate association number must be generated");
 assert.ok(SHEET_HEADERS.Alunos.includes("numero_associado_jiu_jitsu"), "Jiu-Jitsu association number must be generated");
 assert.ok(SHEET_HEADERS.Pagamentos.includes("metodo"), "Payment method must be generated");
-assert.deepEqual(SHEET_HEADERS.Alunos.slice(-5), ["data_inscricao","numero_associado_karate","numero_associado_jiu_jitsu","apagado","sync_atualizado_em"], "Student additions must remain append-only before technical columns");
+assert.ok(SHEET_HEADERS.Alunos.includes("turmas_ids"), "Habitual student schedule assignments must be generated");
+assert.ok(SHEET_HEADERS.Presencas.includes("horario_id"), "Attendance schedule foreign key must be generated");
+assert.deepEqual(SHEET_HEADERS.Alunos.slice(-5), ["numero_associado_karate","numero_associado_jiu_jitsu","turmas_ids","apagado","sync_atualizado_em"], "Student additions must remain append-only before technical columns");
+assert.deepEqual(SHEET_HEADERS.Presencas.slice(-3), ["horario_id","apagado","sync_atualizado_em"], "Attendance schedule ID must remain before technical columns");
 console.log("Canonical Sheets schema OK:", Object.keys(SHEET_HEADERS).length, "tabs.");
