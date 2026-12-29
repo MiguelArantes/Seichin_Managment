@@ -26,7 +26,7 @@ service cloud.firestore {
         allow read: if canRead(dojoId);
         allow create: if signedIn() && request.auth.uid == uid
           && request.resource.data.role == 'owner'
-          && get(/databases/$(database)/documents/dojos/$(dojoId)).data.ownerUid == request.auth.uid;
+          && getAfter(/databases/$(database)/documents/dojos/$(dojoId)).data.ownerUid == request.auth.uid;
         allow update, delete: if member(dojoId) && role(dojoId) == 'owner'
           && resource.data.role != 'owner';
       }
@@ -42,7 +42,7 @@ service cloud.firestore {
     match /users/{uid}/memberships/{dojoId} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update, delete: if signedIn() && request.auth.uid == uid
-        && exists(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid));
+        && existsAfter(/databases/$(database)/documents/dojos/$(dojoId)/members/$(uid));
     }
   }
 }
