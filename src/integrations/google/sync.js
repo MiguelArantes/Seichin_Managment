@@ -204,7 +204,7 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={})
      if(current&&(remote.updatedAt||"")>=(current.updatedAt||current.createdAt||""))await repository.applySyncedDelete(table,remote.record.id);
      continue;
     }
-    if(!current||remote.updatedAt>(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
+    if(!current||remote.updatedAt>=(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
    }
    // Recover local records absent from the workbook, or newer than its current version.
    for(const record of local){
