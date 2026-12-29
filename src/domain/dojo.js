@@ -57,8 +57,10 @@ export async function registerEnrollmentEvent({studentId,eventType,effectiveDate
  if(eventType==="renewal"&&!active)throw new Error("Para reativar um aluno cancelado, regista uma nova inscrição.");
  if(eventType==="initial_enrollment"&&active)throw new Error("O aluno já tem uma inscrição ativa nessa data.");
  const event=await put("studentEnrollments",{studentId,eventType,eventDate,effectiveDate,enrollmentYear:String(enrollmentYear||effectiveDate.slice(0,4)),notes});
- const nextStatus=eventType==="cancellation"?"inactive":"active";
- await put("students",{...student,status:nextStatus,enrollmentDate:eventType==="cancellation"?student.enrollmentDate:effectiveDate});
+ const nextHistory=[...events,event];
+ const nextStatus=activeOnDate(nextHistory,studentId,new Date().toISOString().slice(0,10))?"active":"inactive";
+ const nextEnrollmentDate=eventType!=="cancellation"&&effectiveDate<=new Date().toISOString().slice(0,10)?effectiveDate:student.enrollmentDate;
+ await put("students",{...student,status:nextStatus,enrollmentDate:nextEnrollmentDate});
  if(eventType==="initial_enrollment"||eventType==="renewal"){
   const year=String(enrollmentYear||effectiveDate.slice(0,4)),debts=await all("debts");
   if(!debts.some(d=>d.studentId===studentId&&d.kind==="annual"&&d.period===year)){
@@ -90,7 +92,7 @@ export async function applyPayment({studentId,kind,period,amount,note=""}){
 
 export function ageOn(date,birthDate){if(!birthDate)return null;const b=new Date(birthDate+"T00:00:00"),d=new Date(date+"T00:00:00");let age=d.getFullYear()-b.getFullYear();if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))age--;return age;}
 export function ageGroup(age){if(age===null||age===undefined)return "";if(age<=5)return "3–5";if(age<=8)return "6–8";if(age<=12)return "9–12";if(age<=17)return "13–17";return "18+";}
-export async function graduationAlerts(now=new Date()){const [students,grads]=await Promise.all([all("students"),all("graduations")]);return students.filter(s=>s.status!=="inactive").flatMap(s=>(s.modalities||[]).filter(mod=>mod!=="Defesa Pessoal").map(mod=>{const latest=grads.filter(g=>g.studentId===s.id&&g.modality===mod).sort((a,b)=>b.date.localeCompare(a.date))[0];const base=latest?.date||s.joinDate||s.createdAt?.slice(0,10);if(!base)return null;const elapsed=(now-new Date(base+"T00:00:00"))/86400000;return elapsed>274?{student:s,modality:mod,lastDate:base,days:Math.floor(elapsed)}:null;})).filter(Boolean);}
+export async function graduationAlerts(now=new Date()){const [students,grads]=await Promise.all([all("students"),all("graduations")]);return students.filter(s=>s.status!=="inactive").flatMap(s=>(s.modalities||[]).filter(mod=>mod!=="Defesa Pessoal").map(mod=>{const latest=grads.filter(g=>g.studentId===s.id&&g.modality===mod).sort((a,b)=>b.date.localeCompare(a.date))[0];const base=latest?.date||s.enrollmentDate||s.joinDate||s.createdAt?.slice(0,10);if(!base)return null;const elapsed=(now-new Date(base+"T00:00:00"))/86400000;return elapsed>274?{student:s,modality:mod,lastDate:base,days:Math.floor(elapsed)}:null;})).filter(Boolean);}
 export async function birthdays(now=new Date()){const [students,events]=await Promise.all([all("students"),all("studentEnrollments")]);const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");return students.filter(s=>{if(!s.birthDate)return false;const history=events.filter(e=>e.studentId===s.id);return history.length?activeOnDate(history,s.id,todayKey):s.status!=="inactive";}).map(s=>{const [m,d]=s.birthDate.slice(5,10).split("-").map(Number),year=now.getFullYear();let next=new Date(year,m-1,d);if(next<new Date(year,now.getMonth(),now.getDate()))next=new Date(year+1,m-1,d);return {...s,next,days:Math.ceil((next-new Date(year,now.getMonth(),now.getDate()))/86400000)};}).sort((a,b)=>a.days-b.days);}
 export async function recordGraduation(data){if(!data.studentId||!["Karate","Jiu-Jitsu"].includes(data.modality)||!String(data.belt||"").trim()||!data.date)throw new Error("Regista uma graduação de Karate ou Jiu-Jitsu, com a descrição e a data.");return put("graduations",data);}
 export async function saveSchedule(data){if(!data.day||!data.time||!data.modality||!data.group)throw new Error("Preenche dia, hora, modalidade e faixa etária.");return put("schedules",data);}
