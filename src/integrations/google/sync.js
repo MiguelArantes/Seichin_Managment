@@ -47,6 +47,7 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
   if(actual.some((h,i)=>headers[i]!==h))
    throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
   if(actual.length<headers.length){
+   if(readOnly)throw new Error(`A estrutura da folha "${name}" precisa de atualização pelo proprietário.`);
    const start=col(actual.length+1),end=col(headers.length);
    await api(sheetUrl(spreadsheetId,name,`${start}1:${end}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers.slice(actual.length)]})});
   }
