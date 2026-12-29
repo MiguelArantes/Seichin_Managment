@@ -17,3 +17,5 @@ jobs:
           find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
       - name: Validate demo fixture integrity
         run: node tests/validate-demo-fixture.mjs
+      - name: Validate canonical Google Sheets schema
+        run: node tests/validate-sheet-schema.mjs
