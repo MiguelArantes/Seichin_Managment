@@ -11,7 +11,9 @@ let tokenClient,accessToken="";
 export function googleConfigured(){return Boolean(GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.startsWith("CONFIGURE_"));}
 export function pickerConfigured(){return googleConfigured()&&GOOGLE_API_KEY&&!GOOGLE_API_KEY.startsWith("CONFIGURE_")&&GOOGLE_APP_ID&&!GOOGLE_APP_ID.startsWith("CONFIGURE_");}
 export function extractFolderId(value){
- const match=String(value||"").trim().match(/(?:folders\\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+ const input=String(value||"").trim();
+ // Aceita o link normal de uma pasta, um link com o parâmetro id ou o ID isolado.
+ const match=input.match(/\/folders\/([a-zA-Z0-9_-]+)/)||input.match(/[?&]id=([a-zA-Z0-9_-]+)/)||input.match(/^([a-zA-Z0-9_-]+)$/);
  if(!match)throw new Error("Cola o link de uma pasta válida do Google Drive.");
  return match[1];
 }
