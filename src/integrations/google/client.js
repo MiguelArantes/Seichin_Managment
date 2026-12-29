@@ -2,7 +2,7 @@ import {SHEET_HEADERS} from "./schema.js";
 // Public OAuth client identifier for the Seichin Dojo web application.
 export const GOOGLE_CLIENT_ID="808978476237-m9q8isea8vi0qbsa0lovd4njnlbstvou.apps.googleusercontent.com";
 // Google Picker requires a browser API key and the numeric Cloud project number.
-export const GOOGLE_API_KEY="AIzaSyD0hfYDIEV10PIOi4tl_vm6bTqyirg3W44";
+export const GOOGLE_API_KEY="AIzaSyD0hfYDIEV10PlOi4tl_vm6bTqyirg3W44";
 export const GOOGLE_APP_ID="808978476237";
 // drive.file limits Drive access to files created or explicitly opened by this app.
 const SCOPES="openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
