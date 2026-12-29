@@ -10,20 +10,52 @@ let tokenClient,accessToken="";
 
 export function googleConfigured(){return Boolean(GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.startsWith("CONFIGURE_"));}
 export function pickerConfigured(){return googleConfigured()&&GOOGLE_API_KEY&&!GOOGLE_API_KEY.startsWith("CONFIGURE_")&&GOOGLE_APP_ID&&!GOOGLE_APP_ID.startsWith("CONFIGURE_");}
-export async function chooseSharedWorkbook(){
+export async function chooseSharedWorkbook(savedFolderId=""){
  if(!pickerConfigured())throw new Error("O seletor Google ainda não está ativado. Falta a configuração técnica única do projeto Google da aplicação.");
  await loadPicker();
+ // Na primeira associação, o utilizador escolhe a pasta partilhada do dojo.
+ // Nas seguintes, reutilizamos o ID guardado e abrimos diretamente nessa pasta.
+ const folderId=savedFolderId||await chooseDojoFolder();
+ if(!folderId)return null;
  return new Promise((resolve,reject)=>{
+  const view=new window.google.picker.DocsView(window.google.picker.ViewId.SPREADSHEETS).setParent(folderId);
   const picker=new window.google.picker.PickerBuilder()
-   .addView(window.google.picker.ViewId.SPREADSHEETS)
+   .addView(view)
    .setOAuthToken(accessToken).setDeveloperKey(GOOGLE_API_KEY).setAppId(GOOGLE_APP_ID)
-   .setTitle("Escolhe a folha partilhada do Seichin Dojo")
+   .setTitle("Escolhe a folha Seichin Dojo - Dados")
    .setCallback(async data=>{
     if(data.action===window.google.picker.Action.CANCEL)return resolve(null);
     if(data.action!==window.google.picker.Action.PICKED)return;
     const file=data.docs?.[0];
     if(!file?.id)return reject(new Error("Não foi possível identificar a folha selecionada."));
-    try{const info=await getFileAccess(file.id);resolve({spreadsheetId:file.id,name:file.name||"Seichin Dojo - Dados",ownerEmail:info.ownerEmail,accessRole:info.ownerEmail&&info.ownerEmail.toLowerCase()===(await googleUser()).email.toLowerCase()?"owner":info.canEdit?"writer":"reader",url:"https://docs.google.com/spreadsheets/d/"+file.id+"/edit"});}catch(error){reject(error);}
+    try{
+     const info=await getFileAccess(file.id);
+     if(!info.parents?.includes(folderId))throw new Error("A folha selecionada não pertence à pasta Seichin Dojo escolhida.");
+     if(info.name!=="Seichin Dojo - Dados")throw new Error("Seleciona a folha 'Seichin Dojo - Dados' dentro da pasta Seichin Dojo.");
+     const user=await googleUser();
+     resolve({spreadsheetId:file.id,folderId,name:info.name,ownerEmail:info.ownerEmail,accessRole:info.ownerEmail&&info.ownerEmail.toLowerCase()===user.email.toLowerCase()?"owner":info.canEdit?"writer":"reader",url:"https://docs.google.com/spreadsheets/d/"+file.id+"/edit"});
+    }catch(error){reject(error);}
+   }).build();
+  picker.setVisible(true);
+ });
+}
+async function chooseDojoFolder(){
+ return new Promise((resolve,reject)=>{
+  const view=new window.google.picker.DocsView(window.google.picker.ViewId.FOLDERS).setSelectFolderEnabled(true);
+  const picker=new window.google.picker.PickerBuilder()
+   .addView(view).setSelectFolderEnabled(true)
+   .setOAuthToken(accessToken).setDeveloperKey(GOOGLE_API_KEY).setAppId(GOOGLE_APP_ID)
+   .setTitle("Escolhe a pasta partilhada Seichin Dojo")
+   .setCallback(async data=>{
+    if(data.action===window.google.picker.Action.CANCEL)return resolve(null);
+    if(data.action!==window.google.picker.Action.PICKED)return;
+    const folder=data.docs?.[0];
+    if(!folder?.id)return reject(new Error("Não foi possível identificar a pasta selecionada."));
+    try{
+     const info=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folder.id)+"?fields=id,name,mimeType&supportsAllDrives=true");
+     if(info.mimeType!=="application/vnd.google-apps.folder"||info.name!=="Seichin Dojo")throw new Error("Seleciona a pasta chamada 'Seichin Dojo'.");
+     resolve(info.id);
+    }catch(error){reject(error);}
    }).build();
   picker.setVisible(true);
  });
