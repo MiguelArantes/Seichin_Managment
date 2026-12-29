@@ -61,7 +61,7 @@ async function enrollmentsView(){
 }
 async function attendanceView(){
  const [students,rows,schedules]=await Promise.all([db.all("students"),db.all("attendance"),db.all("schedules")]);
- attendanceStudents=students;attendanceSchedules=schedules;
+ attendanceStudents=students;attendanceSchedules=schedules;attendanceSelectedSchedule="";
  const active=students.filter(s=>s.status!=="inactive"),firstMod=MODALITIES[0];
  const dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
  const scheduleOptions=date=>{const day=dayNames[new Date(date+"T00:00:00").getDay()];return schedules.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<option value="${esc(s.id)}">${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)} · ${esc(s.name||"Turma")}</option>`).join("");};
