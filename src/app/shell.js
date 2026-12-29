@@ -8,7 +8,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 const nav=[["dashboard","Resumo"],["students","Alunos"],["attendance","Presenças"],["finance","Financeiro"],["events","Estágios e competições"],["graduations","Graduações"],["schedules","Horários"],["management","Gestão"]];
 function layout(content){
- return `<div class="app"><header class="topbar"><div class="brand">SEICHIN DOJO</div><div class="top-actions"><span class="sync-state" id="sync-state">Offline-first</span><button class="icon-btn" id="backup-export" title="Exportar cópia">↓</button></div></header><nav class="nav">${nav.map(([id,label])=>`<button data-nav="${id}" class="${current===id?"active":""}">${label}</button>`).join("")}</nav><main class="content">${content}</main><footer>Seichin Dojo · Os dados são guardados neste dispositivo.</footer></div>`;
+ return `<div class="app"><header class="topbar"><div class="brand-lockup"><img class="dojo-logo" src="./assets/icon.svg" alt="Logótipo Seichin Dojo"><div class="brand-title">Seichin <em>Dojo</em></div></div><div class="top-actions"><span class="sync-state" id="sync-state">Offline-first</span><button class="icon-btn" id="backup-export" title="Exportar cópia">↓</button></div></header><nav class="nav">${nav.map(([id,label])=>`<button data-nav="${id}" class="${current===id?"active":""}">${label}</button>`).join("")}</nav><main class="content">${content}</main><footer>Seichin Dojo · Os dados são guardados neste dispositivo.</footer></div>`;
 }
 async function render(root){
  let content="";
