@@ -98,9 +98,9 @@ function modalityRows(students){return students.flatMap(s=>(s.modalities||[]).ma
 function serialize(table,r){
  const v=(x)=>x??"";
  switch(table){
- case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[]),v(r.memberNumber),v(r.karateFederationNumber),v(r.jiuJitsuFederationNumber),v(r.enrollmentDate),v(r.karateAssociationNumber),v(r.jiuJitsuAssociationNumber)];
+ case "students":return [r.id,v(r.name),v(r.birthDate),v(r.status||"active"),v(r.phone1),v(r.phone2),v(r.email1),v(r.email2),Number(r.monthlyFee)||0,Number(r.annualFee)||0,v(r.notes),v(r.createdAt),v(r.updatedAt),JSON.stringify(r.modalities||[]),v(r.memberNumber),v(r.karateFederationNumber),v(r.jiuJitsuFederationNumber),v(r.enrollmentDate),v(r.karateAssociationNumber),v(r.jiuJitsuAssociationNumber),JSON.stringify(r.classIds||[])];
  case "studentEnrollments":return [r.id,v(r.studentId),v(r.eventType),v(r.eventDate),v(r.effectiveDate),v(r.enrollmentYear),v(r.notes)];
- case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date)];
+ case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date),v(r.scheduleId)];
  case "events":return [r.id,v(r.name),v(r.type),modalityId(r.modality),v(r.date),v(r.location),v(r.notes)];
  case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true];
  case "graduations":return [r.id,v(r.studentId),modalityId(r.modality),v(r.catalogueGraduationId),v(r.belt),v(r.date),v(r.notes)];
@@ -115,7 +115,7 @@ function deserialize(table,row){
  const [id]=row;if(!id)return null;
  const v=x=>x??"";
  switch(table){
- case "students":{let modalities=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities,memberNumber:v(row[14]),karateFederationNumber:v(row[15]),jiuJitsuFederationNumber:v(row[16]),enrollmentDate:v(row[17]),karateAssociationNumber:v(row[18]),jiuJitsuAssociationNumber:v(row[19])};}
+ case "students":{let modalities=[],classIds=[];try{modalities=JSON.parse(row[13]||"[]");}catch{}try{classIds=JSON.parse(row[20]||"[]");}catch{}return {id,name:v(row[1]),birthDate:v(row[2]),status:v(row[3]),phone1:v(row[4]),phone2:v(row[5]),email1:v(row[6]),email2:v(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:v(row[10]),createdAt:v(row[11]),updatedAt:updatedAt(row)||v(row[12]),modalities,memberNumber:v(row[14]),karateFederationNumber:v(row[15]),jiuJitsuFederationNumber:v(row[16]),enrollmentDate:v(row[17]),karateAssociationNumber:v(row[18]),jiuJitsuAssociationNumber:v(row[19]),classIds};}
  case "studentEnrollments":return {id,studentId:v(row[1]),eventType:v(row[2]),eventDate:v(row[3]),effectiveDate:v(row[4]),enrollmentYear:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),updatedAt:updatedAt(row)};
  case "events":return {id,name:v(row[1]),type:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),date:v(row[4]),location:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
