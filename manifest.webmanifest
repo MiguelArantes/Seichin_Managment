@@ -1,0 +1,12 @@
+{
+  "name": "Seichin Dojo",
+  "short_name": "Seichin Dojo",
+  "description": "Gestão do Seichin Dojo",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": []
+}
