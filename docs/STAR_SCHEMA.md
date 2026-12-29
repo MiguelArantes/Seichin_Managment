@@ -78,7 +78,7 @@ A aplicação atual define **Karate, Jiu-Jitsu e Defesa Pessoal**. Os nomes são
 |---|---|
 | tipo_aula_key | Chave substituta |
 | tipo_aula_id | ID estável |
-| designacao | Designação do tipo de aula/escalão etário. Inclui os escalões etários definidos pelo dojo (pelo menos 3–6 e 7–9) e a opção explícita **Todos** (aula sem escalão etário específico). A lista completa dos escalões deve corresponder à definição oficial do dojo; os valores antigos no código não são a fonte de verdade. |
+| designacao | Designação. Valores oficiais: **3–5**, **6–8**, **9–12**, **13–17**, **18+**, **13+** e **Todos**. Os escalões 13–17 e 18+ são opções específicas; 13+ é uma opção adicional que agrega alunos a partir dos 13 anos. **Todos** representa uma aula sem restrição de escalão etário. |
 
 ### DimEvento
 
