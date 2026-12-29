@@ -7,7 +7,7 @@ const eventId=item=>item.changeId||item.id+":"+item.updatedAt+":"+item.operation
 const toRow=item=>[item.table,item.recordId,item.updatedAt,item.operation==="delete"?"true":"false",item.payload?JSON.stringify(item.payload):"",eventId(item)];
 
 
-const modalityId=name=>"mod-"+String(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
 const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase();
 const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
