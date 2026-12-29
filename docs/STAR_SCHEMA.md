@@ -1,6 +1,6 @@
 # Seichin Dojo — Star Schema (proposta inicial auditada)
 
-**Estado:** proposta atualizada para incluir o histórico de inscrições no dojo; regras financeiras de períodos parciais ainda por validar.  
+**Estado:** atualizado e alinhado com o histórico operacional de inscrições implementado.  
 **Fonte:** auditoria do código atual da branch main (formulários, operações, regras de domínio e repositório IndexedDB).  
 **Princípio obrigatório:** todas as relações são feitas por IDs. Nomes, emails, datas apresentadas e descrições nunca são chaves de relacionamento.
 
@@ -146,7 +146,7 @@ Os tipos descrevem acontecimentos, não o estado atual do aluno. Uma renovação
 | data_fim_efetiva | Fim do período de inscrição, quando aplicável |
 | quantidade_eventos | Medida, valor 1 |
 
-**Origem operacional proposta:** `student_enrollment_events` (a criar). Cada renovação é um novo acontecimento, nunca uma sobrescrita da inscrição anterior. O cancelamento fica registado como acontecimento separado, com a data efetiva do fim. Os períodos ativos podem ser reconstruídos pela sequência de acontecimentos; não se inferem meses de atividade apenas a partir do estado atual do aluno.
+**Origem operacional:** `studentEnrollments` (folha Google Sheets `InscricoesAlunos`). Cada renovação é um novo acontecimento, nunca uma sobrescrita da inscrição anterior. O cancelamento fica registado como acontecimento separado, com a data efetiva do fim. Os períodos ativos podem ser reconstruídos pela sequência de acontecimentos; não se inferem meses de atividade apenas a partir do estado atual do aluno.
 
 **Utilização analítica:** contar novas inscrições, renovações e cancelamentos; analisar retenção e duração dos períodos de inscrição; cruzar com FactDivida e FactPagamento. A dimensão aluno mantém o estado atual, mas não substitui este histórico.
 
