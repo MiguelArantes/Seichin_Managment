@@ -99,7 +99,23 @@ export async function findOrCreateDojoWorkbook(){
  const existing=await api("https://www.googleapis.com/drive/v3/files?q="+q2+"&fields=files(id,name,mimeType)");
  let book=existing.files?.find(file=>file.mimeType==="application/vnd.google-apps.spreadsheet");
  if(!book)book=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo - Dados",mimeType:"application/vnd.google-apps.spreadsheet",parents:[folder.id]})});
- const tabs={Alunos:["id","nome","nascimento","telefone1","telefone2","email1","email2","modalidades","turmas","mensalidade","anuidade","estado","associacao","federacao","criado_em","atualizado_em"],Graduacoes:["id","aluno_id","modalidade","cinto","data","notas"],Horarios:["id","dia_semana","hora","modalidade","faixa_etaria","ativo"],Presencas:["id","aluno_id","modalidade","data","turma_id","presente"],Eventos:["id","tipo","nome","data_inicio","data_fim","local","notas"],Inscricoes:["id","evento_id","aluno_id","inscrito","presente","notas"],Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],Pagamentos:["id","aluno_id","tipo","periodo","valor","data","notas"],Configuracoes:["chave","valor"],Metadados:["schema_version","folder_id","spreadsheet_id","created_at"],Registos:["tabela","id","atualizado_em","apagado","dados","event_id"]};
+ const tabs={
+  Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em"],
+  Modalidades:["id","nome"],
+  AlunoModalidade:["id","aluno_id","modalidade_id"],
+  TiposAula:["id","designacao"],
+  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
+  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
+  Inscricoes:["id","evento_id","aluno_id","presente"],
+  Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas"],
+  CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem"],
+  Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
+  Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data"],
+  Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
+  Configuracoes:["id","valor"],
+  Metadados:["id","valor"],
+  Registos:["tabela","id","atualizado_em","apagado","dados","event_id"]
+ }
  const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}?fields=sheets.properties`);
  const titles=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));
  const requests=Object.keys(tabs).filter(title=>!titles.has(title)).map(title=>({addSheet:{properties:{title}}}));
