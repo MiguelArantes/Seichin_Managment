@@ -95,6 +95,9 @@ export async function importAll(payload){
    ids.add(row.id);return row;
   });
  }
+ const localMeta=await all("meta");
+ const preservedMeta=localMeta.filter(row=>["google","backup-settings"].includes(row.id));
+ prepared.meta=[...prepared.meta.filter(row=>!preservedMeta.some(saved=>saved.id===row.id)),...preservedMeta];
  const studentIds=new Set(prepared.students.map(row=>row.id));
  const eventIds=new Set(prepared.events.map(row=>row.id));
  for(const [table,field,valid] of [["studentEnrollments","studentId",studentIds],["attendance","studentId",studentIds],["registrations","studentId",studentIds],["graduations","studentId",studentIds],["debts","studentId",studentIds],["payments","studentId",studentIds],["registrations","eventId",eventIds]]){
