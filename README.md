@@ -4,13 +4,19 @@ Progressive Web App for managing dojo operations.
 
 ## Data architecture
 
-- Google Drive / Google Sheets is the central and permanent data store.
+- The dojo owner's Google Drive contains the shared Google Sheets workbook.
+- Each operational dataset has its own worksheet; records are identified by stable IDs and related through IDs, not names.
 - Each device keeps a local IndexedDB copy so the app remains usable offline.
-- Changes made offline are kept in a durable local queue.
-- When connectivity and Google authorization are available, the app appends pending changes to a shared change log and downloads changes from other devices.
-- The `Registos` sheet is an append-only change log. Devices do not clear and rewrite the shared history, avoiding the lost-update race caused by simultaneous full-sheet rewrites.
-- The local queue removes only the exact changes successfully sent. Edits made while a sync is running remain queued.
-- The app opens without signing in. Google authorization is requested only when the user chooses to connect synchronization.
+- Offline business-data changes are kept in a durable local queue and synchronized with the owner's workbook when authorized.
+- Synchronization uses per-record rows and tombstones (`apagado`), with timestamps in `sync_atualizado_em`. It does not use `Registos` as the operational data store.
+- Google account connection and backup scheduling are device-local metadata; they are not synchronized as dojo data.
+- The owner creates the workbook in their own Google account. Collaborators select that same workbook through Google Picker and receive the access level granted by the owner.
+
+## Operational worksheets
+
+The workbook contains separate tabs for students, modalities, student-modality links, class types, attendance, events, registrations, graduations, graduation catalogue, debts, payments, schedules, settings and metadata.
+
+The current application still keeps some values in its local model as labels/arrays and maps them to stable IDs when writing the normalized Sheets representation. The relational schema document describes the intended normalized operational model and identifies migration work that is not yet applied to IndexedDB.
 
 ## Implemented application areas
 
@@ -25,20 +31,23 @@ Progressive Web App for managing dojo operations.
 - Local IndexedDB persistence and JSON backup/restore.
 - PWA manifest and service-worker app-shell caching.
 
-## Google connection
+## Google connection and deployment
 
-The owner creates one `Seichin Dojo` folder and one `Seichin Dojo - Dados` spreadsheet. Collaborators must select that existing spreadsheet through Google Picker; the app must never silently create a separate workbook for a collaborator. Access invitations and role management are applied to the shared spreadsheet itself. The app uses `drive.file` and Sheets scopes.
+The owner creates one `Seichin Dojo` folder and one `Seichin Dojo - Dados` spreadsheet. Collaborators select that existing spreadsheet through Google Picker; they should not create a separate workbook for the same dojo. Access invitations and role management are applied directly to the shared spreadsheet.
 
-Google connection requires a Web OAuth Client ID, a Google Picker API key, the numeric Google Cloud project number (Picker App ID), and the relevant APIs enabled in the same Google Cloud project. The OAuth origin must include `https://miguelarantes.github.io`. These are application-owner deployment credentials, not per-user settings. They are currently placeholders in `src/integrations/google/client.js`; until replaced with real project credentials, Google sign-in and Picker cannot work in production. The app can still open and work offline.
+The Google OAuth Client ID, Picker API key and Cloud project number in `src/integrations/google/client.js` are application-level public identifiers/configuration, not the owner's personal Google credentials. Google OAuth consent, authorized origins, API enablement, key restrictions and production deployment must be verified in the owning Google Cloud project. Never add a client secret to this repository.
 
-## Operational notes
+## Synchronization and migration
 
-- The change log in the `Registos` sheet is append-only. It retains historical events to support synchronization across devices.
-- Conflict resolution currently uses record timestamps, with event IDs as a deterministic tie-breaker. Devices should keep their clocks accurate.
-- Export JSON backups regularly until multi-device synchronization has been tested with real data.
-- Before production use, configure `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, and `GOOGLE_APP_ID` in `src/integrations/google/client.js`, enable Google Drive API, Google Sheets API, and Google Picker API, and test with separate owner, editor, and reader accounts.
-- A collaborator signs in, chooses the shared dojo spreadsheet in the Picker, and thereafter syncs against that same workbook. A reader downloads cloud changes but never uploads local pending changes.
-- This is not yet a production-validated system for student personal data. Test with sample records before relying on it operationally.
+- Existing workbooks are upgraded additively: expected columns are appended only when the current header row is a compatible prefix. Incompatible headers stop synchronization without overwriting existing data.
+- Legacy `Registos` history is imported into the corresponding entity worksheets when an owner/editor synchronizes. The legacy tab is retained; it is not the active data store.
+- Record timestamps are used for conflict resolution. Device clocks should be accurate.
+- Export a JSON backup before migration and test with sample data before relying on the workbook operationally.
+- Readers download cloud changes but do not upload local business-data changes.
+
+## Validation status
+
+Automated CI currently checks JavaScript syntax. That is not equivalent to behavioral tests or a live Google integration test. Before production use, test workbook creation, migration, create/update/delete, offline recovery, and owner/editor/reader access with separate Google accounts and non-production sample data.
 
 ## Development
 
