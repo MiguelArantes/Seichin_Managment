@@ -20,7 +20,7 @@ async function consumeCredit(studentId){
 export async function generateMissingDebts(now=new Date()){
  const [students,debts]=await Promise.all([all("students"),all("debts")]);const created=[];
  for(const s of students.filter(x=>x.status!=="inactive")){
-  const joined=new Date(s.enrollmentDate||s.createdAt||now.toISOString());const cursor=new Date(joined.getFullYear(),joined.getMonth(),1);
+  const joined=s.enrollmentDate?new Date(s.enrollmentDate+"T00:00:00"):new Date(s.createdAt||now.toISOString());const cursor=new Date(joined.getFullYear(),joined.getMonth(),1);
   while(cursor<=new Date(now.getFullYear(),now.getMonth(),1)){
    const period=periodKey(cursor);
    if(!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
