@@ -2,14 +2,14 @@
 
 ## Ambiente seguro
 
-1. Publicar/abrir a branch de teste numa origem de preview separada da aplicação de produção.
-2. Criar uma Google Sheet vazia e exclusiva para testes, na conta do proprietário.
-3. Usar um perfil Chrome separado ou limpar apenas os dados do domínio de teste.
-4. Em Gestão, ligar a conta do proprietário e associar a folha de teste.
-5. Importar `tests/fixtures/seichin-dojo-demo.json` através de Gestão → Cópias de segurança → Importar dados.
+1. Abrir a branch de teste numa origem de preview ou servidor local com `?demo=1` no URL. Este parâmetro selecciona uma base IndexedDB separada (`seichin-dojo-demo`).
+2. Usar um perfil Chrome separado.
+3. Em Gestão → Dados de demonstração, carregar o dataset fictício.
+4. Criar uma Google Sheet vazia e exclusiva para testes, na conta do proprietário.
+5. Ligar a conta do proprietário e associar essa folha de teste.
 6. Confirmar que os dados são fictícios (endereços `example.test`) e que a folha associada é a de teste.
 
-**Nunca importar este fixture para a folha de produção.** A importação agora substitui atomicamente os dados locais e prepara os registos para sincronização; não é uma mesclagem.
+**Nunca importar este fixture para a folha de produção.** O modo `?demo=1` isola a IndexedDB local, mas sincroniza com a folha Google que estiver associada. A importação substitui atomicamente os dados locais e prepara os registos para sincronização; não é uma mesclagem.
 
 ## Cobertura do cenário
 
