@@ -1,5 +1,5 @@
 import * as db from "../data/repository.js";
-import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,createMonthlyDebts,createAnnualDebts,applyPayment,graduationAlerts,birthdays,recordGraduation,saveSchedule} from "../domain/dojo.js";
+import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,createMonthlyDebts,createAnnualDebts,applyPayment,graduationAlerts,birthdays,recordGraduation,saveSchedule,generateMissingDebts} from "../domain/dojo.js";
 import {auth,signIn,signOutUser,watchAuth} from "../integrations/firebase/client.js";
 import {listMyDojos,createDojo,activateDojo as activateCloudDojo,listMembers,inviteMember,removeMember} from "../integrations/firebase/tenants.js";
 
@@ -95,7 +95,7 @@ function bind(root){
  root.querySelectorAll("[data-register-event]").forEach(b=>b.onclick=()=>{const f=$("#register-form",root);f.elements.eventId.value=b.dataset.registerEvent;$("#register-dialog",root).showModal();});
  $("#register-form",root)?.addEventListener("submit",async e=>{e.preventDefault();await db.put("registrations",Object.fromEntries(new FormData(e.currentTarget)));$("#register-dialog",root).close();render(root);});
  $("#switch-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const id=new FormData(e.currentTarget).get("dojoId");try{const d=myDojos.find(x=>x.id===id);await activateCloudDojo(id,d.role);render(root);}catch(err){alert("Não foi possível abrir o dojo: "+err.message);}});
- $("#create-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const name=new FormData(e.currentTarget).get("name").trim();try{const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");current="dashboard";render(root);}catch(err){alert("Não foi possível criar o dojo: "+err.message);}});
+ $("#create-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const name=new FormData(e.currentTarget).get("name").trim();try{const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");await generateMissingDebts();current="dashboard";render(root);}catch(err){alert("Não foi possível criar o dojo: "+err.message);}});
  $("#invite-member-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));const active=db.getActiveDojo();try{await inviteMember(active.id,values.email,values.role);alert("Acesso concedido.");render(root);}catch(err){alert("Não foi possível adicionar a pessoa: "+err.message);}});
  root.querySelectorAll("[data-remove-member]").forEach(b=>b.onclick=async()=>{if(!confirm("Remover o acesso desta pessoa ao dojo?"))return;try{await removeMember(db.getActiveDojo().id,b.dataset.removeMember);render(root);}catch(err){alert("Não foi possível remover o acesso: "+err.message);}});
  $("#firebase-logout",root)?.addEventListener("click",()=>signOutUser());
@@ -118,9 +118,9 @@ async function renderAuthenticated(root){
   myDojos=await listMyDojos();
   const saved=await db.get("meta","active-dojo");
   const chosen=myDojos.find(d=>d.id===saved?.dojoId)||myDojos[0];
-  if(chosen)await activateCloudDojo(chosen.id,chosen.role);
+  if(chosen){await activateCloudDojo(chosen.id,chosen.role);await generateMissingDebts();}
   if(!chosen){root.innerHTML=`<div class="app"><main class="content"><section class="panel"><h1>Vamos criar o teu dojo</h1><p class="hint">Indica o nome do dojo para começar.</p><form id="first-dojo-form" class="form-grid"><label class="span-all">Nome do dojo<input name="name" required maxlength="100" placeholder="Nome do dojo"></label><button class="button primary span-all" type="submit">Inserir dojo</button></form><button class="button secondary" id="firebase-logout">Terminar sessão</button></section></main></div>`;
-   $("#first-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{const name=new FormData(e.currentTarget).get("name").trim();const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");render(root);}catch(err){alert(err.message);}});
+   $("#first-dojo-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{const name=new FormData(e.currentTarget).get("name").trim();const legacy=await db.countLegacyRecords();const created=await createDojo({name});if(legacy&&confirm("Encontrei "+legacy+" registos locais antigos. Queres copiá-los para este novo dojo? Os dados locais originais serão preservados."))await db.migrateLegacyRecords(created.id);myDojos=await listMyDojos();await activateCloudDojo(created.id,"owner");await generateMissingDebts();render(root);}catch(err){alert(err.message);}});
    $("#firebase-logout",root)?.addEventListener("click",()=>signOutUser());return;
   }
   await render(root);
