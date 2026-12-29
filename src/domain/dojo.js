@@ -13,7 +13,8 @@ export async function dashboardData(){
 async function consumeCredit(studentId){
  const key="credit:"+studentId,credit=await get("settings",key);if(!credit?.credit)return;
  let left=Number(credit.credit);
- const debts=(await all("debts")).filter(d=>d.studentId===studentId&&!["paid","annulled"].includes(d.status)).sort((a,b)=>a.period.localeCompare(b.period));
+ const todayKey=new Date().toISOString().slice(0,10);
+ const debts=(await all("debts")).filter(d=>{if(d.studentId!==studentId||["paid","annulled"].includes(d.status))return false;const due=d.kind==="annual"?String(d.period)+"-01-01":String(d.period)+"-01";return due<=todayKey;}).sort((a,b)=>a.period.localeCompare(b.period));
  for(const d of debts){if(left<=0)break;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,left);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);left-=applied;}
  await put("settings",{...credit,credit:left});
 }
@@ -38,11 +39,14 @@ export async function generateMissingDebts(now=new Date()){
   const [year,month]=earliest.split("-").map(Number);const cursor=new Date(year,month-1,1);
   while(cursor<=firstOfMonth){
    const period=periodKey(cursor),chargeDate=period+"-01";
-   if(activeOnDate(history,s.id,chargeDate)&&!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
+   if(activeOnDate(history,s.id,chargeDate)&&Number(s.monthlyFee)>0&&!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
     const d=await put("debts",{studentId:s.id,kind:"monthly",period,amount:Number(s.monthlyFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
    }
    cursor.setMonth(cursor.getMonth()+1);
   }
+ }
+ for(let year=2026;year<=now.getFullYear();year++){
+  const annual=await createAnnualDebts(year);created.push(...annual);
  }
  for(const s of students)await consumeCredit(s.id);
  return created;
@@ -63,7 +67,7 @@ export async function registerEnrollmentEvent({studentId,eventType,effectiveDate
  await put("students",{...student,status:nextStatus,enrollmentDate:nextEnrollmentDate});
  if(eventType==="initial_enrollment"||eventType==="renewal"){
   const year=String(enrollmentYear||effectiveDate.slice(0,4)),debts=await all("debts");
-  if(!debts.some(d=>d.studentId===studentId&&d.kind==="annual"&&d.period===year)){
+  if(Number(student.annualFee)>0&&!debts.some(d=>d.studentId===studentId&&d.kind==="annual"&&d.period===year)){
    await put("debts",{studentId,kind:"annual",period:year,amount:Number(student.annualFee)||0,paid:0,status:"open"});
   }
  }
@@ -76,14 +80,17 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
   const history=events.filter(e=>e.studentId===s.id);
   if(!history.length||!activeOnDate(history,s.id,String(year)+"-01-01"))continue;
   const period=String(year);
-  if(debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
+  if(Number(s.annualFee)<=0||debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
   const d=await put("debts",{studentId:s.id,kind:"annual",period,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
  }
  return created;
 }
-export async function applyPayment({studentId,kind,period,amount,note=""}){
+export async function applyPayment({studentId,kind,period,amount,note="",date=new Date().toISOString().slice(0,10),method=""}){
  amount=Number(amount);if(!studentId||!Number.isFinite(amount)||amount<=0)throw new Error("Indica um aluno e um valor válido.");
- const payment=await put("payments",{studentId,kind,period,amount,note,date:new Date().toISOString().slice(0,10)});
+ if(!date||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error("Indica uma data de pagamento válida.");
+ if(kind==="monthly"&&!/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(period||"")))throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");
+ if(kind==="annual"&&!/^\\d{4}$/.test(String(period||"")))throw new Error("A anuidade exige apenas o ano no formato AAAA.");
+ const payment=await put("payments",{studentId,kind,period,amount,note,date,method});
  let remaining=amount;const debts=(await all("debts")).filter(d=>d.studentId===studentId&&!["paid","annulled"].includes(d.status)).sort((a,b)=>a.period.localeCompare(b.period));
  for(const d of debts){if(remaining<=0)break;if(kind!=="credit"&&d.kind!==kind)continue;if(period&&kind!=="credit"&&d.period!==period)continue;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,remaining);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);remaining-=applied;}
  if(remaining>0){const key="credit:"+studentId,old=await get("settings",key);await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+remaining});}
