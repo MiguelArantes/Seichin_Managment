@@ -1,6 +1,6 @@
 const DB_NAME = "seichin-dojo";
-const DB_VERSION = 1;
-export const TABLES = ["students","attendance","events","registrations","debts","payments","schedules","settings","meta"];
+const DB_VERSION = 2;
+export const TABLES = ["students","attendance","events","registrations","debts","payments","schedules","graduations","settings","meta"];
 let dbPromise;
 const uuid = () => crypto.randomUUID();
 
