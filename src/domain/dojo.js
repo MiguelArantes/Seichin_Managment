@@ -78,6 +78,7 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
  const students=await all("students"),events=await all("studentEnrollments"),debts=await all("debts"),created=[];
  for(const s of students){
   const history=events.filter(e=>e.studentId===s.id);
+  if(!history.length&&s.status!=="inactive"){const start=(s.enrollmentDate||s.createdAt||"").slice(0,10);if(start)history.push({studentId:s.id,eventType:"initial_enrollment",effectiveDate:start});}
   if(!history.length||!activeOnDate(history,s.id,String(year)+"-01-01"))continue;
   const period=String(year);
   if(Number(s.annualFee)<=0||debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
