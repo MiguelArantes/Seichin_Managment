@@ -102,7 +102,7 @@ function serialize(table,r){
  case "studentEnrollments":return [r.id,v(r.studentId),v(r.eventType),v(r.eventDate),v(r.effectiveDate),v(r.enrollmentYear),v(r.notes)];
  case "attendance":return [r.id,v(r.studentId),modalityId(r.modality),classTypeId(r.group),v(r.date),v(r.scheduleId)];
  case "events":return [r.id,v(r.name),v(r.type),modalityId(r.modality),v(r.date),v(r.location),v(r.notes)];
- case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true];
+ case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true,v(r.weightKg)];
  case "graduations":return [r.id,v(r.studentId),modalityId(r.modality),v(r.catalogueGraduationId),v(r.belt),v(r.date),v(r.notes)];
  case "debts":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,Number(r.paid)||0,v(r.status),v(r.createdAt)];
  case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date),v(r.method)];
@@ -119,7 +119,7 @@ function deserialize(table,row){
  case "studentEnrollments":return {id,studentId:v(row[1]),eventType:v(row[2]),eventDate:v(row[3]),effectiveDate:v(row[4]),enrollmentYear:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "attendance":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||v(row[3]),date:v(row[4]),scheduleId:v(row[5]),updatedAt:updatedAt(row)};
  case "events":return {id,name:v(row[1]),type:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),date:v(row[4]),location:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
- case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",updatedAt:updatedAt(row)};
+ case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",weightKg:v(row[4]),updatedAt:updatedAt(row)};
  case "graduations":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),catalogueGraduationId:v(row[3]),belt:v(row[4]),date:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "debts":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,paid:Number(row[5])||0,status:v(row[6]),createdAt:v(row[7]),updatedAt:updatedAt(row)};
  case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),method:v(row[7]),updatedAt:updatedAt(row)};
