@@ -55,7 +55,7 @@ async function dashboardView(){
  }).join("");
  const over13=activeStudents.filter(s=>ageOn(today(),s.birthDate)>=13&&(s.modalities||[]).some(m=>m==="Jiu-Jitsu"||m==="Defesa Pessoal"));
  const over13Ids=new Set(over13.map(s=>s.id));
- const over13Present=new Set(recent.filter(a=>over13Ids.has(a.studentId)).map(a=>a.studentId));
+ const over13Present=new Set(recent.filter(a=>over13Ids.has(a.studentId)&&(a.modality==="Jiu-Jitsu"||a.modality==="Defesa Pessoal")).map(a=>a.studentId));
  const over13Card=`<article class="kpi"><div class="kpi-name">13+</div><div class="kpi-pair"><div><strong>${over13Present.size}</strong><small>Presentes</small></div><div><strong>${over13.length}</strong><small>Ativos</small></div></div></article>`;
  return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${totalCard}${modalityCards}</section><section class="kpi-grid age-kpi-grid">${ageCards}${over13Card}</section>${notices}`;
 }
