@@ -1,6 +1,6 @@
 # Seichin Dojo — Modelo operacional relacional
 
-**Estado:** desenho técnico de destino, atualizado com o ciclo de vida da inscrição; ainda não aplicado à base de dados nem à sincronização.  
+**Estado:** implementado no IndexedDB e no sincronizador Google Sheets; o workbook recebe a folha `InscricoesAlunos`.  
 **Regra:** todas as relações usam IDs estáveis. Nomes e rótulos são atributos mutáveis e nunca são chaves. IDs eliminados não são reutilizados.
 
 Este modelo operacional normalizado é a fonte transacional. O [Star Schema](./STAR_SCHEMA.md) é uma camada analítica separada, alimentada a partir destas entidades.
@@ -45,15 +45,15 @@ Não foram adicionadas datas de início/fim à associação, porque não existem
 
 | Tabela | Campos principais | Relações / regras |
 |---|---|---|
-| `student_enrollment_events` | `id`, `student_id`, `event_type`, `event_date`, `enrollment_year`, `effective_start_date`, `effective_end_date`, `notes` | Histórico imutável de acontecimentos: `initial_enrollment`, `renewal` e `cancellation`. Cada renovação cria um novo registo. O cancelamento regista a data efetiva de fim do período ativo. O aluno mantém-se em `students`; não é apagado. |
+| `studentEnrollments` (folha `InscricoesAlunos`) | `id`, `studentId`, `eventType`, `eventDate`, `effectiveDate`, `enrollmentYear`, `notes` | Histórico de acontecimentos: `initial_enrollment`, `renewal` e `cancellation`. Cada renovação cria um novo registo. O cancelamento regista a data efetiva de fim do período ativo. O aluno mantém-se em `students`; não é apagado. |
 
 Regras:
 - `student_id` é FK para `students.id`.
 - `event_date` é a data do acontecimento; `effective_start_date`/`effective_end_date` determinam o período de inscrição a que se aplica.
 - Inscrição inicial e renovação iniciam um período de inscrição; cancelamento termina-o. Não alterar nem apagar acontecimentos anteriores: corrigir através de um novo registo auditável, se necessário.
 - O estado atual do aluno é um resumo operacional; o histórico de inscrição é a fonte para determinar em que períodos deve haver cobrança.
-- A renovação anual é um acontecimento explícito, não uma simples alteração do estado `active`.
-- As dívidas mensais/anuais só podem ser geradas para períodos cobertos por uma inscrição válida. Não gerar dívidas nos intervalos cancelados/inativos nem cobrar retroativamente esses intervalos quando o aluno regressa.
+- A renovação anual é um acontecimento explícito, não uma simples alteração do estado `active`. A cobrança da anuidade é criada quando se regista a inscrição inicial ou renovação para o ano indicado.
+- As mensalidades são cobradas no início de cada mês: só é criada dívida se a inscrição estiver ativa no primeiro dia desse mês. Uma inscrição iniciada depois do primeiro dia só começa a gerar mensalidades no mês seguinte. Um cancelamento durante o mês não apaga automaticamente a cobrança já criada no início desse mês; o Sensei pode anulá-la ou apagá-la. Não gerar dívidas nos meses em que o aluno esteve inativo nem cobrar retroativamente esses intervalos quando regressa.
 - A regra de cobrança quando a inscrição/cancelamento ocorre a meio do mês (mês completo ou proporcional) permanece por definir; não assumir prorrata.
 
 ### Aulas e presenças
