@@ -29,7 +29,7 @@ async function render(root){
  if(current==="graduations")content=await graduationsView();
  if(current==="schedules")content=await schedulesView();
  if(current==="management")content=await managementView();
- root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
+ root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-edit-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
 }
 async function dashboardView(){
  const d=await dashboardData();
@@ -178,6 +178,8 @@ function bind(root){
  $("#new-event",root)?.addEventListener("click",()=>$("#event-dialog",root).showModal());
  $("#new-graduation",root)?.addEventListener("click",()=>$("#graduation-dialog",root).showModal());
  $("#graduation-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await recordGraduation(Object.fromEntries(new FormData(e.currentTarget)));$("#graduation-dialog",root).close();render(root);}catch(err){alert(err.message);}});
+ root.querySelectorAll("[data-edit-schedule]").forEach(b=>b.onclick=async()=>{const row=await db.get("schedules",b.dataset.editSchedule),form=$("#schedule-form",root);if(!row||!form)return;for(const [key,value] of Object.entries(row))if(form.elements[key])form.elements[key].value=value;$("#schedule-form-title",root).textContent="Editar horário";$("#cancel-schedule-edit",root).hidden=false;form.scrollIntoView({behavior:"smooth",block:"start"});});
+ $("#cancel-schedule-edit",root)?.addEventListener("click",()=>{const form=$("#schedule-form",root);form.reset();form.elements.id.value="";$("#schedule-form-title",root).textContent="Adicionar horário";$("#cancel-schedule-edit",root).hidden=true;});
  $("#schedule-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await saveSchedule(Object.fromEntries(new FormData(e.currentTarget)));render(root);}catch(err){alert(err.message);}});
  root.querySelectorAll("[data-delete-schedule]").forEach(b=>b.onclick=async()=>{if(confirm("Eliminar este horário?")){await db.remove("schedules",b.dataset.deleteSchedule);render(root);}});
  $("#event-form",root)?.addEventListener("submit",async e=>{e.preventDefault();await db.put("events",Object.fromEntries(new FormData(e.currentTarget)));$("#event-dialog",root).close();render(root);});
