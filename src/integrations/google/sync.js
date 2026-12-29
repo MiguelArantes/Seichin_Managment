@@ -212,9 +212,9 @@ async function migrateLegacyLog(spreadsheetId){
  }
  return migrated;
 }
-export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
- await ensureDataTabs(spreadsheetId,{readOnly});
- if(!readOnly)await migrateLegacyLog(spreadsheetId);
+export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false}={}){
+ if(!incremental)await ensureDataTabs(spreadsheetId,{readOnly});
+ if(!readOnly&&!incremental)await migrateLegacyLog(spreadsheetId);
  const pending=readOnly?[]:await repository.pendingChanges();
  for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
@@ -234,8 +234,9 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={})
     }
     if(!current||remote.updatedAt>=(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
    }
-   // Recover local records absent from the workbook, or newer than its current version.
-   for(const record of local){
+   // A sincronização inicial recupera registos locais antigos. Nas seguintes,
+   // apenas a fila de alterações locais é enviada para a folha.
+   if(!incremental)for(const record of local){
     const remote=remoteById.get(record.id);
     const localStamp=record.updatedAt||record.createdAt||"";
     if(!remote||(remote.updatedAt||"")<localStamp){
