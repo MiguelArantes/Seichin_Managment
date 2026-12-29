@@ -42,6 +42,7 @@ The Google OAuth Client ID, Picker API key and Cloud project number in `src/inte
 ## Synchronization and migration
 
 - Existing workbooks are upgraded additively: expected columns are appended only when the current header row is a compatible prefix. Incompatible headers stop synchronization without overwriting existing data.
+- **Single source of truth for Google Sheets structure:** `src/integrations/google/schema.js` defines every worksheet and business column. Both workbook creation (`client.js`) and synchronization/migration (`sync.js`) import this schema. Add every new persisted field there; new workbooks receive it automatically and compatible existing workbooks receive an additive column migration before the technical `apagado` and `sync_atualizado_em` columns. CI checks that generator and synchronizer use the same schema.
 - Legacy `Registos` history is imported into the corresponding entity worksheets when an owner/editor synchronizes. The legacy tab is retained; it is not the active data store.
 - Record timestamps are used for conflict resolution. Device clocks should be accurate.
 - Export a JSON backup before migration and test with sample data before relying on the workbook operationally.
