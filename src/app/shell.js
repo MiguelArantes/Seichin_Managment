@@ -207,8 +207,8 @@ ${db.DEMO_MODE?'<section class="panel"><h2>Dados de demonstração</h2><p class=
 <section class="panel"><h2>Cópias de segurança</h2><p class="hint">Define o dia do mês em que a aplicação deverá criar a cópia automática dos dados locais, depois de sincronizar com o Google Sheets.</p><form id="backup-settings-form" class="form-grid"><label>Dia do backup (1–28)<input name="day" type="number" min="1" max="28" step="1" value="${Number(backupSettings?.day)||8}" required></label><button class="button primary" type="submit">Guardar dia do backup</button></form><p class="hint">Dia configurado: <strong>${Number(backupSettings?.day)||8}</strong> de cada mês.</p><div class="quick-actions"><button class="button secondary" id="backup-export">Exportar dados</button><label class="button secondary file-button">Importar dados<input id="backup-import" type="file" accept="application/json" hidden></label></div></section>`;
 }
 function bind(root){
- root.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{current=b.dataset.nav;render(root);});
- root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{current=b.dataset.go;render(root);});
+ root.querySelectorAll("[data-nav]").forEach(b=>b.onclick=async()=>{const scrollY=window.scrollY;current=b.dataset.nav;await render(root);window.scrollTo(0,scrollY);});
+ root.querySelectorAll("[data-go]").forEach(b=>b.onclick=async()=>{const scrollY=window.scrollY;current=b.dataset.go;await render(root);window.scrollTo(0,scrollY);});
  $("#refresh",root)?.addEventListener("click",()=>render(root));
  $("#new-student",root)?.addEventListener("click",()=>openStudent().catch(err=>alert(err.message)));
  const applyStudentFilters=()=>{const query=$("#student-search",root)?.value.toLowerCase()||"",modality=$("#student-modality-filter",root)?.value||"all",enrollment=$("#student-enrollment-filter",root)?.value||"active";root.querySelectorAll(".list-row[data-name]").forEach(row=>row.classList.toggle("hidden",!row.dataset.name.includes(query)||(modality!=="all"&&!row.dataset.modalities.split("|").includes(modality))||(enrollment!=="all"&&row.dataset.status!==enrollment)));};
