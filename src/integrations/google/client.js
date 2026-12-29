@@ -8,7 +8,7 @@ export function initGoogle(onToken){
  if(!window.google?.accounts?.oauth2)throw new Error("Não foi possível iniciar a ligação Google.");
  tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,callback:r=>{if(r.error)throw new Error(r.error);accessToken=r.access_token;onToken?.(accessToken);}});
 }
-export function signInGoogle(){return new Promise((resolve,reject)=>{if(!googleConfigured())return reject(new Error("A ligação à conta Google ainda não está configurada."));if(!tokenClient)initGoogle();tokenClient.callback=r=>{if(r.error)return reject(new Error(r.error));accessToken=r.access_token;resolve(accessToken);};tokenClient.requestAccessToken({prompt:"consent"});});}
+export function signInGoogle(prompt="consent"){return new Promise((resolve,reject)=>{if(!googleConfigured())return reject(new Error("A ligação à conta Google ainda não está configurada."));if(!tokenClient)initGoogle();tokenClient.callback=r=>{if(r.error)return reject(new Error(r.error));accessToken=r.access_token;resolve(accessToken);};tokenClient.requestAccessToken({prompt});});}
 export function token(){return accessToken;}
 export async function api(url,options={}){
  if(!accessToken)throw new Error("Liga primeiro a tua conta Google.");
