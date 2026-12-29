@@ -92,16 +92,22 @@ async function writeRecord(spreadsheetId,table,item){
   const line=index+1,end=col(headers.length);
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A1:append")}?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
  }
 }
 async function seedInitial(spreadsheetId,repository){
- const [students]=await Promise.all([repository.all("students")]);
- const seed={Modalidades:MODALITIES.map(m=>[modalityId(m),m]),TiposAula:CLASS_TYPES.map(t=>[classTypeId(t),t]),AlunoModalidade:modalityRows(students)};
+ const students=await repository.all("students");
+ const seed={Modalidades:MODALITIES.map(m=>[modalityId(m),m,"false",""]),TiposAula:CLASS_TYPES.map(t=>[classTypeId(t),t,"false",""]),AlunoModalidade:modalityRows(students)};
  for(const [name,rows] of Object.entries(seed)){
-  if(!rows.length)continue;
   const current=await readSheet(spreadsheetId,name);
-  if((current.values||[]).length<=1)await api(sheetUrl(spreadsheetId,name,"A2")+ "?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
+  if(name==="AlunoModalidade"){
+   // This is a derived link table; rebuild it from the owner's student records.
+   const last=(current.values||[]).length;
+   if(last>1)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A2:ZZ")}:clear`,{method:"POST",body:JSON.stringify({})});
+   if(rows.length)await api(sheetUrl(spreadsheetId,name,"A2")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
+  }else if((current.values||[]).length<=1&&rows.length){
+   await api(sheetUrl(spreadsheetId,name,"A2")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
+  }
  }
 }
 export async function initializeWorkbookData(spreadsheetId,repository){
