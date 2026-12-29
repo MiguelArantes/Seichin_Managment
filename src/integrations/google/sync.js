@@ -21,22 +21,24 @@ function parseRows(values){
  return latest;
 }
 
-async function ensureLog(spreadsheetId){
+async function ensureLog(spreadsheetId,readOnly=false){
  const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
  if(!(book.sheets||[]).some(sheet=>sheet.properties.title==="Registos")){
+  if(readOnly)throw new Error("A folha partilhada ainda não tem o registo de sincronização. Pede ao proprietário para concluir a configuração.");
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{addSheet:{properties:{title:"Registos"}}}]})});
  }
  const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:F1`);
  if(!result.values?.length){
+  if(readOnly)throw new Error("O registo de sincronização ainda não foi inicializado pelo proprietário.");
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[HEADERS]})});
- }else if(!result.values[0][5]){
+ }else if(!result.values[0][5]&&!readOnly){
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!F1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[["event_id"]]})});
  }
 }
 
-export async function syncWorkbook(spreadsheetId,repository){
- await ensureLog(spreadsheetId);
- const queue=await repository.pendingChanges();
+export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
+ await ensureLog(spreadsheetId,readOnly);
+ const queue=readOnly?[]:await repository.pendingChanges();
  if(queue.length){
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:queue.map(toRow)})});
  }
@@ -50,7 +52,7 @@ export async function syncWorkbook(spreadsheetId,repository){
  }
  // Reconcile legacy/local records that exist without a pending queue entry.
  const recovery=[];
- for(const [key,local] of localMap){
+ if(!readOnly)for(const [key,local] of localMap){
   const remoteRow=remoteMap.get(key);
   if(!remoteRow||local.updatedAt>remoteRow.updatedAt){
    recovery.push({id:"recovery:"+key,changeId:"recovery:"+key+":"+local.updatedAt,table:local.table,recordId:local.id,updatedAt:local.updatedAt,operation:"put",payload:local.payload});
@@ -63,11 +65,11 @@ export async function syncWorkbook(spreadsheetId,repository){
  }
  for(const [key,remoteRow] of remoteMap){
   const local=localMap.get(key);
-  if(!local||remoteRow.updatedAt>local.updatedAt||(remoteRow.updatedAt===local.updatedAt&&remoteRow.eventId>(local.eventId||""))){
+  if(readOnly||!local||remoteRow.updatedAt>local.updatedAt||(remoteRow.updatedAt===local.updatedAt&&remoteRow.eventId>(local.eventId||""))){
    if(remoteRow.deleted)await repository.applySyncedDelete(remoteRow.table,remoteRow.id);
    else if(remoteRow.payload)await repository.applySyncedRecord(remoteRow.table,remoteRow.payload);
   }
  }
- await repository.clearPendingChanges(queue);
+ if(!readOnly)await repository.clearPendingChanges(queue);
  return {count:remoteMap.size,url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
 }
