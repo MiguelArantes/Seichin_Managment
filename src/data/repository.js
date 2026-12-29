@@ -36,6 +36,7 @@ export async function put(table,value){
  });
 }
 export async function remove(table,id){
+ if(!globalThis.confirm("Deseja mesmo apagar?"))return false;
  const db=await openDatabase();
  const access=await new Promise((resolve,reject)=>{const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
  if(table!=="meta"&&access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes eliminar dados do dojo.");
@@ -44,7 +45,7 @@ export async function remove(table,id){
   const tx=db.transaction(localOnly?[table]:[table,QUEUE],"readwrite");
   tx.objectStore(table).delete(id);
   if(!localOnly)tx.objectStore(QUEUE).put({id:table+":"+id,changeId:uuid(),table,recordId:id,operation:"delete",updatedAt:now});
-  tx.oncomplete=()=>{changed();resolve();};tx.onerror=()=>reject(tx.error);
+  tx.oncomplete=()=>{changed();resolve(true);};tx.onerror=()=>reject(tx.error);
  });
 }
 export async function pendingChanges(){return all(QUEUE);}
