@@ -29,6 +29,8 @@ async function ensureLog(spreadsheetId){
  const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:F1`);
  if(!result.values?.length){
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[HEADERS]})});
+ }else if(!result.values[0][5]){
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!F1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[["event_id"]]})});
  }
 }
 
