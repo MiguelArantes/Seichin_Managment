@@ -92,3 +92,4 @@ O fixture inclui alunos com múltiplas modalidades, contactos secundários, dife
 - A presença continua ligada a aluno, data, modalidade e escalão, não a um horário recorrente específico; esta relação foi explicitamente deixada fora do modelo aprovado.
 - A aplicação não guarda alocação individual de cada pagamento a cada dívida.
 - A integração Google deve ser testada com contas reais de teste e permissões efectivas; a validação automatizada do fixture não substitui esses testes.
+\nSee [the full v16 prototype parity audit](./PROTOTYPE_PARITY_AUDIT.md) for the feature-by-feature comparison and the two remaining model decisions.\n
