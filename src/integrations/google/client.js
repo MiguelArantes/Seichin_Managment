@@ -1,7 +1,7 @@
 // Public OAuth client identifier for the Seichin Dojo web application.
 export const GOOGLE_CLIENT_ID="CONFIGURE_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
 // drive.file limits Drive access to files created or explicitly opened by this app.
-const SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
+const SCOPES="openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
 let tokenClient,accessToken="";
 
 export function googleConfigured(){return Boolean(GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.startsWith("CONFIGURE_"));}
@@ -27,6 +27,22 @@ export function signInGoogle(prompt="consent"){
  });
 }
 export function token(){return accessToken;}
+export async function googleUser(){
+ const data=await api("https://www.googleapis.com/oauth2/v3/userinfo");
+ if(!data.email)throw new Error("A Google não devolveu o email da conta.");
+ return {email:data.email,name:data.name||""};
+}
+export async function listFolderPermissions(folderId){
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions?fields=permissions(id,emailAddress,role,type,displayName)&supportsAllDrives=true");
+ return data.permissions||[];
+}
+export async function grantFolderAccess(folderId,email,role){
+ if(!["reader","writer"].includes(role))throw new Error("Permissão inválida.");
+ return api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions?sendNotificationEmail=true&fields=id,emailAddress,role,type",{method:"POST",body:JSON.stringify({type:"user",role,emailAddress:email})});
+}
+export async function revokeFolderAccess(folderId,permissionId){
+ return api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions/"+encodeURIComponent(permissionId)+"?supportsAllDrives=true",{method:"DELETE"});
+}
 export async function api(url,options={},retry=true){
  if(!accessToken)throw new Error("É necessário ligar a conta Google para sincronizar.");
  const response=await fetch(url,{...options,headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json",...(options.headers||{})}});
