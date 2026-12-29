@@ -38,13 +38,26 @@ export async function syncWorkbook(spreadsheetId,repository){
  if(queue.length){
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:queue.map(toRow)})});
  }
- const remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${RANGE}`);
- const remoteMap=parseRows(remote.values);
+ let remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${RANGE}`);
+ let remoteMap=parseRows(remote.values);
  const localMap=new Map();
  for(const table of repository.TABLES){
   for(const record of await repository.all(table)){
    localMap.set(table+":"+record.id,{table,id:record.id,updatedAt:record.updatedAt||record.createdAt||"",deleted:false,payload:record,eventId:""});
   }
+ }
+ // Reconcile legacy/local records that exist without a pending queue entry.
+ const recovery=[];
+ for(const [key,local] of localMap){
+  const remoteRow=remoteMap.get(key);
+  if(!remoteRow||local.updatedAt>remoteRow.updatedAt){
+   recovery.push({id:"recovery:"+key,changeId:"recovery:"+key+":"+local.updatedAt,table:local.table,recordId:local.id,updatedAt:local.updatedAt,operation:"put",payload:local.payload});
+  }
+ }
+ if(recovery.length){
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:recovery.map(toRow)})});
+  remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${RANGE}`);
+  remoteMap=parseRows(remote.values);
  }
  for(const [key,remoteRow] of remoteMap){
   const local=localMap.get(key);
