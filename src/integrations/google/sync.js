@@ -50,6 +50,21 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
    if(readOnly)throw new Error(`A estrutura da folha "${name}" precisa de atualização pelo proprietário.`);
    const start=col(actual.length+1),end=col(headers.length);
    await api(sheetUrl(spreadsheetId,name,`${start}1:${end}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers.slice(actual.length)]})});
+   // Backfill the newly introduced sync columns on pre-existing rows.
+   const data=await api(sheetUrl(spreadsheetId,name,"A2:ZZ"));
+   const repairs=[];
+   for(let i=0;i<(data.values||[]).length;i++){
+    const row=data.values[i]||[];
+    if(!row[0]||row.length>=headers.length)continue;
+    let stamp="";
+    if(name==="Alunos")stamp=row[12]||"";
+    else if(name==="Dividas")stamp=row[7]||"";
+    else if(name==="Configuracoes"||name==="Metadados"){try{const parsed=JSON.parse(row[1]||"{}");stamp=parsed.updatedAt||parsed.createdAt||"";}catch{}}
+    const normalized=[...row.slice(0,headers.length-2), "false", stamp];
+    while(normalized.length<headers.length)normalized.splice(normalized.length-2,0,"");
+    repairs.push({range:`${name}!A${i+2}:${end}${i+2}`,values:[normalized]});
+   }
+   if(repairs.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`,{method:"POST",body:JSON.stringify({valueInputOption:"RAW",data:repairs})});
   }
  }
 }
