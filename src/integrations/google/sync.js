@@ -244,8 +244,11 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
     }
    }
   }
-  // Keep the modality and class-type lookup tabs populated and deterministic.
-  await seedInitial(spreadsheetId,repository);
+  // Only the initial/full sync prepares derived lookup tabs. Rebuilding
+  // AlunoModalidade on every polling cycle would create needless writes and
+  // could race with another device.
+  if(!incremental)await seedInitial(spreadsheetId,repository);
+  // Remove only the exact queue snapshot that was successfully reconciled.
   await repository.clearPendingChanges(pending);
  }else{
   for(const [table] of Object.entries(SHEET_FOR))for(const remote of remoteByTable[table]){
