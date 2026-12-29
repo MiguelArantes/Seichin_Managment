@@ -9,7 +9,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 const localDate=()=>{const d=new Date();return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};};
 async function maybeCreateScheduledBackup(){const settings=await db.get("meta","backup-settings");const dueDay=Math.min(28,Math.max(1,Number(settings?.day)||8));const now=localDate();if(now.day<dueDay)return null;const id=`${now.year}-${String(now.month).padStart(2,"0")}`;if(await db.getAutomaticBackup(id))return null;const created=await db.createAutomaticBackup(id);return created;}
-const nav=[["dashboard","Resumo"],["students","Alunos"],["enrollments","Inscrições"],["attendance","Presenças"],["schedules","Horários"],["graduations","Graduações"],["birthdays","Aniversários"],["events","Estágios e competições"],["finance","Financeiro"],["management","Definições"]];
+const nav=[["dashboard","Resumo"],["attendance","Presenças"],["students","Alunos"],["enrollments","Inscrições"],["events","Estágios e competições"],["graduations","Graduações"],["schedules","Horários"],["birthdays","Aniversários"],["finance","Financeiro"],["management","Definições"]];
 function navIcon(id){
  const paths={
  dashboard:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',
