@@ -40,7 +40,7 @@ export async function remove(table,id){
  if(!globalThis.confirm("Deseja mesmo apagar?"))return false;
  const db=await openDatabase();
  const access=await new Promise((resolve,reject)=>{const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
- if(table!=="meta"&&access?.accessRole&&access.accessRole!=="owner")throw new Error("Apenas o proprietário do dojo pode eliminar dados partilhados.");
+ if(table!=="meta"&&access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes eliminar este registo.");
  if(table==="students"){
   const related=await Promise.all(["studentEnrollments","attendance","registrations","graduations","debts","payments"].map(name=>all(name)));
   const hasHistory=related.some(rows=>rows.some(row=>row.studentId===id));
