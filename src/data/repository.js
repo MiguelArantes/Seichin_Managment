@@ -18,7 +18,7 @@ export function openDatabase(){
  return dbPromise;
 }
 function requestStore(table,mode,operation){return openDatabase().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(table,mode),req=operation(tx.objectStore(table));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);}));}
-async function localAll(table){const rows=await requestStore(table,"readonly",s=>s.getAll());return (rows||[]).filter(r=>activeDojo?String(r.id).startsWith(activeDojo+"::"):!String(r.id).includes("::")).map(r=>({...r,id:unkey(r.id)}));}
+async function localAll(table){const rows=await requestStore(table,"readonly",s=>s.getAll());return (rows||[]).filter(r=>table==="meta"||(activeDojo?String(r.id).startsWith(activeDojo+"::"):!String(r.id).includes("::"))).map(r=>({...r,id:table==="meta"?r.id:unkey(r.id)}));}
 async function localGet(table,id){const r=await requestStore(table,"readonly",s=>s.get(table==="meta"?id:key(id)));return r?{...r,id:table==="meta"?r.id:unkey(r.id)}:null;}
 async function localPut(table,record){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).put({...record,id:table==="meta"?record.id:key(record.id)});tx.oncomplete=()=>resolve(record);tx.onerror=()=>reject(tx.error);});}
 async function localDelete(table,id){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).delete(table==="meta"?id:key(id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
