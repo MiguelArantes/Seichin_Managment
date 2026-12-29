@@ -17,34 +17,60 @@ async function consumeCredit(studentId){
  for(const d of debts){if(left<=0)break;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,left);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);left-=applied;}
  await put("settings",{...credit,credit:left});
 }
+function activeOnDate(events,studentId,date){
+ const ordered=events.filter(e=>e.studentId===studentId&&e.eventType!=="cancellation"||e.studentId===studentId&&e.eventType==="cancellation").sort((a,b)=>(a.effectiveDate||a.eventDate||"").localeCompare(b.effectiveDate||b.eventDate||""));
+ let active=false;
+ for(const event of ordered){const effective=event.effectiveDate||event.eventDate||"";if(effective>date)break;active=event.eventType!=="cancellation";}
+ return active;
+}
 export async function generateMissingDebts(now=new Date()){
- const [students,debts]=await Promise.all([all("students"),all("debts")]);const created=[];
- for(const s of students.filter(x=>x.status!=="inactive")){
-  const joined=s.enrollmentDate?new Date(s.enrollmentDate+"T00:00:00"):new Date(s.createdAt||now.toISOString());const cursor=new Date(joined.getFullYear(),joined.getMonth(),1);
-  while(cursor<=new Date(now.getFullYear(),now.getMonth(),1)){
-   const period=periodKey(cursor);
-   if(!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
+ const [students,debts,events]=await Promise.all([all("students"),all("debts"),all("studentEnrollments")]);const created=[];
+ const firstOfMonth=new Date(now.getFullYear(),now.getMonth(),1);
+ for(const s of students){
+  const history=events.filter(e=>e.studentId===s.id);
+  if(!history.length&&s.status!=="inactive"){
+   const start=(s.enrollmentDate||s.createdAt||now.toISOString()).slice(0,10);
+   history.push({studentId:s.id,eventType:"initial_enrollment",effectiveDate:start});
+  }
+  if(!history.length)continue;
+  const earliest=history.map(e=>e.effectiveDate||e.eventDate).filter(Boolean).sort()[0];
+  if(!earliest)continue;
+  const [year,month]=earliest.split("-").map(Number);const cursor=new Date(year,month-1,1);
+  while(cursor<=firstOfMonth){
+   const period=periodKey(cursor),chargeDate=period+"-01";
+   if(activeOnDate(history,s.id,chargeDate)&&!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
     const d=await put("debts",{studentId:s.id,kind:"monthly",period,amount:Number(s.monthlyFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
    }
    cursor.setMonth(cursor.getMonth()+1);
   }
  }
- // Em dezembro prepara o ano seguinte; em janeiro (ou depois) recupera a renovação desse ano caso a app não tenha sido aberta em dezembro.
- {
-  const year=String(now.getMonth()===11?now.getFullYear()+1:now.getFullYear());
-  for(const s of students.filter(x=>x.status!=="inactive")){
-   if(!debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===year)){
-    const d=await put("debts",{studentId:s.id,kind:"annual",period:year,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
-   }
+ for(const s of students)await consumeCredit(s.id);
+ return created;
+}
+export async function registerEnrollmentEvent({studentId,eventType,effectiveDate,eventDate=effectiveDate,enrollmentYear,notes=""}){
+ if(!studentId||!["initial_enrollment","renewal","cancellation"].includes(eventType)||!effectiveDate)throw new Error("Indica o aluno, o tipo de acontecimento e a data efetiva.");
+ const student=await get("students",studentId);if(!student)throw new Error("Aluno não encontrado.");
+ const events=await all("studentEnrollments");
+ const active=activeOnDate(events,studentId,effectiveDate);
+ if(eventType==="cancellation"&&!active)throw new Error("O aluno não tem uma inscrição ativa nessa data.");
+ if(eventType!=="cancellation"&&active)throw new Error("O aluno já tem uma inscrição ativa nessa data.");
+ const event=await put("studentEnrollments",{studentId,eventType,eventDate,effectiveDate,enrollmentYear:String(enrollmentYear||effectiveDate.slice(0,4)),notes});
+ const nextStatus=eventType==="cancellation"?"inactive":"active";
+ await put("students",{...student,status:nextStatus,enrollmentDate:eventType==="cancellation"?student.enrollmentDate:effectiveDate});
+ if(eventType==="initial_enrollment"||eventType==="renewal"){
+  const year=String(enrollmentYear||effectiveDate.slice(0,4)),debts=await all("debts");
+  if(!debts.some(d=>d.studentId===studentId&&d.kind==="annual"&&d.period===year)){
+   await put("debts",{studentId,kind:"annual",period:year,amount:Number(student.annualFee)||0,paid:0,status:"open"});
   }
  }
- for(const s of students.filter(x=>x.status!=="inactive"))await consumeCredit(s.id);
- return created;
+ return event;
 }
 export async function createMonthlyDebts(reference=new Date()){return generateMissingDebts(reference);}
 export async function createAnnualDebts(year=new Date().getFullYear()+1){
- const students=await all("students"),debts=await all("debts"),created=[];
- for(const s of students.filter(x=>x.status!=="inactive")){
+ const students=await all("students"),events=await all("studentEnrollments"),debts=await all("debts"),created=[];
+ for(const s of students){
+  const history=events.filter(e=>e.studentId===s.id);
+  if(!history.length||!activeOnDate(history,s.id,String(year)+"-01-01"))continue;
   const period=String(year);
   if(debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
   const d=await put("debts",{studentId:s.id,kind:"annual",period,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
