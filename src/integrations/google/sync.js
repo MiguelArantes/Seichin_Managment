@@ -1,21 +1,6 @@
 import {api} from "./client.js";
 
-// Each operational table has its own worksheet. IDs are the only relationship keys.
-// The final two columns are synchronization metadata, not business fields.
-const BASE_HEADERS={
- Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao"],
- Modalidades:["id","nome"],AlunoModalidade:["id","aluno_id","modalidade_id"],InscricoesAlunos:["id","aluno_id","tipo_evento","data_evento","data_efetiva","ano_inscricao","notas"],TiposAula:["id","designacao"],
- Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data"],
- Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
- Inscricoes:["id","evento_id","aluno_id","presente"],
- Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas"],
- CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem"],
- Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
- Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data"],
- Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
- Configuracoes:["id","valor"],Metadados:["id","valor"]
-};
-const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","sync_atualizado_em"]]));
+import {SHEET_HEADERS} from "./schema.js";
 const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
 const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
