@@ -1,6 +1,6 @@
 import {all,put,get} from "../data/repository.js";
 export const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
-export const AGE_GROUPS=["3–5","6–8","9–12","13–17","18+"];
+export const AGE_GROUPS=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
 export const money=n=>new Intl.NumberFormat("pt-PT",{style:"currency",currency:"EUR"}).format(Number(n)||0);
 export const datePT=d=>d?new Date(d+"T00:00:00").toLocaleDateString("pt-PT"):"—";
 const periodKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
