@@ -114,6 +114,11 @@ export async function findOrCreateDojoWorkbook(){
  const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}?fields=sheets.properties`);
  const titles=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));
  const requests=Object.keys(tabs).filter(title=>!titles.has(title)).map(title=>({addSheet:{properties:{title}}}));
+ // Reuse the initial empty Google tab as the dojo overview instead of leaving "Sheet1".
+ const overview=meta.sheets?.find(sheet=>sheet.properties.title==="Dojo");
+ const defaultTab=meta.sheets?.find(sheet=>["Sheet1","Página1","Folha1"].includes(sheet.properties.title));
+ if(!overview&&defaultTab)requests.push({updateSheetProperties:{properties:{sheetId:defaultTab.properties.sheetId,title:"Dojo"},fields:"title"}});
+ else if(!overview)requests.push({addSheet:{properties:{title:"Dojo",index:0}}});
  if(requests.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}:batchUpdate`,{method:"POST",body:JSON.stringify({requests})});
  for(const [title,headers] of Object.entries(tabs)){
   if(titles.has(title))continue;
@@ -121,5 +126,18 @@ export async function findOrCreateDojoWorkbook(){
   const range=encodeURIComponent(title+"!A1:"+last+"1");
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}/values/${range}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[headers]})});
  }
+ // The first tab is a human-readable cover sheet; access roles come from Drive permissions.
+ const access=await api(`https://www.googleapis.com/drive/v3/files/${book.id}/permissions?fields=permissions(emailAddress,role,type,displayName)`);
+ const permissions=(access.permissions||[]).filter(p=>p.type==="user"&&p.emailAddress);
+ const rows=[
+  ["SEICHIN DOJO",""],
+  ["Nome do dojo","Seichin Dojo"],
+  ["Proprietário",permissions.find(p=>p.role==="owner")?.emailAddress||""],
+  ["",""],
+  ["UTILIZADORES COM ACESSO",""],
+  ["Email","Nível de acesso"],
+  ...permissions.map(p=>[p.emailAddress,p.role==="owner"?"Proprietário":p.role==="writer"?"Pode editar":p.role==="reader"?"Consulta":p.role])
+ ];
+ await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}/values/Dojo!A1:B${rows.length}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:rows})});
  return {folderId,spreadsheetId:book.id,url:"https://docs.google.com/spreadsheets/d/"+book.id+"/edit"};
 }
