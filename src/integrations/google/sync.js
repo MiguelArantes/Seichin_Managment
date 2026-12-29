@@ -1,5 +1,10 @@
 import {api} from "./client.js";
 export async function syncWorkbook(spreadsheetId,repository){
+ const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
+ if(!(book.sheets||[]).some(sheet=>sheet.properties.title==="Registos")){
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{method:"POST",body:JSON.stringify({requests:[{addSheet:{properties:{title:"Registos"}}}]})});
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Registos!A1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[["tabela","id","atualizado_em","apagado","dados"]]})});
+ }
  const range=encodeURIComponent("Registos!A1:E");
  const remote=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}`);
  const remoteMap=new Map();
