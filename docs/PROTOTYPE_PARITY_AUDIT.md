@@ -12,11 +12,11 @@
 | Alunos: pesquisa e filtro por modalidade | Implementado | Pesquisa e filtro combináveis. |
 | Ficha do aluno: nascimento, contactos, modalidades, mensalidade e anuidade | Implementado | Data de nascimento agora obrigatória. |
 | Identificadores de associação e federação por modalidade | Implementado nesta branch | Inclui os dois números de associado por modalidade e os números federativos existentes. |
-| Turmas habituais associadas ao aluno | Diferença deliberada / por decidir | O protótipo guarda `classIds`; o modelo aprovado actual não tem associação aluno-horário. |
+| Turmas habituais associadas ao aluno | Implementado nesta branch | Cada aluno pode ter várias turmas habituais; as associações são editáveis na ficha e aparecem no perfil. |
 | Ficha do aluno com histórico de presenças, eventos, graduações e financeiro | Implementado | A ficha Git também inclui histórico de inscrições. |
 | Aniversários: semana, próximos e idade | Implementado nesta branch | A semana é agora a semana de calendário (segunda a domingo), com idade no aniversário. |
 | Presenças por data e modalidade | Implementado | Git suporta selecção em lote e lista de alunos de outras modalidades. |
-| Presença associada ao horário/turma concreta | Diferença deliberada / por decidir | O protótipo guarda `scheduleId`; o modelo aprovado actual exclui FK de horário na presença. O Git usa o horário para pré-preencher modalidade/escalão, sem persistir a ligação. |
+| Presença associada ao horário/turma concreta | Implementado nesta branch | Cada presença guarda o `scheduleId`; ao escolher o horário, a lista prioriza os alunos associados àquela turma. |
 | Horários: dia, hora, modalidade e escalão | Implementado | Git acrescenta nome da turma e instrutor. |
 | Estágios e competições | Implementado | O Git usa um ecrã com filtro por tipo, em vez de dois separadores separados. |
 | Inscrever participantes, marcar presença e remover inscrição | Implementado nesta branch | Remoção de inscrição adicionada. |
@@ -38,7 +38,7 @@ Há duas funções no protótipo que não foram transportadas para o modelo apro
 1. **Turmas habituais por aluno (`classIds`)** — permite assinalar as turmas recorrentes em que cada aluno está inscrito e destacar esses alunos ao registar presenças.
 2. **Presença ligada a um horário (`scheduleId`)** — cada registo de presença identifica a sessão/turma específica, em vez de apenas data, modalidade e escalão.
 
-Estas relações foram anteriormente excluídas do modelo relacional aprovado. Não foram reintroduzidas silenciosamente nesta auditoria. Para obter paridade literal com o protótipo, é necessário aprovar a sua inclusão e definir a migração de dados e as colunas/FKs correspondentes.\n\n3. **Graduação de Defesa Pessoal:** o protótipo permite guardar um texto livre de graduação para esta modalidade. O modelo aprovado no Git não permite graduações de Defesa Pessoal, porque a modalidade não tem um sistema formal de cintos/graduação. Esta diferença também precisa de confirmação se se pretender paridade literal.
+As duas relações foram agora implementadas com migração aditiva no Google Sheets. **Defesa Pessoal não tem graduação**, conforme confirmação do responsável do dojo, pelo que a ausência de graduações nessa modalidade é intencional e correcta.
 
 ## Regra de Google Sheets
 
@@ -46,9 +46,9 @@ Todas as folhas e colunas são definidas em `src/integrations/google/schema.js`.
 
 ## Verificações antes de declarar paridade concluída
 
-- [ ] Decidir as duas relações aluno-horário e presença-horário acima.
+- [x] Implementar turmas habituais por aluno e ligação da presença ao horário concreto.
 - [ ] Executar testes manuais de pagamento parcial, integral, crédito, anuidade e cobrança mensal em ambiente dummy.\n- [ ] Confirmar os saldos positivos, os filtros de dívidas pagas/anuladas e o preenchimento do pagamento a partir de uma dívida.
 - [ ] Criar workbook Google Sheets novo e verificar todas as folhas/cabeçalhos.
 - [ ] Migrar workbook de teste com cabeçalhos antigos e verificar que os novos campos são inseridos sem perda de dados.
 - [ ] Testar sincronização, offline e dois dispositivos.
-- [ ] Confirmar que os dados da ficha, presenças, eventos, graduações e financeiro sobrevivem a exportação/restauro e sincronização.
+- [ ] Confirmar que os dados da ficha, turmas habituais, presenças ligadas ao horário, eventos, graduações e financeiro sobrevivem a exportação/restauro e sincronização.
