@@ -1,5 +1,39 @@
-const CACHE_NAME="seichin-dojo-shell-v21";
+const CACHE_NAME="seichin-dojo-shell-v22";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting();});
-self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("seichin-dojo-shell-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})());});
-self.addEventListener("fetch",event=>{if(event.request.method!=="GET")return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const cached=await caches.match(event.request);if(cached)return cached;try{const response=await fetch(event.request);if(response.ok&&response.type==="basic"){const cache=await caches.open(CACHE_NAME);cache.put(event.request,response.clone());}return response;}catch{return cached||Response.error();}})());});
+const NETWORK_FIRST=/\/(?:index\.html|src\/.*\.(?:js|css))$/;
+self.addEventListener("install",event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await Promise.all(APP_SHELL.map(async path=>{try{const response=await fetch(path,{cache:"reload"});if(response.ok)await cache.put(path,response);}catch(error){console.warn("Could not precache",path,error);}}));
+ })());
+ self.skipWaiting();
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith("seichin-dojo-shell-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));
+  await self.clients.claim();
+ })());
+});
+self.addEventListener("fetch",event=>{
+ if(event.request.method!=="GET")return;
+ const url=new URL(event.request.url);
+ if(url.origin!==self.location.origin)return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  if(NETWORK_FIRST.test(url.pathname)){
+   try{
+    const response=await fetch(event.request,{cache:"no-store"});
+    if(response.ok&&response.type==="basic")await cache.put(event.request,response.clone());
+    return response;
+   }catch{return await cache.match(event.request)||Response.error();}
+  }
+  const cached=await cache.match(event.request);
+  if(cached)return cached;
+  try{
+   const response=await fetch(event.request);
+   if(response.ok&&response.type==="basic")await cache.put(event.request,response.clone());
+   return response;
+  }catch{return Response.error();}
+ })());
+});
