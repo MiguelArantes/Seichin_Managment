@@ -96,7 +96,7 @@ async function writeRecord(spreadsheetId,table,item){
  if(index>=0){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
   // A different device may already have written a newer version. Never overwrite it.
-  if(remoteStamp>stamp)return false;
+  if(remoteStamp>=stamp)return false;
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
@@ -149,8 +149,27 @@ export async function initializeWorkbookData(spreadsheetId,repository){
  await seedInitial(spreadsheetId,repository);
  return {sheets:Object.keys(SHEET_HEADERS).length,records:count+MODALITIES.length+CLASS_TYPES.length};
 }
+async function migrateLegacyLog(spreadsheetId){
+ const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
+ if(!(book.sheets||[]).some(s=>s.properties.title==="Registos"))return 0;
+ const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc("Registos!A1:F")}`);
+ const latest=new Map();
+ for(const row of (result.values||[]).slice(1)){
+  const [table,id,stamp,deleted,payload]=row;
+  if(!id||!SHEET_FOR[table])continue;
+  let parsed=null;
+  try{parsed=payload?JSON.parse(payload):null;}catch{continue;}
+  latest.set(table+":"+id,{table,recordId:id,updatedAt:stamp||"",operation:String(deleted).toLowerCase()==="true"?"delete":"put",payload:parsed});
+ }
+ let migrated=0;
+ for(const item of latest.values()){
+  if(item.operation==="delete"||item.payload){await writeRecord(spreadsheetId,item.table,item);migrated++;}
+ }
+ return migrated;
+}
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
  await ensureDataTabs(spreadsheetId,{readOnly});
+ if(!readOnly)await migrateLegacyLog(spreadsheetId);
  const pending=readOnly?[]:await repository.pendingChanges();
  for(const item of pending)await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
