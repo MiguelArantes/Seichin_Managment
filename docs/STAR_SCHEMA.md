@@ -196,13 +196,13 @@ O catálogo de graduações tem de ser específico por modalidade: Karate suport
 | aluno_key | FK DimAluno |
 | data_criacao_key | FK DimData, quando disponível |
 | tipo_divida | Mensal ou anual (kind) |
-| periodo | Período da obrigação |
+| periodo | Período da obrigação |\n| evento_inscricao_id | FK opcional para o acontecimento de inscrição que fundamenta a cobrança, quando identificável |
 | valor_devido | Medida monetária |
 | valor_pago_acumulado | Medida monetária atual |
 | estado | Estado financeiro atual |
 | saldo_em_divida | Medida derivada: valor devido menos valor pago |
 
-**Origem atual:** debts: id, studentId, kind, period, amount, paid, status, createdAt.
+**Origem atual:** debts: id, studentId, kind, period, amount, paid, status, createdAt. O estado `annulled` exclui a cobrança dos saldos em aberto, mas preserva o registo para auditoria.
 
 ### FactPagamento
 
