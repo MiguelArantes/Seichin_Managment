@@ -1,8 +1,8 @@
 // Public OAuth client identifier for the Seichin Dojo web application.
-export const GOOGLE_CLIENT_ID="CONFIGURE_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_ID="808978476237-m9q8isea8vi0qbsa0lovd4njnlbstvou.apps.googleusercontent.com";
 // Google Picker requires a browser API key and the numeric Cloud project number.
 export const GOOGLE_API_KEY="CONFIGURE_GOOGLE_API_KEY";
-export const GOOGLE_APP_ID="CONFIGURE_GOOGLE_CLOUD_PROJECT_NUMBER";
+export const GOOGLE_APP_ID="808978476237";
 // drive.file limits Drive access to files created or explicitly opened by this app.
 const SCOPES="openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
 let tokenClient,accessToken="";
