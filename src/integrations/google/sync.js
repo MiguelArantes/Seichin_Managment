@@ -110,16 +110,31 @@ async function seedInitial(spreadsheetId,repository){
   }
  }
 }
+async function initializeTable(spreadsheetId,table,records){
+ const name=SHEET_FOR[table],headers=SHEET_HEADERS[name],current=await readSheet(spreadsheetId,name),values=current.values||[];
+ const positions=new Map();
+ for(let i=1;i<values.length;i++)if(values[i]?.[0])positions.set(values[i][0],i+1);
+ const updates=[],newRows=[];
+ for(const record of records){
+  const base=serialize(table,record),row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),"false",record.updatedAt||record.createdAt||new Date().toISOString()];
+  const line=positions.get(record.id);
+  if(line)updates.push({range:`${name}!A${line}:${col(headers.length)}${line}`,values:[row]});
+  else newRows.push(row);
+ }
+ if(newRows.length){
+  const start=Math.max(2,values.length+1),end=start+newRows.length-1;
+  updates.push({range:`${name}!A${start}:${col(headers.length)}${end}`,values:newRows});
+ }
+ if(updates.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`,{method:"POST",body:JSON.stringify({valueInputOption:"RAW",data:updates})});
+}
 export async function initializeWorkbookData(spreadsheetId,repository){
  await ensureDataTabs(spreadsheetId);
- const [students,...rest]=await Promise.all(["students","attendance","events","registrations","graduations","debts","payments","schedules","settings","meta"].map(t=>repository.all(t)));
- const tables=["students","attendance","events","registrations","graduations","debts","payments","schedules","settings","meta"];
- const snapshots={students,...Object.fromEntries(tables.slice(1).map((t,i)=>[t,rest[i]]))};
- const writes=[];
- for(const table of tables)for(const record of snapshots[table])writes.push({table,recordId:record.id,updatedAt:record.updatedAt||record.createdAt||new Date().toISOString(),operation:"put",payload:record});
- for(const item of writes)await writeRecord(spreadsheetId, item.table,item);
+ const tables=["students","attendance","events","registrations","graduations","debts","payments","schedules","meta","settings"];
+ const snapshots=await Promise.all(tables.map(t=>repository.all(t)));
+ let count=0;
+ for(let i=0;i<tables.length;i++){count+=snapshots[i].length;await initializeTable(spreadsheetId,tables[i],snapshots[i]);}
  await seedInitial(spreadsheetId,repository);
- return {sheets:Object.keys(SHEET_HEADERS).length,records:writes.length+MODALITIES.length+CLASS_TYPES.length};
+ return {sheets:Object.keys(SHEET_HEADERS).length,records:count+MODALITIES.length+CLASS_TYPES.length};
 }
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={}){
  await ensureDataTabs(spreadsheetId);
