@@ -27,7 +27,7 @@ async function render(root){
  if(current==="graduations")content=await graduationsView();
  if(current==="schedules")content=await schedulesView();
  if(current==="management")content=await managementView();
- root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);root.querySelectorAll("button[data-go]").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
+ root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-register-event],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: a tua conta pode consultar os dados, mas não pode alterá-los.";root.querySelector("main.content")?.prepend(note);}
 }
 async function dashboardView(){
  const d=await dashboardData();
@@ -112,5 +112,5 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredIns
 window.addEventListener("appinstalled",()=>{deferredInstall=null;});
 async function exportBackup(){const data=await db.exportAll(),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="seichin-dojo-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);}
 async function importBackup(e){const file=e.target.files?.[0];if(!file)return;try{await db.importAll(JSON.parse(await file.text()));alert("Cópia importada.");render($("#app"));}catch(err){alert("Erro ao importar: "+err.message);}e.target.value="";}
-async function restoreGoogleSession(){if(!googleConfigured()||!navigator.onLine)return;try{await loadGIS();await signInGoogle("");googleToken="active";await runSync();}catch{}}
+async function restoreGoogleSession(){if(!googleConfigured()||!navigator.onLine)return;try{await loadGIS();await signInGoogle("");googleToken="active";const user=await googleUser();const meta=await db.get("meta","google");if(meta){meta.currentUserEmail=user.email;await db.put("meta",meta);}await runSync();}catch{}}
 export function renderShell(root){render(root);restoreGoogleSession();}
