@@ -1,88 +1,77 @@
-let installPrompt = null;
+import * as db from "../data/repository.js";
+import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,createMonthlyDebts,createAnnualDebts,applyPayment} from "../domain/dojo.js";
+import {GOOGLE_CLIENT_ID,googleConfigured,signInGoogle,findOrCreateDojoWorkbook} from "../integrations/google/client.js";
 
-export function renderShell(root) {
-  if (!root) return;
-  root.innerHTML = `
-    <main class="setup-page">
-      <header class="app-header">
-        <span class="brand">SEICHIN DOJO</span>
-        <span class="header-caption">Gestão do dojo</span>
-      </header>
-
-      <section class="setup-card" aria-labelledby="setup-title">
-        <p class="eyebrow">CONFIGURAÇÃO INICIAL</p>
-        <h1 id="setup-title">Bem-vindo ao Seichin Dojo</h1>
-        <p class="intro">Instala a aplicação e liga a tua conta Google para preparar a estrutura de dados do dojo.</p>
-
-        <div class="action-group">
-          <button class="button button-install" id="install-app" type="button">
-            <span aria-hidden="true">↓</span> Instalar aplicação
-          </button>
-          <p class="hint" id="install-hint">Instala o Seichin Dojo no ecrã inicial do teu dispositivo.</p>
-        </div>
-
-        <div class="separator"></div>
-
-        <div class="action-group">
-          <h2>Conta Google</h2>
-          <p class="hint">Inicia sessão para autorizar o acesso à pasta e às folhas do Seichin Dojo no teu Google Drive.</p>
-          <button class="button button-google" id="google-login" type="button" disabled>
-            Continuar com Google
-          </button>
-          <p class="hint small">A autenticação Google será ativada na próxima etapa de integração.</p>
-        </div>
-
-        <div class="action-group">
-          <h2>Estrutura de dados</h2>
-          <p class="hint">Depois de iniciares sessão, a aplicação verifica se a estrutura já existe e permite criar apenas o que estiver em falta.</p>
-          <button class="button button-primary" id="create-structure" type="button" disabled>
-            Criar estrutura no Google Sheets
-          </button>
-          <p class="status" id="setup-status" role="status">A aguardar autenticação Google.</p>
-        </div>
-      </section>
-      <footer>Seichin Dojo · Gestão</footer>
-    </main>`;
-
-  const installButton = root.querySelector("#install-app");
-  const installHint = root.querySelector("#install-hint");
-
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    installPrompt = event;
-    installButton.disabled = false;
-    installHint.textContent = "A aplicação está pronta para ser instalada.";
-  });
-
-  window.addEventListener("appinstalled", () => {
-    installPrompt = null;
-    installButton.disabled = true;
-    installButton.textContent = "Aplicação instalada";
-    installHint.textContent = "O Seichin Dojo já está instalado neste dispositivo.";
-  });
-
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
-
-  if (isStandalone) {
-    installButton.disabled = true;
-    installButton.textContent = "Aplicação instalada";
-    installHint.textContent = "Já estás a utilizar o Seichin Dojo como aplicação.";
-  } else {
-    installButton.addEventListener("click", async () => {
-      if (installPrompt) {
-        installPrompt.prompt();
-        const choice = await installPrompt.userChoice;
-        installPrompt = null;
-        installHint.textContent = choice.outcome === "accepted"
-          ? "Instalação aceite. Segue os passos apresentados pelo dispositivo."
-          : "Podes instalar mais tarde através do menu do navegador.";
-        return;
-      }
-
-      installHint.textContent = location.protocol !== "https:" && location.hostname !== "localhost"
-        ? "A instalação requer que a aplicação esteja publicada num endereço HTTPS."
-        : "Se o navegador não mostrar a instalação automática, abre o menu do Chrome e escolhe «Instalar aplicação» ou «Adicionar ao ecrã inicial».";
-    });
-  }
+let current="dashboard",googleReady=false,googleToken="",deferredInstall=null;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const nav=[["dashboard","Resumo"],["students","Alunos"],["attendance","Presenças"],["finance","Financeiro"],["events","Estágios e competições"],["management","Gestão"]];
+function layout(content){
+ return `<div class="app"><header class="topbar"><div class="brand">SEICHIN DOJO</div><div class="top-actions"><span class="sync-state" id="sync-state">Offline-first</span><button class="icon-btn" id="backup-export" title="Exportar cópia">↓</button></div></header><nav class="nav">${nav.map(([id,label])=>`<button data-nav="${id}" class="${current===id?"active":""}">${label}</button>`).join("")}</nav><main class="content">${content}</main><footer>Seichin Dojo · Os dados são guardados neste dispositivo.</footer></div>`;
 }
+async function render(root){
+ let content="";
+ if(current==="dashboard")content=await dashboardView();
+ if(current==="students")content=await studentsView();
+ if(current==="attendance")content=await attendanceView();
+ if(current==="finance")content=await financeView();
+ if(current==="events")content=await eventsView();
+ if(current==="management")content=await managementView();
+ root.innerHTML=layout(content);bind(root);
+}
+async function dashboardView(){
+ const d=await dashboardData();
+ return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid"><article class="kpi"><div class="kpi-name">Total</div><div class="kpi-pair"><div><strong>${d.total}</strong><small>Inscritos</small></div><div><strong>${new Set((await db.all("attendance")).filter(a=>new Date(a.date+"T00:00:00")>=new Date(Date.now()-30*86400000)).map(a=>a.studentId)).size}</strong><small>Ativos · 30 dias</small></div></div></article>${d.modalities.map(m=>`<article class="kpi"><div class="kpi-name">${m.name}</div><div class="kpi-pair"><div><strong>${m.active}</strong><small>Ativos · 30 dias</small></div><div><strong>${m.enrolled}</strong><small>Inscritos</small></div></div></article>`).join("")}</section><section class="panel"><h2>Atalhos</h2><div class="quick-actions"><button class="button primary" data-go="students">Adicionar aluno</button><button class="button secondary" data-go="attendance">Registar presença</button><button class="button secondary" data-go="finance">Registar pagamento</button></div></section>`;
+}
+async function studentsView(){
+ const students=await db.all("students");
+ return `<div class="page-head"><div><p class="eyebrow">GESTÃO DE ALUNOS</p><h1>Alunos</h1></div><button class="button primary" id="new-student">+ Novo aluno</button></div><div class="panel"><input class="search" id="student-search" placeholder="Pesquisar aluno…"><div class="table-list" id="student-list">${students.sort((a,b)=>a.name.localeCompare(b.name)).map(studentRow).join("")||'<p class="empty">Ainda não existem alunos.</p>'}</div></div><dialog id="student-dialog"><form method="dialog" id="student-form"><div class="dialog-head"><h2 id="student-dialog-title">Novo aluno</h2><button class="icon-btn" value="cancel">×</button></div><input type="hidden" name="id"><label>Nome completo<input name="name" required></label><div class="form-grid"><label>Data de nascimento<input name="birthDate" type="date"></label><label>Estado<select name="status"><option value="active">Ativo</option><option value="inactive">Inativo</option></select></label><label>Telefone 1<input name="phone1" type="tel"></label><label>Telefone 2<input name="phone2" type="tel"></label><label>Email 1<input name="email1" type="email"></label><label>Email 2<input name="email2" type="email"></label><label>Mensalidade (€)<input name="monthlyFee" type="number" min="0" step=".01" value="0"></label><label>Anuidade (€)<input name="annualFee" type="number" min="0" step=".01" value="0"></label></div><fieldset><legend>Modalidades</legend>${MODALITIES.map(m=>`<label class="check"><input type="checkbox" name="modalities" value="${m}"> ${m}</label>`).join("")}</fieldset><label>Notas<textarea name="notes" rows="2"></textarea></label><button class="button primary" type="submit">Guardar aluno</button></form></dialog>`;
+}
+function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
+async function attendanceView(){
+ const students=await db.all("students"),rows=await db.all("attendance");
+ return `<div class="page-head"><div><p class="eyebrow">TREINOS</p><h1>Presenças</h1></div></div><form class="panel form-grid" id="attendance-form"><label>Data<input type="date" name="date" value="${today()}" required></label><label>Modalidade<select name="modality">${MODALITIES.map(m=>`<option>${m}</option>`).join("")}</select></label><label>Turma<select name="group">${AGE_GROUPS.map(m=>`<option>${m}</option>`).join("")}</select></label><label>Aluno<select name="studentId" required><option value="">Selecionar aluno</option>${students.filter(s=>s.status!=="inactive").map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label><button class="button primary span-all" type="submit">Registar presença</button></form><section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
+}
+async function financeView(){
+ const [students,debts,payments]=await Promise.all([db.all("students"),db.all("debts"),db.all("payments")]);
+ const open=debts.filter(d=>d.status!=="paid"),balance=debts.reduce((n,d)=>n+Math.max(0,Number(d.amount)-Number(d.paid||0)),0);
+ return `<div class="page-head"><div><p class="eyebrow">CONTROLO FINANCEIRO</p><h1>Financeiro</h1></div><button class="button secondary" id="generate-debts">Gerar dívidas do mês</button></div><section class="kpi-grid finance-kpis"><article class="kpi"><small>Por regularizar</small><strong>${money(balance)}</strong></article><article class="kpi"><small>Dívidas em aberto</small><strong>${open.length}</strong></article></section><form class="panel form-grid" id="payment-form"><h2 class="span-all">Registar pagamento</h2><label>Aluno<select name="studentId" required><option value="">Selecionar aluno</option>${students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label><label>Tipo<select name="kind"><option value="monthly">Mensalidade</option><option value="annual">Anuidade</option><option value="credit">Adiantamento</option></select></label><label>Período (AAAA-MM ou ano)<input name="period" placeholder="2026-01"></label><label>Valor (€)<input name="amount" type="number" min=".01" step=".01" required></label><label class="span-all">Notas<input name="note"></label><button class="button primary span-all" type="submit">Guardar pagamento</button></form><section class="panel"><h2>Dívidas por regularizar</h2>${open.map(d=>{const s=students.find(x=>x.id===d.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno")}</strong><small>${d.kind==="annual"?"Anuidade":"Mensalidade"} · ${esc(d.period)} · ${money(d.paid||0)} / ${money(d.amount)}</small></div><strong>${money(Math.max(0,d.amount-(d.paid||0)))}</strong></article>`;}).join("")||'<p class="empty">Não existem dívidas por regularizar.</p>'}</section><section class="panel"><h2>Histórico de pagamentos</h2>${payments.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(p=>{const s=students.find(x=>x.id===p.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno")}</strong><small>${esc(p.kind)} · ${esc(p.period||"Adiantamento")} · ${datePT(p.date)}</small></div><strong>${money(p.amount)}</strong></article>`;}).join("")||'<p class="empty">Ainda não há pagamentos.</p>'}</section>`;
+}
+async function eventsView(){
+ const [events,regs,students]=await Promise.all([db.all("events"),db.all("registrations"),db.all("students")]);
+ return `<div class="page-head"><div><p class="eyebrow">ATIVIDADES</p><h1>Estágios e competições</h1></div><button class="button primary" id="new-event">+ Criar evento</button></div><div class="panel">${events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<article class="event-card"><div class="event-top"><div><strong>${esc(e.name)}</strong><small>${esc(e.type)} · ${datePT(e.date)} · ${esc(e.location||"Local por definir")}</small></div><button class="text-btn" data-register-event="${e.id}">Inscrever aluno</button></div><div class="event-regs">${regs.filter(r=>r.eventId===e.id).map(r=>{const s=students.find(x=>x.id===r.studentId);return `<span>${esc(s?.name||"Aluno")} · ${r.present?"Presente":"Inscrito"}</span>`;}).join("")||'<small>Sem inscrições</small>'}</div></article>`).join("")||'<p class="empty">Ainda não existem eventos.</p>'}</div><dialog id="event-dialog"><form method="dialog" id="event-form"><div class="dialog-head"><h2>Criar evento</h2><button class="icon-btn" value="cancel">×</button></div><label>Nome<input name="name" required></label><label>Tipo<select name="type"><option>Estágio</option><option>Competição</option></select></label><label>Data<input name="date" type="date" required></label><label>Local<input name="location"></label><label>Notas<textarea name="notes"></textarea></label><button class="button primary" type="submit">Criar evento</button></form></dialog><dialog id="register-dialog"><form method="dialog" id="register-form"><div class="dialog-head"><h2>Inscrever aluno</h2><button class="icon-btn" value="cancel">×</button></div><input type="hidden" name="eventId"><label>Aluno<select name="studentId" required><option value="">Selecionar</option>${students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label><button class="button primary" type="submit">Inscrever</button></form></dialog>`;
+}
+async function managementView(){
+ return `<div class="page-head"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h1>Gestão</h1></div></div><section class="panel"><h2>Instalação</h2><button class="button secondary" id="install-app">Instalar aplicação</button><p class="hint" id="install-hint">A aplicação deve ser instalada uma vez neste dispositivo.</p></section><section class="panel"><h2>Conta Google</h2><p class="hint">Liga a conta Google que será proprietária da pasta e do livro de dados.</p><button class="button google" id="google-login">${googleToken?"Conta Google ligada":"Continuar com Google"}</button><p class="hint" id="google-status">${googleToken?"Sessão Google ativa nesta janela.":"Ainda não autenticado."}</p></section><section class="panel"><h2>Estrutura de dados</h2><p class="hint">Cria uma pasta no Drive e um livro Google Sheets com separadores para as tabelas da aplicação. A operação verifica os recursos existentes antes de criar.</p><button class="button primary" id="create-structure" ${googleToken?"":"disabled"}>Criar / verificar estrutura no Google Sheets</button><p class="status" id="setup-status">O botão só fica disponível depois do login Google.</p><a id="sheet-link" class="hidden" target="_blank" rel="noopener">Abrir Google Sheets</a></section><section class="panel"><h2>Cópias de segurança</h2><p class="hint">Exporta ou importa uma cópia completa dos dados locais em JSON.</p><div class="quick-actions"><button class="button secondary" id="backup-export">Exportar dados</button><label class="button secondary file-button">Importar dados<input id="backup-import" type="file" accept="application/json" hidden></label></div></section><section class="panel"><h2>Configuração</h2><p class="hint">Google OAuth Client ID: ${googleConfigured()?"Configurado":"Por configurar no ficheiro de integração."}</p><p class="hint">Os dados operacionais são guardados localmente neste dispositivo. A sincronização Google será ligada depois de configurar OAuth.</p></section>`;
+}
+function bind(root){
+ root.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{current=b.dataset.nav;render(root);});
+ root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{current=b.dataset.go;render(root);});
+ $("#refresh",root)?.addEventListener("click",()=>render(root));
+ $("#new-student",root)?.addEventListener("click",()=>openStudent());
+ $("#student-search",root)?.addEventListener("input",e=>root.querySelectorAll(".list-row[data-name]").forEach(r=>r.classList.toggle("hidden",!r.dataset.name.includes(e.target.value.toLowerCase()))));
+ root.querySelectorAll("[data-edit-student]").forEach(b=>b.onclick=async()=>openStudent(await db.get("students",b.dataset.editStudent)));
+ root.querySelectorAll("[data-delete-student]").forEach(b=>b.onclick=async()=>{if(confirm("Eliminar este aluno?")){await db.remove("students",b.dataset.deleteStudent);render(root);}});
+ $("#student-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.modalities=[...f.querySelectorAll('[name="modalities"]:checked')].map(x=>x.value);d.monthlyFee=Number(d.monthlyFee);d.annualFee=Number(d.annualFee);await db.put("students",d);$("#student-dialog",root).close();render(root);});
+ $("#attendance-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));await db.put("attendance",d);render(root);});
+ $("#generate-debts",root)?.addEventListener("click",async()=>{const n=await createMonthlyDebts();alert(n.length+" dívidas mensais criadas.");render(root);});
+ $("#payment-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await applyPayment(Object.fromEntries(new FormData(e.currentTarget)));alert("Pagamento registado.");render(root);}catch(err){alert(err.message);}});
+ $("#new-event",root)?.addEventListener("click",()=>$("#event-dialog",root).showModal());
+ $("#event-form",root)?.addEventListener("submit",async e=>{e.preventDefault();await db.put("events",Object.fromEntries(new FormData(e.currentTarget)));$("#event-dialog",root).close();render(root);});
+ root.querySelectorAll("[data-register-event]").forEach(b=>b.onclick=()=>{const f=$("#register-form",root);f.elements.eventId.value=b.dataset.registerEvent;$("#register-dialog",root).showModal();});
+ $("#register-form",root)?.addEventListener("submit",async e=>{e.preventDefault();await db.put("registrations",Object.fromEntries(new FormData(e.currentTarget)));$("#register-dialog",root).close();render(root);});
+ $("#google-login",root)?.addEventListener("click",async()=>{try{await loadGIS();await signInGoogle();googleToken="active";$("#google-status",root).textContent="Sessão Google ativa.";$("#create-structure",root).disabled=false;$("#google-login",root).textContent="Conta Google ligada";$("#setup-status",root).textContent="Autenticado. Podes verificar/criar a estrutura."; }catch(err){alert(err.message);}});
+ $("#create-structure",root)?.addEventListener("click",async()=>{try{$("#create-structure",root).disabled=true;$("#setup-status",root).textContent="A verificar o Google Drive…";const result=await findOrCreateDojoWorkbook();await db.put("meta",{id:"google",folderId:result.folderId,spreadsheetId:result.spreadsheetId,connectedAt:new Date().toISOString()});const a=$("#sheet-link",root);a.href=result.url;a.textContent="Abrir livro de dados no Google Sheets";a.classList.remove("hidden");$("#setup-status",root).textContent="Estrutura verificada/criada com sucesso."; }catch(err){$("#setup-status",root).textContent=err.message; }finally{$("#create-structure",root).disabled=false;}});
+ $("#install-app",root)?.addEventListener("click",installApp);
+ $("#backup-export",root)?.addEventListener("click",exportBackup);
+ $("#backup-import",root)?.addEventListener("change",importBackup);
+}
+function openStudent(s=null){const d=$("#student-dialog");const f=$("#student-form");f.reset();$("#student-dialog-title").textContent=s?"Editar aluno":"Novo aluno";if(s){for(const [k,v] of Object.entries(s))if(f.elements[k])f.elements[k].value=v;f.elements.id.value=s.id;f.querySelectorAll('[name="modalities"]').forEach(c=>c.checked=(s.modalities||[]).includes(c.value));}d.showModal();}
+async function loadGIS(){if(window.google?.accounts?.oauth2)return;await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=resolve;s.onerror=()=>reject(new Error("Não foi possível carregar o login Google. Verifica a ligação à internet."));document.head.append(s);});}
+async function installApp(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;}else alert("No Chrome, abre o menu ⋮ e escolhe «Instalar aplicação» ou «Adicionar ao ecrã inicial».");}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;});
+async function exportBackup(){const data=await db.exportAll(),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="seichin-dojo-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);}
+async function importBackup(e){const file=e.target.files?.[0];if(!file)return;try{await db.importAll(JSON.parse(await file.text()));alert("Cópia importada.");render($("#app"));}catch(err){alert("Erro ao importar: "+err.message);}e.target.value="";}
+export function renderShell(root){render(root);}
