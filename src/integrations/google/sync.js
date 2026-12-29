@@ -3,7 +3,7 @@ import {api} from "./client.js";
 const HEADERS=["tabela","id","atualizado_em","apagado","dados","event_id"];
 const RANGE=encodeURIComponent("Registos!A1:F");
 const rowKey=row=>row.table+":"+row.id;
-const eventId=item=>item.id+":"+item.updatedAt+":"+item.operation;
+const eventId=item=>item.changeId||item.id+":"+item.updatedAt+":"+item.operation;
 const toRow=item=>[item.table,item.recordId,item.updatedAt,item.operation==="delete"?"true":"false",item.payload?JSON.stringify(item.payload):"",eventId(item)];
 
 function parseRows(values){
@@ -15,8 +15,8 @@ function parseRows(values){
   let parsed=null;
   try{parsed=payload?JSON.parse(payload):null;}catch{continue;}
   const item={table,id,updatedAt:updatedAt||"",deleted:deleted==="true",payload:parsed,eventId:sourceEventId||""};
-  const key=rowKey(item),previous=latest.get(key);
-  if(!previous||item.updatedAt>previous.updatedAt||(item.updatedAt===previous.updatedAt&&item.eventId>previous.eventId))latest.set(key,item);
+  // The last appended event is the latest server-accepted change for this record.
+  latest.set(rowKey(item),item);
  }
  return latest;
 }
