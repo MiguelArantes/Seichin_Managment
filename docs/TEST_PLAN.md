@@ -42,6 +42,8 @@ O fixture inclui alunos com múltiplas modalidades, contactos secundários, dife
 - [ ] Registar presenças de vários alunos na mesma data/modalidade/turma.
 - [ ] Repetir o registo; não devem ser criadas presenças duplicadas.
 - [ ] Alterar modalidade e confirmar que a lista de alunos é actualizada.
+- [ ] Escolher uma data e confirmar que o seletor de horário mostra as turmas desse dia.
+- [ ] Selecionar um horário e confirmar que modalidade e escalão são preenchidos automaticamente.
 - [ ] Criar, editar e eliminar um horário.
 - [ ] Confirmar que presenças continuam associadas a aluno, data, modalidade e escalão; não existe ligação persistida a uma sessão específica.
 
