@@ -100,7 +100,7 @@ export async function findOrCreateDojoWorkbook(){
  let book=existing.files?.find(file=>file.mimeType==="application/vnd.google-apps.spreadsheet");
  if(!book)book=await api("https://www.googleapis.com/drive/v3/files",{method:"POST",body:JSON.stringify({name:"Seichin Dojo - Dados",mimeType:"application/vnd.google-apps.spreadsheet",parents:[folder.id]})});
  const tabs={
-  Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em_registo","modalidades","apagado","atualizado_em"],
+  Alunos:["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","apagado","sync_atualizado_em"],
   Modalidades:["id","nome","apagado","atualizado_em"],
   AlunoModalidade:["id","aluno_id","modalidade_id","apagado","atualizado_em"],
   TiposAula:["id","designacao","apagado","atualizado_em"],
