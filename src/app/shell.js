@@ -68,9 +68,9 @@ function printDojoRoster(title,subtitle,rows,headers){
  const printWindow=window.open("","_blank");
  if(!printWindow){alert("O navegador bloqueou a janela de impressão. Permite janelas de pop-up para esta aplicação e tenta novamente.");return;}
  const logoUrl=new URL("./assets/seichin-logo.webp",window.location.href).href;
- const head=headers.map((h,i)=>"<th"+(i===0?" class='first-column'":"")+">"+esc(h)+"</th>").join("");
+ const head=headers.map(h=>"<th>"+esc(h)+"</th>").join("");
  const body=rows.map((row,i)=>"<tr><td class='number'>"+(i+1)+"</td>"+row.map(v=>"<td>"+esc(v??"—")+"</td>").join("")+"</tr>").join("");
- const html="<!doctype html><html lang='pt-PT'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(title)+" · Seichin Dojo</title><style>
+ const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Seichin Dojo</title><style>
  @page{size:A4;margin:17mm 16mm 19mm}
  *{box-sizing:border-box}
  body{font-family:Arial,Helvetica,sans-serif;color:#24211d;margin:0;font-size:10.5pt;background:#fff}
@@ -98,12 +98,12 @@ function printDojoRoster(title,subtitle,rows,headers){
  @page{@bottom-right{content:"SEICHIN DOJO  ·  " counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>
- <header class='masthead'><img class='logo' src='"+esc(logoUrl)+"' alt='Símbolo Seichin Dojo'><div><p class='brand'>SEICHIN DOJO</p><div class='document-label'>Documento de gestão</div><h1 class='event-title'>"+esc(title)+"</h1><div class='subtitle'>"+esc(subtitle)+"</div></div></header>
- <section class='event-meta'><span><strong>Data de emissão:</strong> "+datePT(today())+"</span><span><strong>Tipo:</strong> Lista de gestão</span></section>
- <div class='summary'><span class='summary-label'>Registos apresentados</span><span class='summary-count'><strong>"+rows.length+"</strong> registos</span></div>
- <table><thead><tr><th class='number'>N.º</th>"+head+"</tr></thead><tbody>"+body+"</tbody></table>
- <footer class='closing'><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em "+datePT(today())+"</span></footer>
- <script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},350);<\\/script></body></html>";
+ <header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div><p class="brand">SEICHIN DOJO</p><div class="document-label">Documento de gestão</div><h1 class="event-title">${esc(title)}</h1><div class="subtitle">${esc(subtitle)}</div></div></header>
+ <section class="event-meta"><span><strong>Data de emissão:</strong> ${datePT(today())}</span><span><strong>Tipo:</strong> Lista de gestão</span></section>
+ <div class="summary"><span class="summary-label">Registos apresentados</span><span class="summary-count"><strong>${rows.length}</strong> registos</span></div>
+ <table><thead><tr><th class="number">N.º</th>${head}</tr></thead><tbody>${body}</tbody></table>
+ <footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer>
+ <script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},350);<\/script></body></html>`;
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
 }
 function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
