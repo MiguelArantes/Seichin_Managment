@@ -86,6 +86,8 @@ function deserialize(table,row){
  default:try{return JSON.parse(row[1]||"{}");}catch{return {id};}
  }
 }
+const LOCAL_ONLY_META_IDS=new Set(["google","backup-settings"]);
+const shouldSyncRecord=(table,record)=>table!=="meta"||!LOCAL_ONLY_META_IDS.has(record?.id);
 const SHEET_FOR={students:"Alunos",attendance:"Presencas",events:"Eventos",registrations:"Inscricoes",graduations:"Graduacoes",debts:"Dividas",payments:"Pagamentos",schedules:"Horarios",settings:"Configuracoes",meta:"Metadados"};
 async function writeRecord(spreadsheetId,table,item){
  const name=SHEET_FOR[table];if(!name)throw new Error(`Tabela sem folha de destino: ${table}`);
@@ -143,7 +145,7 @@ async function initializeTable(spreadsheetId,table,records){
 export async function initializeWorkbookData(spreadsheetId,repository){
  await ensureDataTabs(spreadsheetId);
  const tables=["students","attendance","events","registrations","graduations","debts","payments","schedules","meta","settings"];
- const snapshots=await Promise.all(tables.map(t=>repository.all(t)));
+ const snapshots=await Promise.all(tables.map(async t=>(await repository.all(t)).filter(record=>shouldSyncRecord(t,record))));
  let count=0;
  for(let i=0;i<tables.length;i++){count+=snapshots[i].length;await initializeTable(spreadsheetId,tables[i],snapshots[i]);}
  await seedInitial(spreadsheetId,repository);
@@ -171,11 +173,11 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false}={})
  await ensureDataTabs(spreadsheetId,{readOnly});
  if(!readOnly)await migrateLegacyLog(spreadsheetId);
  const pending=readOnly?[]:await repository.pendingChanges();
- for(const item of pending)await writeRecord(spreadsheetId,item.table,item);
+ for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
  for(const [table,name] of Object.entries(SHEET_FOR)){
   const result=await readSheet(spreadsheetId,name),rows=result.values||[];
-  remoteByTable[table]=rows.slice(1).filter(row=>row[0]).map(row=>({row,record:deserialize(table,row),deleted:isDeleted(row),updatedAt:updatedAt(row)}));
+  remoteByTable[table]=rows.slice(1).filter(row=>row[0]).map(row=>({row,record:deserialize(table,row),deleted:isDeleted(row),updatedAt:updatedAt(row)})).filter(item=>shouldSyncRecord(table,item.record));
  }
  if(!readOnly){
   for(const [table,name] of Object.entries(SHEET_FOR)){
