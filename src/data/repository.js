@@ -19,19 +19,22 @@ export function openDatabase(){
 }
 function requestStore(table,mode,operation){return openDatabase().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(table,mode),req=operation(tx.objectStore(table));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);}));}
 async function localAll(table){const rows=await requestStore(table,"readonly",s=>s.getAll());return (rows||[]).filter(r=>activeDojo?String(r.id).startsWith(activeDojo+"::"):!String(r.id).includes("::")).map(r=>({...r,id:unkey(r.id)}));}
-async function localGet(table,id){const r=await requestStore(table,"readonly",s=>s.get(key(id)));return r?{...r,id:unkey(r.id)}:null;}
-async function localPut(table,record){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).put({...record,id:key(record.id)});tx.oncomplete=()=>resolve(record);tx.onerror=()=>reject(tx.error);});}
-async function localDelete(table,id){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).delete(key(id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function localGet(table,id){const r=await requestStore(table,"readonly",s=>s.get(table==="meta"?id:key(id)));return r?{...r,id:table==="meta"?r.id:unkey(r.id)}:null;}
+async function localPut(table,record){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).put({...record,id:table==="meta"?record.id:key(record.id)});tx.oncomplete=()=>resolve(record);tx.onerror=()=>reject(tx.error);});}
+async function localDelete(table,id){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).delete(table==="meta"?id:key(id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function clearDojoCache(table,dojoId){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite"),store=tx.objectStore(table),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(cursor){if(String(cursor.key).startsWith(dojoId+"::"))cursor.delete();cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function queueChange(table,recordId,operation,payload){return requestStore(QUEUE,"readwrite",s=>s.put({id:key(table+":"+recordId),dojoId:activeDojo,changeId:uuid(),table,recordId,operation,updatedAt:new Date().toISOString(),payload}));}
 export function getActiveDojo(){return activeDojo?{id:activeDojo,role:activeRole}:null;}
 export async function activateDojo(dojoId,role){
  if(!dojoId)throw new Error("Seleciona um dojo.");
  activeDojo=dojoId;activeRole=role;
  for(const table of TABLES.filter(t=>t!=="meta")){
+  await clearDojoCache(table,dojoId);
   const rows=await tenant.listRecords(dojoId,table);
   for(const row of rows)await localPut(table,row);
  }
  await localPut("meta",{id:"active-dojo",dojoId,role});
+ await syncPending();
  changed();
 }
 export async function all(table){if(!TABLES.includes(table)&&table!==QUEUE)throw new Error("Tabela inválida.");return localAll(table);}
