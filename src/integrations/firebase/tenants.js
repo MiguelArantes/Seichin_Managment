@@ -1,6 +1,7 @@
 // Tenant-aware Firestore access. All dojo data is scoped below /dojos/{dojoId}.
 import {collection,doc,getDoc,getDocs,setDoc,deleteDoc,query,where,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import {db,auth} from "./client.js";
+import {db,auth,functions} from "./client.js";
+import {httpsCallable} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 
 const DATA_COLLECTIONS=["students","attendance","events","registrations","debts","payments","schedules","graduations","settings"];
 const requireUser=()=>{if(!auth.currentUser)throw new Error("Inicia sessão para continuar.");return auth.currentUser;};
@@ -54,8 +55,19 @@ export async function deleteRecord(dojoId,table,id){
  if(!["owner","admin","editor"].includes(role))throw new Error("Não tens permissão para editar este dojo.");
  await deleteDoc(doc(db,"dojos",dojoId,table,id));
 }
+export async function listMembers(dojoId){
+ const currentRole=await getMyRole(dojoId);if(!["owner","admin"].includes(currentRole))throw new Error("Não tens permissão para gerir membros.");
+ const snap=await getDocs(collection(db,"dojos",dojoId,"members"));return snap.docs.map(d=>({uid:d.id,...d.data()}));
+}
 export async function inviteMember(dojoId,email,role="editor"){
+ const call=httpsCallable(functions,"setDojoMember");return (await call({dojoId,email,role})).data;
+}
+export async function removeMember(dojoId,uid){
+ const call=httpsCallable(functions,"removeDojoMember");return (await call({dojoId,uid})).data;
+}
+/* export async function inviteMember_DISABLED(dojoId,email,role="editor"){
  // Membership must be provisioned by a trusted server/Cloud Function after identity verification.
  // Deliberately do not create arbitrary memberships from the public client.
  throw new Error("Os convites serão ativados através de uma Cloud Function segura; não é seguro conceder acesso apenas com um email.");
 }
+*/
