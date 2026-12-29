@@ -26,9 +26,10 @@ export async function findWorkbookInFolder(folderLink){
  const files=result.files||[];
  if(files.length===0)throw new Error("Não encontrei a folha de dados dentro desta pasta. Confirma que escolheste a pasta certa.");
  if(files.length>1)throw new Error("Esta pasta tem mais do que uma folha de dados. É necessário corrigir a pasta antes de a associar.");
- const info=await getFileAccess(files[0].id);
+ const [info,folderAccess]=await Promise.all([getFileAccess(files[0].id),getFolderAccess(folderId)]);
  const user=await googleUser();
- return {spreadsheetId:info.id,folderId,name:folder.name,ownerEmail:info.ownerEmail,accessRole:info.ownerEmail&&info.ownerEmail.toLowerCase()===user.email.toLowerCase()?"owner":info.canEdit?"writer":"reader",url:"https://docs.google.com/spreadsheets/d/"+info.id+"/edit"};
+ const canEdit=info.canEdit||folderAccess.canEdit;
+ return {spreadsheetId:info.id,folderId,name:folder.name,ownerEmail:info.ownerEmail||folderAccess.ownerEmail,accessRole:(info.ownerEmail||folderAccess.ownerEmail)&&(info.ownerEmail||folderAccess.ownerEmail).toLowerCase()===user.email.toLowerCase()?"owner":canEdit?"writer":"reader",url:"https://docs.google.com/spreadsheets/d/"+info.id+"/edit"};
 }
 async function loadPicker(){
  if(window.google?.picker)return;
