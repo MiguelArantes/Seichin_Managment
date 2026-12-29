@@ -43,7 +43,12 @@ async function ensureDataTabs(spreadsheetId,{readOnly=false}={}){
    await api(sheetUrl(spreadsheetId,name,"A1")+ "?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[headers]})});
    continue;
   }
-  // Safe, additive header migration only. Never reorder or replace existing columns/data.
+  // Safe, additive header migration only. Also recognize the previous sync metadata label.
+  if(actual.length===headers.length&&actual.slice(0,-1).every((h,i)=>headers[i]===h)&&actual.at(-1)==="atualizado_em"&&headers.at(-1)==="sync_atualizado_em"){
+   if(readOnly)throw new Error(`A estrutura da folha "${name}" precisa de atualização pelo proprietário.`);
+   await api(sheetUrl(spreadsheetId,name,`${col(headers.length)}1`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[["sync_atualizado_em"]]})});
+   actual[actual.length-1]="sync_atualizado_em";
+  }
   if(actual.some((h,i)=>headers[i]!==h))
    throw new Error(`A folha "${name}" tem cabeçalhos incompatíveis. Os dados foram preservados; é necessária uma migração assistida.`);
   if(actual.length<headers.length){
