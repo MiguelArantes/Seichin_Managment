@@ -32,6 +32,10 @@ export async function googleUser(){
  if(!data.email)throw new Error("A Google não devolveu o email da conta.");
  return {email:data.email,name:data.name||""};
 }
+export async function getFolderOwnerEmail(folderId){
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"?fields=owners(emailAddress)&supportsAllDrives=true");
+ return data.owners?.[0]?.emailAddress||"";
+}
 export async function listFolderPermissions(folderId){
  const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions?fields=permissions(id,emailAddress,role,type,displayName)&supportsAllDrives=true");
  return data.permissions||[];
