@@ -81,6 +81,12 @@ export async function listFolderPermissions(folderId){
 }
 export async function grantFolderAccess(folderId,email,role){
  if(!["reader","writer"].includes(role))throw new Error("Permissão inválida.");
+ const data=await listFolderPermissions(folderId);
+ const existing=(data||[]).find(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase());
+ if(existing){
+  if(existing.role!==role)await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions/"+encodeURIComponent(existing.id)+"?supportsAllDrives=true",{method:"PATCH",body:JSON.stringify({role})});
+  return {...existing,role};
+ }
  return api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(folderId)+"/permissions?sendNotificationEmail=true&fields=id,emailAddress,role,type",{method:"POST",body:JSON.stringify({type:"user",role,emailAddress:email})});
 }
 export async function revokeFolderAccess(folderId,permissionId){
