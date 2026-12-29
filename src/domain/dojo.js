@@ -37,8 +37,8 @@ export async function generateMissingDebts(now=new Date()){
     const d=await put("debts",{studentId:s.id,kind:"annual",period:year,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
    }
   }
-  await consumeCredit(s.id);
  }
+ for(const s of students.filter(x=>x.status!=="inactive"))await consumeCredit(s.id);
  return created;
 }
 export async function createMonthlyDebts(reference=new Date()){return generateMissingDebts(reference);}
