@@ -3,7 +3,7 @@ import {MODALITIES,AGE_GROUPS,money,datePT,dashboardData,createMonthlyDebts,crea
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,chooseSharedWorkbook,pickerConfigured} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 
-let current="dashboard",googleReady=false,googleToken="",deferredInstall=null,syncBusy=false,syncTimer=null;
+let current="dashboard",googleReady=false,googleToken="",deferredInstall=null,syncBusy=false,syncTimer=null,attendanceStudents=[];
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -51,14 +51,14 @@ function attendanceStudentOptions(students,modality){
 }
 async function attendanceView(){
  const [students,rows,schedules]=await Promise.all([db.all("students"),db.all("attendance"),db.all("schedules")]);
- window.__seichinAttendanceStudents=students;
+ attendanceStudents=students;
  const active=students.filter(s=>s.status!=="inactive"),firstMod=MODALITIES[0];
  return `<div class="page-head"><div><p class="eyebrow">TREINOS</p><h1>Presenças</h1></div></div>
  <form class="panel form-grid" id="attendance-form">
  <label>Data<input type="date" name="date" value="${today()}" required></label>
  <label>Modalidade<select name="modality" id="attendance-modality">${MODALITIES.map(m=>`<option>${m}</option>`).join("")}</select></label>
  <label>Turma<select name="group">${AGE_GROUPS.map(m=>`<option>${m}</option>`).join("")}</select></label>
- <label>Horário do dia<select name="scheduleId"><option value="">Sem horário associado</option>${schedules.map(s=>`<option value="${esc(s.id)}">${esc(s.day)} · ${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)}</option>`).join("")}</select></label>
+ 
  <div class="span-all"><h2>Alunos presentes</h2><p class="hint">Seleciona os alunos. Podes marcar alunos de outras modalidades quando participam nesta aula.</p><div id="attendance-students">${attendanceStudentOptions(active,firstMod)}</div></div>
  <button class="button primary span-all" type="submit">Registar presenças selecionadas</button></form>
  <section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
@@ -171,8 +171,8 @@ function bind(root){
  root.querySelectorAll("[data-edit-student]").forEach(b=>b.onclick=async()=>openStudent(await db.get("students",b.dataset.editStudent)));
  root.querySelectorAll("[data-delete-student]").forEach(b=>b.onclick=async()=>{if(confirm("Eliminar este aluno?")){await db.remove("students",b.dataset.deleteStudent);render(root);}});
  $("#student-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.modalities=[...f.querySelectorAll('[name="modalities"]:checked')].map(x=>x.value);d.monthlyFee=Number(d.monthlyFee);d.annualFee=Number(d.annualFee);if(!d.id)d.createdAt=new Date().toISOString();await db.put("students",d);$("#student-dialog",root).close();render(root);});
- $("#attendance-modality",root)?.addEventListener("change",e=>{const studentsCache=window.__seichinAttendanceStudents||[];$("#attendance-students",root).innerHTML=attendanceStudentOptions(studentsCache,e.target.value);});
- $("#attendance-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,values=new FormData(form),studentIds=values.getAll("studentIds"),date=values.get("date"),modality=values.get("modality"),group=values.get("group"),scheduleId=values.get("scheduleId");if(!studentIds.length){alert("Seleciona pelo menos um aluno.");return;}const existing=await db.all("attendance");let added=0;for(const studentId of studentIds){if(existing.some(a=>a.studentId===studentId&&a.date===date&&a.modality===modality&&a.group===group))continue;await db.put("attendance",{studentId,date,modality,group,scheduleId});added++;}alert(added+" presenças registadas.");render(root);});
+ $("#attendance-modality",root)?.addEventListener("change",e=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,e.target.value);});
+ $("#attendance-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,values=new FormData(form),studentIds=values.getAll("studentIds"),date=values.get("date"),modality=values.get("modality"),group=values.get("group");if(!studentIds.length){alert("Seleciona pelo menos um aluno.");return;}const existing=await db.all("attendance");let added=0;for(const studentId of studentIds){if(existing.some(a=>a.studentId===studentId&&a.date===date&&a.modality===modality&&a.group===group))continue;await db.put("attendance",{studentId,date,modality,group});added++;}alert(added+" presenças registadas.");render(root);});
  $("#generate-debts",root)?.addEventListener("click",async()=>{const n=await createMonthlyDebts();alert(n.length+" dívidas mensais criadas.");render(root);});
  $("#payment-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await applyPayment(Object.fromEntries(new FormData(e.currentTarget)));alert("Pagamento registado.");render(root);}catch(err){alert(err.message);}});
  $("#new-event",root)?.addEventListener("click",()=>$("#event-dialog",root).showModal());
