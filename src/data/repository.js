@@ -41,7 +41,7 @@ export async function remove(table,id){
  });
 }
 export async function pendingChanges(){return all(QUEUE);}
-export async function clearPendingChanges(){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(QUEUE,"readwrite");tx.objectStore(QUEUE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+export async function clearPendingChanges(snapshot=[]){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(QUEUE,"readwrite"),store=tx.objectStore(QUEUE);for(const item of snapshot){const request=store.get(item.id);request.onsuccess=()=>{const current=request.result;if(current&&current.updatedAt===item.updatedAt&&current.operation===item.operation)store.delete(item.id);};}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 export async function applySyncedRecord(table,record){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 export async function applySyncedDelete(table,id){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 export async function exportAll(){const result={version:1,exportedAt:new Date().toISOString(),data:{}};for(const t of TABLES)result.data[t]=await all(t);return result;}
