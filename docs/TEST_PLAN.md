@@ -31,6 +31,7 @@ O fixture inclui alunos com múltiplas modalidades, contactos secundários, dife
 
 ### Alunos e inscrições
 - [ ] Pesquisar aluno por nome.
+- [ ] Filtrar alunos por modalidade e combinar o filtro com a pesquisa.
 - [ ] Abrir ficha e confirmar dados pessoais, modalidades, contactos e números federativos.
 - [ ] Confirmar histórico de presenças, graduações, eventos, inscrições e financeiro.
 - [ ] Editar e guardar um aluno; confirmar que o ID se mantém.
