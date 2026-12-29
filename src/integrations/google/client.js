@@ -113,8 +113,7 @@ export async function findOrCreateDojoWorkbook(){
   Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data"],
   Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
   Configuracoes:["id","valor"],
-  Metadados:["id","valor"],
-  Registos:["tabela","id","atualizado_em","apagado","dados","event_id"]
+  Metadados:["id","valor"]
  }
  const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}?fields=sheets.properties`);
  const titles=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));
