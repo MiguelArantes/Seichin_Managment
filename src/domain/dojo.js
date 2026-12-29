@@ -49,3 +49,10 @@ export async function applyPayment({studentId,kind,period,amount,note=""}){
  if(remaining>0){const key="credit:"+studentId,old=await get("settings",key);await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+remaining});}
  return payment;
 }
+
+export function ageOn(date,birthDate){if(!birthDate)return null;const b=new Date(birthDate+"T00:00:00"),d=new Date(date+"T00:00:00");let age=d.getFullYear()-b.getFullYear();if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))age--;return age;}
+export function ageGroup(age){if(age===null||age===undefined)return "";if(age<=5)return "3–5";if(age<=8)return "6–8";if(age<=12)return "9–12";if(age<=17)return "13–17";return "18+";}
+export async function graduationAlerts(now=new Date()){const [students,grads]=await Promise.all([all("students"),all("graduations")]);return students.filter(s=>s.status!=="inactive").flatMap(s=>(s.modalities||[]).map(mod=>{const latest=grads.filter(g=>g.studentId===s.id&&g.modality===mod).sort((a,b)=>b.date.localeCompare(a.date))[0];const base=latest?.date||s.joinDate||s.createdAt?.slice(0,10);if(!base)return null;const elapsed=(now-new Date(base+"T00:00:00"))/86400000;return elapsed>274?{student:s,modality:mod,lastDate:base,days:Math.floor(elapsed)}:null;})).filter(Boolean);}
+export async function birthdays(now=new Date()){const students=await all("students");return students.filter(s=>s.status!=="inactive"&&s.birthDate).map(s=>{const [m,d]=s.birthDate.slice(5,10).split("-").map(Number),year=now.getFullYear();let next=new Date(year,m-1,d);if(next<new Date(year,now.getMonth(),now.getDate()))next=new Date(year+1,m-1,d);return {...s,next,days:Math.ceil((next-new Date(year,now.getMonth(),now.getDate()))/86400000)};}).sort((a,b)=>a.days-b.days);}
+export async function recordGraduation(data){if(!data.studentId||!data.modality||!data.belt||!data.date)throw new Error("Preenche aluno, modalidade, cinto e data.");return put("graduations",data);}
+export async function saveSchedule(data){if(!data.day||!data.time||!data.modality||!data.group)throw new Error("Preenche dia, hora, modalidade e faixa etária.");return put("schedules",data);}
