@@ -51,8 +51,10 @@ export async function registerEnrollmentEvent({studentId,eventType,effectiveDate
  if(!studentId||!["initial_enrollment","renewal","cancellation"].includes(eventType)||!effectiveDate)throw new Error("Indica o aluno, o tipo de acontecimento e a data efetiva.");
  const student=await get("students",studentId);if(!student)throw new Error("Aluno não encontrado.");
  const events=await all("studentEnrollments");
- const active=activeOnDate(events,studentId,effectiveDate);
+ const hasHistory=events.some(e=>e.studentId===studentId);
+ const active=hasHistory?activeOnDate(events,studentId,effectiveDate):student.status!=="inactive";
  if(eventType==="cancellation"&&!active)throw new Error("O aluno não tem uma inscrição ativa nessa data.");
+ if(eventType==="renewal"&&!active)throw new Error("Para reativar um aluno cancelado, regista uma nova inscrição.");
  if(eventType==="initial_enrollment"&&active)throw new Error("O aluno já tem uma inscrição ativa nessa data.");
  const event=await put("studentEnrollments",{studentId,eventType,eventDate,effectiveDate,enrollmentYear:String(enrollmentYear||effectiveDate.slice(0,4)),notes});
  const nextStatus=eventType==="cancellation"?"inactive":"active";
