@@ -14,7 +14,7 @@ function navIcon(id){
  const paths={
  dashboard:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',
  students:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
- birthdays:'<path d="M5 21h14a2 2 0 0 0 2-2v-3a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v3a2 2 0 0 0 2 2Z"/><path d="M7 13V9h10v4M12 9V5M12 5a2 2 0 1 0-2-2"/><path d="M3 17h18M8 17v1m8-1v1"/>',
+ birthdays:'<path d="M4 14h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 14c1.2-2 2.5-2 4 0 1.2-2 2.8-2 4 0 1.2-2 2.8-2 4 0 1.2-2 2.8-2 4 0"/><path d="M12 10V5"/><path d="M12 5c-2-1.2-.8-3.2 0-4 1.5 1.2 2 2.6 0 4Z"/><path d="M7 18v1m5-1v1m5-1v1"/>',
  enrollments:'<path d="M8 3h8l4 4v14H4V3z"/><path d="M16 3v5h5M8 13h8M8 17h5"/>',
  attendance:'<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
  finance:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
