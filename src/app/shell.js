@@ -26,6 +26,7 @@ import {bindFinanceHandlers} from "./views/bind-finance-handlers.js";
 import {bindStudentHandlers} from "./views/bind-student-handlers.js";
 import {bindManagementHandlers} from "./views/bind-management-handlers.js";
 import {bindEnrollmentHandlers} from "./views/bind-enrollment-handlers.js";
+import {bindGraduationHandlers} from "./views/bind-graduation-handlers.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -124,8 +125,7 @@ function bind(root){
  bindFinanceHandlers(root,{render});
  $("#new-event",root)?.addEventListener("click",()=>$("#event-dialog",root).showModal());
  $("#new-graduation",root)?.addEventListener("click",()=>$("#graduation-dialog",root).showModal());
- $("#print-graduation-alerts",root)?.addEventListener("click",async()=>{const alerts=(await graduationAlerts()).filter(a=>a.student.status!=="inactive");if(!alerts.length){alert("Não existem alunos inscritos com graduações a acompanhar há mais de 9 meses.");return;}printDojoRoster("Graduações a acompanhar","Alunos inscritos · mais de 9 meses desde a última graduação",alerts.sort((a,b)=>a.student.name.localeCompare(b.student.name,"pt-PT")||a.modality.localeCompare(b.modality,"pt-PT")).map(a=>[a.student.name,a.modality,datePT(a.lastDate),a.days+" dias"]),["Nome do aluno","Modalidade","Última graduação","Tempo decorrido"]);});
- $("#graduation-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await recordGraduation(Object.fromEntries(new FormData(e.currentTarget)));$("#graduation-dialog",root).close();render(root);}catch(err){alert(err.message);}});
+ bindGraduationHandlers(root,{render});
  bindScheduleHandlers(root);
  bindEventHandlers(root,{render});
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess});
