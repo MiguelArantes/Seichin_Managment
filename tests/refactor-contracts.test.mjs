@@ -173,3 +173,11 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
   assert.match(repository, /export async function replaceWithSyncedData\(/);
 });
+
+test("authoritative dojo setup sync is queued behind an active background sync", async () => {
+  const controller = await source("../src/app/services/sync-controller.js");
+  assert.match(controller, /let activeRun=null/);
+  assert.match(controller, /if\(activeRun\)\s*\{\s*if\(!remoteAuthoritative\)return;\s*await activeRun;/);
+  assert.match(controller, /if\(remoteAuthoritative\)throw error/);
+  assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
+});
