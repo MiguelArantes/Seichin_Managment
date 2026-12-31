@@ -173,3 +173,20 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
   assert.match(repository, /export async function replaceWithSyncedData\(/);
 });
+
+test("authoritative dojo setup sync is queued behind an active background sync", async () => {
+  const controller = await source("../src/app/services/sync-controller.js");
+  assert.match(controller, /let activeRun=null/);
+  assert.match(controller, /if\(activeRun\)\s*\{\s*if\(!remoteAuthoritative\)return;\s*await activeRun;/);
+  assert.match(controller, /if\(remoteAuthoritative\)throw error/);
+  assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
+});
+
+test("remote-authoritative setup clears local dojo records and pending changes", async () => {
+  const repository = await source("../src/data/repository-backups.js");
+  assert.match(repository, /export async function replaceWithSyncedData\(remoteByTable\)/);
+  assert.match(repository, /const tx=database\.transaction\(\[\.\.\.TABLES,QUEUE\],"readwrite"\)/);
+  assert.match(repository, /const store=tx\.objectStore\(table\);\s*store\.clear\(\)/);
+  assert.match(repository, /tx\.objectStore\(QUEUE\)\.clear\(\)/);
+  assert.match(repository, /\["google","backup-settings"\]/);
+});
