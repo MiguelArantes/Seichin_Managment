@@ -164,3 +164,20 @@ test("isValidDebtPeriod accepts only valid monthly and annual period formats", a
   for (const value of ["26", "2026-01", "20260", ""]) assert.equal(isValidDebtPeriod("annual", value), false);
   assert.equal(isValidDebtPeriod("other", "descrição livre"), true);
 });
+
+test("attendance roster restricts a selected class to its active enrolled students", async () => {
+  const { attendanceRoster } = await import("../src/domain/attendance-rules.js");
+  const students = [
+    { id: "s1", name: "Ana", status: "active", modalities: ["Karate"], classIds: ["class-a"] },
+    { id: "s2", name: "Bruno", status: "active", modalities: ["Karate"], classIds: ["class-b"] },
+    { id: "s3", name: "Carla", status: "inactive", modalities: ["Karate"], classIds: ["class-a"] },
+    { id: "s4", name: "Duarte", status: "deleted", modalities: ["Karate"], classIds: ["class-a"] },
+    { id: "s5", name: "Eva", status: "active", modalities: ["Jiu-Jitsu"], classIds: ["class-a"] }
+  ];
+  const selected = attendanceRoster(students, "Karate", "class-a");
+  assert.deepEqual(selected.regular.map(student => student.id), ["s1", "s5"]);
+  assert.deepEqual(selected.other, []);
+  const manual = attendanceRoster(students, "Karate");
+  assert.deepEqual(manual.regular.map(student => student.id), ["s1", "s2"]);
+  assert.deepEqual(manual.other.map(student => student.id), ["s5"]);
+});
