@@ -90,3 +90,17 @@ test("Google sync orchestration and browser backup actions live outside the shel
   assert.match(backup, /export async function maybeCreateScheduledBackup\(/);
   assert.match(browser, /export function createBrowserActions\(/);
 });
+
+test("session restoration and background tasks are managed by dedicated services", async () => {
+  const [shell, session, background] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/services/google-session.js"),
+    source("../src/app/services/background-tasks.js")
+  ]);
+  assert.match(shell, /restoreGoogleSession\(/);
+  assert.match(shell, /startBackgroundTasks\(/);
+  assert.doesNotMatch(shell, /async function restoreGoogleSession\s*\(/);
+  assert.doesNotMatch(shell, /window\.setInterval\(/);
+  assert.match(session, /export async function restoreGoogleSession\(/);
+  assert.match(background, /export function startBackgroundTasks\(/);
+});
