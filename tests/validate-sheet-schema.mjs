@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { BASE_HEADERS, SHEET_HEADERS } from "../src/integrations/google/schema.js";
 
-const client = await readFile(new URL("../src/integrations/google/client.js", import.meta.url), "utf8");
+const drive = await readFile(new URL("../src/integrations/google/drive.js", import.meta.url), "utf8");
 const sync = await readFile(new URL("../src/integrations/google/sync.js", import.meta.url), "utf8");
 assert.match(client, /import \{SHEET_HEADERS\} from "\.\/schema\.js"/);
-assert.match(client, /const tabs=SHEET_HEADERS/);
+assert.match(drive, /const tabs=SHEET_HEADERS/);
 assert.match(sync, /import \{SHEET_HEADERS\} from "\.\/schema\.js"/);
 assert.equal(Object.keys(BASE_HEADERS).length, Object.keys(SHEET_HEADERS).length);
 for (const [sheet, headers] of Object.entries(SHEET_HEADERS)) {
