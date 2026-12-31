@@ -165,7 +165,8 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
     source("../src/app/services/sync-controller.js"),
     source("../src/data/repository-backups.js")
   ]);
-  assert.match(handlers, /Queres copiar os dados atuais desta aplicação para a folha associada/);
+  assert.match(handlers, /data-associate-mode/);
+  assert.match(handlers, /choice\.dataset\.associateMode==="keep"/);
   assert.match(handlers, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
   assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData\}\)/);
   assert.match(controller, /remoteAuthoritative/);
