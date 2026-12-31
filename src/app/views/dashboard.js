@@ -23,7 +23,7 @@ export async function dashboardView(){
   const group=activeStudents.filter(s=>ageGroup(ageOn(today(),s.birthDate))===range);
   const groupIds=new Set(group.map(s=>s.id));
   const present=new Set(recent.filter(a=>groupIds.has(a.studentId)).map(a=>a.studentId));
-  return `<article class="kpi"><div class="kpi-name">${range} anos</div><div class="kpi-pair"><div><strong>${present.size}</strong><small>Presentes</small></div><div><strong>${group.length}</strong><small>Ativos</small></div></div></article>`;
+  return `<article class="kpi"><div class="kpi-name">${range}</div><div class="kpi-pair"><div><strong>${present.size}</strong><small>Presentes</small></div><div><strong>${group.length}</strong><small>Ativos</small></div></div></article>`;
  }).join("");
  const over13=activeStudents.filter(s=>ageOn(today(),s.birthDate)>=13&&(s.modalities||[]).some(m=>m==="Jiu-Jitsu"||m==="Defesa Pessoal"));
  const over13Ids=new Set(over13.map(s=>s.id));
