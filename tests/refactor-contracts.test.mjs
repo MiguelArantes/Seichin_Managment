@@ -181,3 +181,12 @@ test("authoritative dojo setup sync is queued behind an active background sync",
   assert.match(controller, /if\(remoteAuthoritative\)throw error/);
   assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
 });
+
+test("remote-authoritative setup clears local dojo records and pending changes", async () => {
+  const repository = await source("../src/data/repository-backups.js");
+  assert.match(repository, /export async function replaceWithSyncedData\(remoteByTable\)/);
+  assert.match(repository, /const tx=database\.transaction\(\[\.\.\.TABLES,QUEUE\],"readwrite"\)/);
+  assert.match(repository, /const store=tx\.objectStore\(table\);\s*store\.clear\(\)/);
+  assert.match(repository, /tx\.objectStore\(QUEUE\)\.clear\(\)/);
+  assert.match(repository, /\["google","backup-settings"\]/);
+});
