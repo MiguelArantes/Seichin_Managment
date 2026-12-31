@@ -15,11 +15,11 @@ export async function dashboardData(){
 }
 async function consumeCredit(studentId){
  const key="credit:"+studentId,credit=await get("settings",key);if(!credit?.credit)return;
- let left=Number(credit.credit);
- const todayKey=new Date().toISOString().slice(0,10);
- const debts=(await all("debts")).filter(d=>{if(d.studentId!==studentId||["paid","annulled"].includes(d.status))return false;const due=d.kind==="annual"?String(d.period)+"-01-01":String(d.period)+"-01";return due<=todayKey;}).sort((a,b)=>a.period.localeCompare(b.period));
- for(const d of debts){if(left<=0)break;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,left);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);left-=applied;}
- await put("settings",{...credit,credit:left});
+ const allocation=allocatePayment(await all("debts"),{
+  studentId,kind:"credit",amount:Number(credit.credit),todayKey:new Date().toISOString().slice(0,10)
+ });
+ for(const debt of allocation.updatedDebts)await put("debts",debt);
+ await put("settings",{...credit,credit:allocation.remaining});
 }
 
 export async function generateMissingDebts(now=new Date()){
