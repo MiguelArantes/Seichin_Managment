@@ -73,3 +73,20 @@ test("student profile and editor workflows are extracted from the shell", async 
   assert.match(profile, /export async function openStudentProfile\s*\(/);
   assert.match(profile, /export async function openStudent\s*\(/);
 });
+
+test("Google sync orchestration and browser backup actions live outside the shell", async () => {
+  const [shell, sync, backup, browser] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/services/sync-controller.js"),
+    source("../src/app/services/backup-service.js"),
+    source("../src/app/services/browser-actions.js")
+  ]);
+  assert.match(shell, /createSyncController\(/);
+  assert.match(shell, /createBrowserActions\(/);
+  assert.doesNotMatch(shell, /async function runSync\s*\(/);
+  assert.doesNotMatch(shell, /async function exportBackup\s*\(/);
+  assert.doesNotMatch(shell, /async function importBackup\s*\(/);
+  assert.match(sync, /export function createSyncController\(/);
+  assert.match(backup, /export async function maybeCreateScheduledBackup\(/);
+  assert.match(browser, /export function createBrowserActions\(/);
+});
