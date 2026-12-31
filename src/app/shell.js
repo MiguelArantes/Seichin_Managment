@@ -25,6 +25,7 @@ import {bindGraduationFilters} from "./views/bind-graduations.js";
 import {bindFinanceHandlers} from "./views/bind-finance-handlers.js";
 import {bindStudentHandlers} from "./views/bind-student-handlers.js";
 import {bindManagementHandlers} from "./views/bind-management-handlers.js";
+import {bindEnrollmentHandlers} from "./views/bind-enrollment-handlers.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -114,7 +115,7 @@ function bind(root){
  $("#new-student",root)?.addEventListener("click",()=>openStudent().catch(err=>alert(err.message)));
  bindStudentFilters(root);
  bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render});
- $("#enrollment-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await registerEnrollmentEvent(Object.fromEntries(new FormData(e.currentTarget)));alert("Acontecimento de inscrição registado.");render(root);}catch(err){alert(err.message);}});
+ bindEnrollmentHandlers(root,{render});
  $("#create-schedule-shortcut",root)?.addEventListener("click",()=>{current="schedules";render(root);});
  bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule:()=>attendanceSelectedSchedule,setSelectedSchedule:value=>{attendanceSelectedSchedule=value;},esc,render});
  $("#generate-debts",root)?.addEventListener("click",async()=>{const n=await createMonthlyDebts();alert(n.length+" dívidas mensais criadas.");render(root);});
