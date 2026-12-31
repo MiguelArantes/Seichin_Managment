@@ -114,14 +114,14 @@ async function withButtonFeedback(button,action,{busy="A trabalhar…",status=nu
 function bind(root){
  bindNavigation(root,{render,getCurrent:()=>current,setCurrent:value=>{current=value;},openStudent});
  bindStudentFilters(root);
- bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render});
+ bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render,setCurrent:value=>{current=value;}});
  bindEnrollmentHandlers(root,{render});
  bindQuickActions(root,{setCurrent:value=>{current=value;},render,createMonthlyDebts});
  bindFinanceFilters(root);
  bindGraduationFilters(root);
  bindFinanceHandlers(root,{render});
  bindGraduationHandlers(root,{render});
- bindScheduleHandlers(root);
+ bindScheduleHandlers(root,{render});
  bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule:()=>attendanceSelectedSchedule,setSelectedSchedule:value=>{attendanceSelectedSchedule=value;},esc,render});
  bindEventHandlers(root,{render});
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup});
