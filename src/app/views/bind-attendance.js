@@ -1,3 +1,4 @@
+const $=(selector,root=document)=>root.querySelector(selector);
 export function bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule,setSelectedSchedule,esc,render}){
  let selectedSchedule=getSelectedSchedule();
 $("#attendance-modality",root)?.addEventListener("change",e=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,e.target.value);});
