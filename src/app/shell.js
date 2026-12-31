@@ -1,6 +1,6 @@
 import * as db from "../data/repository.js";
 import {escapeHtml as esc,today} from "./utils.js";
-import {money,datePT,generateMissingDebts,createMonthlyDebts} from "../domain/dojo.js";
+import {generateMissingDebts,createMonthlyDebts} from "../domain/dojo.js";
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,alignSpreadsheetAccess,removeSpreadsheetDirectAccess,findWorkbookInFolder} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 import {createSyncController} from "./services/sync-controller.js";
