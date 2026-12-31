@@ -45,7 +45,7 @@ export function calculatePotentialChurn(students,attendance,now=new Date()){
  const todayUtc=Date.parse(todayKey+"T00:00:00Z");
  const latestByStudent=new Map();
  for(const row of attendance){
-  if(!row.studentId||typeof row.date!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.date))continue;
+  if(!row.studentId||typeof row.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(row.date))continue;
   const dateUtc=Date.parse(row.date+"T00:00:00Z");
   if(!Number.isFinite(dateUtc)||dateUtc>todayUtc)continue;
   const previous=latestByStudent.get(row.studentId);
