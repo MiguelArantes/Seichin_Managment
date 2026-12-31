@@ -200,7 +200,7 @@ test("increasing an edited payment settles the remaining debt before creating cr
 
 
 test("potential churn applies 7, 15 and 21 day thresholds to active students only", async () => {
-  const { calculatePotentialChurn } = await import("../src/domain/dojo-insights.js");
+  const { calculatePotentialChurn } = await import("../src/domain/churn-rules.js");
   const now = new Date(2026, 11, 31);
   const iso = days => new Date(Date.UTC(2026, 11, 31-days)).toISOString().slice(0,10);
   const students = [
