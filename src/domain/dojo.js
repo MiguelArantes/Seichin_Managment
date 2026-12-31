@@ -2,6 +2,7 @@ import {all,put,get} from "../data/repository.js";
 import {ageGroup,ageOn,datePT,money} from "./formatters.js";
 import {activeOnDate} from "./enrollment-rules.js";
 import {allocatePayment} from "./financial-rules.js";
+import {monthlyChargePeriods,annualDebtEligible} from "./debt-rules.js";
 export {ageGroup,ageOn,datePT,money} from "./formatters.js";
 export const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 export const AGE_GROUPS=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
@@ -32,15 +33,11 @@ export async function generateMissingDebts(now=new Date()){
    history.push({studentId:s.id,eventType:"initial_enrollment",effectiveDate:start});
   }
   if(!history.length)continue;
-  const earliest=history.map(e=>e.effectiveDate||e.eventDate).filter(Boolean).sort()[0];
-  if(!earliest)continue;
-  const [year,month]=earliest.split("-").map(Number);const cursor=new Date(year,month-1,1);
-  while(cursor<=firstOfMonth){
-   const period=periodKey(cursor),chargeDate=period+"-01";
-   if(activeOnDate(history,s.id,chargeDate)&&Number(s.monthlyFee)>0&&!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
+  const periods=monthlyChargePeriods(history,s.id,firstOfMonth);
+  for(const period of periods){
+   if(Number(s.monthlyFee)>0&&!debts.some(d=>d.studentId===s.id&&d.kind==="monthly"&&d.period===period)){
     const d=await put("debts",{studentId:s.id,kind:"monthly",period,amount:Number(s.monthlyFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);
    }
-   cursor.setMonth(cursor.getMonth()+1);
   }
  }
  for(let year=2026;year<=now.getFullYear();year++){
@@ -78,7 +75,7 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
   if(s.status==="deleted")continue;
   const history=events.filter(e=>e.studentId===s.id);
   if(!history.length&&s.status!=="inactive"){const start=(s.enrollmentDate||s.createdAt||"").slice(0,10);if(start)history.push({studentId:s.id,eventType:"initial_enrollment",effectiveDate:start});}
-  if(!history.length||!activeOnDate(history,s.id,String(year)+"-01-01"))continue;
+  if(!annualDebtEligible(history,s.id,year))continue;
   const period=String(year);
   if(Number(s.annualFee)<=0||debts.some(d=>d.studentId===s.id&&d.kind==="annual"&&d.period===period))continue;
   const d=await put("debts",{studentId:s.id,kind:"annual",period,amount:Number(s.annualFee)||0,paid:0,status:"open"});debts.push(d);created.push(d);

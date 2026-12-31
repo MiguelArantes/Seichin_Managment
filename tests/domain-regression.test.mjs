@@ -99,3 +99,32 @@ test("allocatePayment filters by kind and period for a targeted payment", async 
   assert.deepEqual(result.updatedDebts.map(d=>[d.id,d.paid,d.status]),[["feb",50,"paid"]]);
   assert.equal(result.remaining,10);
 });
+
+test("monthlyChargePeriods respects enrollment, cancellation and reactivation boundaries", async () => {
+  const { monthlyChargePeriods } = await import("../src/domain/debt-rules.js");
+  const events = [
+    {studentId:"s1",eventType:"initial_enrollment",effectiveDate:"2026-01-15"},
+    {studentId:"s1",eventType:"cancellation",effectiveDate:"2026-04-01"},
+    {studentId:"s1",eventType:"renewal",effectiveDate:"2026-06-01"}
+  ];
+  assert.deepEqual(monthlyChargePeriods(events,"s1",new Date(2026,7,1)),["2026-02","2026-03","2026-06","2026-07","2026-08"]);
+  assert.deepEqual(monthlyChargePeriods(events,"missing",new Date(2026,7,1)),[]);
+});
+test("monthlyChargePeriods includes the current month from first enrollment month", async () => {
+  const { monthlyChargePeriods } = await import("../src/domain/debt-rules.js");
+  const events = [{studentId:"s1",eventType:"initial_enrollment",effectiveDate:"2026-03-01"}];
+  assert.deepEqual(monthlyChargePeriods(events,"s1",new Date(2026,4,1)),["2026-03","2026-04","2026-05"]);
+});
+test("annualDebtEligible checks active enrollment on 1 January", async () => {
+  const { annualDebtEligible } = await import("../src/domain/debt-rules.js");
+  const events = [
+    {studentId:"s1",eventType:"initial_enrollment",effectiveDate:"2025-02-01"},
+    {studentId:"s1",eventType:"cancellation",effectiveDate:"2026-01-01"},
+    {studentId:"s1",eventType:"renewal",effectiveDate:"2027-03-01"}
+  ];
+  assert.equal(annualDebtEligible(events,"s1",2025),false);
+  assert.equal(annualDebtEligible(events,"s1",2026),false);
+  assert.equal(annualDebtEligible(events,"s1",2027),false);
+  assert.equal(annualDebtEligible(events,"s1",2028),true);
+  assert.equal(annualDebtEligible(events,"missing",2026),false);
+});
