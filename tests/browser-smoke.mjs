@@ -12,8 +12,30 @@ try {
   assert.equal(response?.status(), 200, "Homepage did not load");
   await page.waitForFunction(() => document.querySelector("#app .app, #app .boot-error, #app > .boot"), { timeout: 15000 });
   const app = await page.locator("#app").innerText();
-  assert.equal(await page.locator("#app .app").count(), 1,
-    `Application did not render. Screen: ${app}\\nBrowser errors: ${pageErrors.join(" | ")}\\nConsole: ${consoleErrors.join(" | ")}`);
+  if (await page.locator("#app .app").count() !== 1) {
+    const moduleDiagnostics = await page.evaluate(async () => {
+      const paths = [
+        "./src/app/shell.js",
+        "./src/app/views/bind-attendance.js",
+        "./src/app/views/bind-management-handlers.js",
+        "./src/app/views/bind-student-handlers.js",
+        "./src/app/views/bind-finance-handlers.js",
+        "./src/app/views/bind-events.js",
+        "./src/app/views/bind-schedules.js",
+        "./src/app/views/bind-graduation-handlers.js",
+        "./src/app/views/bind-enrollment-handlers.js",
+        "./src/app/views/bind-navigation.js",
+        "./src/app/views/bind-quick-actions.js"
+      ];
+      const result = [];
+      for (const path of paths) {
+        try { await import(path + "?diagnostic=1"); }
+        catch (error) { result.push(path + ": " + (error.stack || error.message)); }
+      }
+      return result;
+    });
+    assert.fail(`Application did not render. Screen: ${app}\\nBrowser errors: ${pageErrors.join(" | ")}\\nConsole: ${consoleErrors.join(" | ")}\\nModule diagnostics: ${moduleDiagnostics.join(" | ")}`);
+  }
 
   for (const [section, heading] of [
     ["students", "Alunos"],
