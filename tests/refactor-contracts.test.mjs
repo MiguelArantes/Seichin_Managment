@@ -105,16 +105,18 @@ test("session restoration and background tasks are managed by dedicated services
   assert.match(background, /export function startBackgroundTasks\(/);
 });
 
-test("Google workbook schema migrations are isolated from record synchronization", async () => {
-  const [sync, schema] = await Promise.all([
+test("Google workbook creation validates the fresh canonical schema", async () => {
+  const [sync, schema, validator] = await Promise.all([
     source("../src/integrations/google/sync.js"),
-    source("../src/integrations/google/workbook-schema.js")
+    source("../src/integrations/google/workbook-schema.js"),
+    source("../src/integrations/google/schema-validation.js")
   ]);
   assert.match(sync, /import \{ensureDataTabs\} from "\.\/workbook-schema\.js"/);
-  assert.doesNotMatch(sync, /async function ensureDataTabs\s*\(/);
+  assert.doesNotMatch(sync, /migrateLegacyLog/);
   assert.match(schema, /export async function ensureDataTabs\s*\(/);
-  assert.match(schema, /insertDimension/);
-  assert.match(schema, /A estrutura da folha/);
+  assert.match(schema, /validateSheetHeaders/);
+  assert.doesNotMatch(schema, /insertDimension|legacyStudentHeaders|previousStudentHeaders/);
+  assert.match(validator, /não corresponde à estrutura esperada/);
 });
 
 test("dojo domain entrypoint delegates to focused application services", async () => {
