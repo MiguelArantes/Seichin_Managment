@@ -120,7 +120,7 @@ function bind(root){
  bindFinanceFilters(root);
  bindGraduationFilters(root);
  bindFinanceHandlers(root,{render});
- bindQuickActions(root,{setCurrent:value=>{current=value;},render,createMonthlyDebts});bindGraduationHandlers(root,{render});
+ bindGraduationHandlers(root,{render});
  bindScheduleHandlers(root);
  bindEventHandlers(root,{render});
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess});
