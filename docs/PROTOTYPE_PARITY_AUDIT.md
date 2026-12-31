@@ -38,17 +38,16 @@ Há duas funções no protótipo que não foram transportadas para o modelo apro
 1. **Turmas habituais por aluno (`classIds`)** — permite assinalar as turmas recorrentes em que cada aluno está inscrito e destacar esses alunos ao registar presenças.
 2. **Presença ligada a um horário (`scheduleId`)** — cada registo de presença identifica a sessão/turma específica, em vez de apenas data, modalidade e escalão.
 
-As duas relações foram agora implementadas com migração aditiva no Google Sheets. **Defesa Pessoal não tem graduação**, conforme confirmação do responsável do dojo, pelo que a ausência de graduações nessa modalidade é intencional e correcta.
+As duas relações estão implementadas no modelo e incluídas no esquema canónico da Google Sheets. **Defesa Pessoal não tem graduação**, conforme confirmação do responsável do dojo, pelo que a ausência de graduações nessa modalidade é intencional e correcta.
 
 ## Regra de Google Sheets
 
-Todas as folhas e colunas são definidas em `src/integrations/google/schema.js`. O gerador de workbooks e o sincronizador importam a mesma definição. Os campos novos são acrescentados ao fim das colunas de negócio, antes de `apagado` e `sync_atualizado_em`, para permitir migrações aditivas sem deslocar nem perder dados existentes.
+Todas as folhas e colunas são definidas em `src/integrations/google/schema.js`. O gerador de workbooks e o sincronizador importam a mesma definição. A primeira Google Sheets é criada já com todos os campos, pela ordem definida no esquema canónico. A validação rejeita cabeçalhos ausentes, extra ou fora de ordem; não tenta migrar workbooks históricos.
 
 ## Verificações antes de declarar paridade concluída
 
 - [x] Implementar turmas habituais por aluno e ligação da presença ao horário concreto.
 - [ ] Executar testes manuais de pagamento parcial, integral, crédito, anuidade e cobrança mensal em ambiente dummy.\n- [ ] Confirmar os saldos positivos, os filtros de dívidas pagas/anuladas e o preenchimento do pagamento a partir de uma dívida.
 - [ ] Criar workbook Google Sheets novo e verificar todas as folhas/cabeçalhos.
-- [ ] Migrar workbook de teste com cabeçalhos antigos e verificar que os novos campos são inseridos sem perda de dados.
 - [ ] Testar sincronização, offline e dois dispositivos.
 - [ ] Confirmar que os dados da ficha, turmas habituais, presenças ligadas ao horário, eventos, graduações e financeiro sobrevivem a exportação/restauro e sincronização.
