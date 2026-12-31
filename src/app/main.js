@@ -1,5 +1,5 @@
 // Inicia a aplicação através do módulo principal.
-const BUILD_VERSION="20261231-error-report4";
+const BUILD_VERSION="20261231-module-load-fix5";
 const root=document.querySelector("#app");
 const showStartupError=error=>{
  console.error("Seichin Dojo startup failed",error);
@@ -11,7 +11,7 @@ const showStartupError=error=>{
  console.error(errorType,detail);
 };
 try{
- const {renderShell}=await import("./shell.js?v="+BUILD_VERSION);
+ const {renderShell}=await import("./shell.js");
  renderShell(root);
 }catch(error){showStartupError(error);}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
