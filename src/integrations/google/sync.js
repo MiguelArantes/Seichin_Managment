@@ -22,7 +22,6 @@ async function writeRecord(spreadsheetId,table,item){
  const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",stamp];
  if(index>=0){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
-  // A different device may already have written a newer version. Never overwrite it.
   if(remoteStamp>=stamp)return false;
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
@@ -35,7 +34,6 @@ async function seedInitial(spreadsheetId,repository){
  for(const [name,rows] of Object.entries(seed)){
   const current=await readSheet(spreadsheetId,name);
   if(name==="AlunoModalidade"){
-   // This is a derived link table; rebuild it from the owner's student records.
    const last=(current.values||[]).length;
    if(last>1)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A2:ZZ")}:clear`,{method:"POST",body:JSON.stringify({})});
    if(rows.length)await api(sheetUrl(spreadsheetId,name,"A2")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
@@ -76,14 +74,19 @@ export async function initializeWorkbookData(spreadsheetId,repository){
  await seedInitial(spreadsheetId,repository);
  return {sheets:Object.keys(SHEET_HEADERS).length,records:count+MODALITIES.length+CLASS_TYPES.length};
 }
-export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false}={}){
+export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false,remoteAuthoritative=false}={}){
  if(!incremental)await ensureDataTabs(spreadsheetId,{readOnly});
- const pending=readOnly?[]:await repository.pendingChanges();
+ const pending=readOnly||remoteAuthoritative?[]:await repository.pendingChanges();
  for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
  for(const [table,name] of Object.entries(SHEET_FOR)){
   const result=await readSheet(spreadsheetId,name),rows=result.values||[];
   remoteByTable[table]=rows.slice(1).filter(row=>row[0]).map(row=>({row,record:deserialize(table,row),deleted:isDeleted(row),updatedAt:updatedAt(row)})).filter(item=>shouldSyncRecord(table,item.record));
+ }
+ if(remoteAuthoritative){
+  await repository.replaceWithSyncedData(remoteByTable);
+  await seedInitial(spreadsheetId,repository);
+  return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
  }
  if(!readOnly){
   for(const [table,name] of Object.entries(SHEET_FOR)){
@@ -97,8 +100,6 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
     }
     if(!current||remote.updatedAt>=(current.updatedAt||current.createdAt||""))await repository.applySyncedRecord(table,remote.record);
    }
-   // A sincronização inicial recupera registos locais antigos. Nas seguintes,
-   // apenas a fila de alterações locais é enviada para a folha.
    if(!incremental)for(const record of local){
     const remote=remoteById.get(record.id);
     const localStamp=record.updatedAt||record.createdAt||"";
@@ -107,11 +108,7 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
     }
    }
   }
-  // Only the initial/full sync prepares derived lookup tabs. Rebuilding
-  // AlunoModalidade on every polling cycle would create needless writes and
-  // could race with another device.
   if(!incremental)await seedInitial(spreadsheetId,repository);
-  // Remove only the exact queue snapshot that was successfully reconciled.
   await repository.clearPendingChanges(pending);
  }else{
   for(const [table] of Object.entries(SHEET_FOR))for(const remote of remoteByTable[table]){
