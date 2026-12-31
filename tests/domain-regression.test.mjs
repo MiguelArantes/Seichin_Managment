@@ -154,3 +154,5 @@ test("print module declares the dojo roster printing action", async () => {
   const source = await readFile(new URL("../src/app/print.js", import.meta.url), "utf8");
   assert.match(source, /export function printDojoRoster\(/);
 });
+
+test("isValidDebtPeriod accepts only valid monthly and annual period formats", async () => {\n  const { isValidDebtPeriod } = await import("../src/domain/financial-rules.js");\n  assert.equal(isValidDebtPeriod("monthly", "2026-01"), true);\n  assert.equal(isValidDebtPeriod("monthly", "2026-12"), true);\n  for (const value of ["2026-00", "2026-13", "26-01", "2026-1", ""]) assert.equal(isValidDebtPeriod("monthly", value), false);\n  assert.equal(isValidDebtPeriod("annual", "2026"), true);\n  for (const value of ["26", "2026-01", "20260", ""]) assert.equal(isValidDebtPeriod("annual", value), false);\n  assert.equal(isValidDebtPeriod("other", "descrição livre"), true);\n});\n
