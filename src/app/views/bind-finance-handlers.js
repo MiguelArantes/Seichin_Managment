@@ -1,6 +1,7 @@
 import * as db from "../../data/repository.js";
 import {today} from "../utils.js";
 import {applyPayment} from "../../domain/dojo.js";
+import {isValidDebtPeriod} from "../../domain/financial-rules.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
