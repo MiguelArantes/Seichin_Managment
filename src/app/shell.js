@@ -27,6 +27,7 @@ import {bindStudentHandlers} from "./views/bind-student-handlers.js";
 import {bindManagementHandlers} from "./views/bind-management-handlers.js";
 import {bindEnrollmentHandlers} from "./views/bind-enrollment-handlers.js";
 import {bindGraduationHandlers} from "./views/bind-graduation-handlers.js";
+import {bindNavigation} from "./views/bind-navigation.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -110,10 +111,7 @@ function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}
  finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent=original;}
 }
 function bind(root){
- root.querySelectorAll("[data-nav]").forEach(b=>b.onclick=async event=>{event.preventDefault();const scrollY=window.scrollY;current=b.dataset.nav;await render(root);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo({top:scrollY,left:0,behavior:"instant"});});
- root.querySelectorAll("[data-go]").forEach(b=>b.onclick=async()=>{const scrollY=window.scrollY;current=b.dataset.go;await render(root);window.scrollTo(0,scrollY);});
- $("#refresh",root)?.addEventListener("click",()=>render(root));
- $("#new-student",root)?.addEventListener("click",()=>openStudent().catch(err=>alert(err.message)));
+ bindNavigation(root,{render,getCurrent:()=>current,setCurrent:value=>{current=value;},openStudent});
  bindStudentFilters(root);
  bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render});
  bindEnrollmentHandlers(root,{render});
