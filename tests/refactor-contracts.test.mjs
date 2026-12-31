@@ -116,3 +116,24 @@ test("Google workbook schema migrations are isolated from record synchronization
   assert.match(schema, /insertDimension/);
   assert.match(schema, /A estrutura da folha/);
 });
+
+test("dojo domain entrypoint delegates to focused application services", async () => {
+  const [facade, insights, finance, enrollment, training, constants] = await Promise.all([
+    source("../src/domain/dojo.js"),
+    source("../src/domain/dojo-insights.js"),
+    source("../src/domain/finance-service.js"),
+    source("../src/domain/enrollment-service.js"),
+    source("../src/domain/training-service.js"),
+    source("../src/domain/dojo-constants.js")
+  ]);
+  assert.match(facade, /from "\.\/dojo-insights\.js"/);
+  assert.match(facade, /from "\.\/finance-service\.js"/);
+  assert.match(facade, /from "\.\/enrollment-service\.js"/);
+  assert.match(facade, /from "\.\/training-service\.js"/);
+  assert.match(insights, /export async function dashboardData\(/);
+  assert.match(finance, /export async function applyPayment\(/);
+  assert.match(enrollment, /export async function registerEnrollmentEvent\(/);
+  assert.match(training, /export async function saveSchedule\(/);
+  assert.match(constants, /export const MODALITIES=/);
+  assert.match(constants, /export const AGE_GROUPS=/);
+});
