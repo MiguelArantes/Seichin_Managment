@@ -85,8 +85,7 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
 export async function applyPayment({studentId,kind,period,amount,note="",date=new Date().toISOString().slice(0,10),method="",invoiceIssued=false,invoiceNumber=""}){
  amount=Number(amount);if(!studentId||!Number.isFinite(amount)||amount<=0)throw new Error("Indica um aluno e um valor válido.");
  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error("Indica uma data de pagamento válida.");
- if(kind==="monthly"&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(period||"")))throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");
- if(kind==="annual"&&!/^\d{4}$/.test(String(period||"")))throw new Error("A anuidade exige apenas o ano no formato AAAA.");
+ if(!isValidDebtPeriod(kind,period)){if(kind==="monthly")throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");if(kind==="annual")throw new Error("A anuidade exige apenas o ano no formato AAAA.");}
  if(kind==="monthly"||kind==="annual"){
   const existing=(await all("debts")).some(d=>d.studentId===studentId&&d.kind===kind&&d.period===period);
   if(!existing){const student=await get("students",studentId);const fee=Number(kind==="annual"?student?.annualFee:student?.monthlyFee)||0;if(student&&fee>0)await put("debts",{studentId,kind,period,amount:fee,paid:0,status:"open"});}
