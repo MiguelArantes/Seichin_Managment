@@ -1,4 +1,4 @@
-const CACHE_NAME="seichin-dojo-shell-v41";
+const CACHE_NAME="seichin-dojo-shell-v42";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./assets/icon-192.png","./assets/icon-512.png","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
 const NETWORK_FIRST=/\/(?:index\.html|src\/.*\.(?:js|css))$/;
 self.addEventListener("install",event=>{
@@ -21,7 +21,7 @@ self.addEventListener("fetch",event=>{
  if(url.origin!==self.location.origin)return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  if(NETWORK_FIRST.test(url.pathname)){
+  if(NETWORK_FIRST(url)){
    try{
     const response=await fetch(event.request,{cache:"no-store"});
     if(response.ok&&response.type==="basic")await cache.put(event.request,response.clone());
