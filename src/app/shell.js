@@ -6,9 +6,8 @@ import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.j
 import {createSyncController} from "./services/sync-controller.js";
 import {maybeCreateScheduledBackup} from "./services/backup-service.js";
 import {createBrowserActions} from "./services/browser-actions.js";
-
-let current="dashboard",googleToken="",attendanceStudents=[],attendanceSchedules=[],attendanceSelectedSchedule="";
-const $=(s,r=document)=>r.querySelector(s);
+import {restoreGoogleSession} from "./services/google-session.js";
+import {startBackgroundTasks} from "./services/background-tasks.js";
 import {nav,navIcon} from "./navigation.js";
 import {dashboardView} from "./views/dashboard.js";
 import {attendanceView,attendanceStudentOptions} from "./views/attendance.js";
@@ -34,9 +33,9 @@ import {bindEnrollmentHandlers} from "./views/bind-enrollment-handlers.js";
 import {bindGraduationHandlers} from "./views/bind-graduation-handlers.js";
 import {bindNavigation} from "./views/bind-navigation.js";
 import {bindQuickActions} from "./views/bind-quick-actions.js";
-window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
-let lastDebtGenerationDay="";
-async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
+
+let current="dashboard",googleToken="",attendanceStudents=[],attendanceSchedules=[],attendanceSelectedSchedule="";
+const $=(s,r=document)=>r.querySelector(s);
 const {loadGIS,exportBackup,importBackup}=createBrowserActions({db,today,render,getRoot:()=>$("#app")});
 const runSync=createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken:()=>googleToken,maybeCreateScheduledBackup:()=>maybeCreateScheduledBackup(db),render,getRoot:()=>$("#app")});
 
@@ -83,12 +82,11 @@ function bind(root){
  bindEventHandlers(root,{render});
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup});
 }
-async function restoreGoogleSession(){if(!googleConfigured()||!navigator.onLine)return;try{await loadGIS();await signInGoogle("");googleToken="active";const user=await googleUser();const meta=await db.get("meta","google");if(meta){meta.currentUserEmail=user.email;await db.put("meta",meta);}}catch{}}
 export function renderShell(root){
  render(root).catch(error=>{
   console.error("Seichin Dojo failed to render",error);
   root.innerHTML='<main class="boot"><span class="brand">SEICHIN DOJO</span><p>Não foi possível iniciar a aplicação.</p><p class="hint">Verifica a ligação e tenta atualizar a página. Se o problema continuar, contacta o responsável pela aplicação.</p></main>';
  });
- checkDebtGeneration().catch(error=>console.error("Debt generation failed",error));
- restoreGoogleSession();
+ startBackgroundTasks({runSync,generateMissingDebts,today});
+ restoreGoogleSession({googleConfigured,loadGIS,signInGoogle,googleUser,db,setToken:value=>{googleToken=value;}});
 }
