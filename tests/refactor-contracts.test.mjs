@@ -37,7 +37,7 @@ test("finance debt filters use canonical status values", async () => {
 
 test("finance form and domain share the same debt-period validator", async () => {
   const [domain, handlers, rules] = await Promise.all([
-    source("../src/domain/dojo.js"),
+    source("../src/domain/finance-service.js"),
     source("../src/app/views/bind-finance-handlers.js"),
     source("../src/domain/financial-rules.js")
   ]);
