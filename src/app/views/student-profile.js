@@ -1,6 +1,6 @@
 import * as db from "../../data/repository.js";
-import {escapeHtml as esc,datePT} from "../utils.js";
-import {money} from "../../domain/dojo.js";
+import {escapeHtml as esc} from "../utils.js";
+import {money,datePT} from "../../domain/dojo.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
