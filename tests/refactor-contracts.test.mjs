@@ -31,7 +31,7 @@ test("finance debt filters use canonical status values", async () => {
     source("../src/app/views/finance.js"),
     source("../src/app/views/bind-finance.js")
   ]);
-  assert.match(view, /data-status="\+'\+esc\(d\.status\)\+'/);
+  assert.match(view, /data-status="\x27\+esc\(d\.status\)\+\x27"/);
   assert.match(filters, /\["open","partial"\]\.includes\(row\.dataset\.status\)/);
 });
 
