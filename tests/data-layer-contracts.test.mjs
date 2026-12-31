@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+
+const source=path=>readFile(new URL(path,import.meta.url),"utf8");
+
+test("repository entry point remains a compatibility facade",async()=>{
+ const [facade,core,backups]=await Promise.all([
+  source("../src/data/repository.js"),
+  source("../src/data/repository-core.js"),
+  source("../src/data/repository-backups.js")
+ ]);
+ assert.match(facade,/export \{[^}]*put[^}]*\} from "\.\/repository-core\.js"/);
+ assert.match(facade,/export \{[^}]*importAll[^}]*\} from "\.\/repository-backups\.js"/);
+ assert.match(core,/export async function pendingChanges\(/);
+ assert.match(core,/export async function clearPendingChanges\(/);
+ assert.match(core,/export async function applySyncedRecord\(/);
+ assert.doesNotMatch(core,/export async function (?:exportAll|importAll|createAutomaticBackup|getAutomaticBackup)\(/);
+ assert.match(backups,/import \{TABLES,QUEUE,openDatabase,all,changed,uuid\} from "\.\/repository-core\.js"/);
+ assert.match(backups,/export async function importAll\(/);
+});
+
+test("sync queue only clears the exact successfully reconciled snapshot",async()=>{
+ const core=await source("../src/data/repository-core.js");
+ assert.match(core,/current\.updatedAt===item\.updatedAt/);
+ assert.match(core,/current\.operation===item\.operation/);
+ assert.match(core,/current\.changeId===item\.changeId/);
+ assert.match(core,/JSON\.stringify\(current\.payload\?\?null\)===JSON\.stringify\(item\.payload\?\?null\)/);
+});
+
+test("backup restore validates records before opening the replacement transaction",async()=>{
+ const backups=await source("../src/data/repository-backups.js");
+ const validation=backups.indexOf("const prepared={}");
+ const transaction=backups.indexOf('database.transaction([...TABLES,QUEUE],"readwrite")');
+ assert.ok(validation>=0&&transaction>validation);
+ assert.match(backups,/Apenas o proprietário pode restaurar dados partilhados/);
+ assert.match(backups,/ID duplicado em /);
+ assert.match(backups,/Referência inválida em /);
+ assert.match(backups,/prepared\.meta=\[\.\.\.prepared\.meta\.filter/);
+});
