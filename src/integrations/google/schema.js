@@ -13,7 +13,7 @@ export const BASE_HEADERS={
  Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas"],
  CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem"],
  Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
- Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data","metodo","fatura_emitida"],
+ Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data","metodo","fatura_emitida","numero_fatura"],
  Horarios:["id","dia","hora","modalidade_id","tipo_aula_id","nome_turma","instrutor_texto"],
  Configuracoes:["id","valor"],
  Metadados:["id","valor"]
