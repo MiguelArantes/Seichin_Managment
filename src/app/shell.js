@@ -317,7 +317,7 @@ async function restoreGoogleSession(){if(!googleConfigured()||!navigator.onLine)
 export function renderShell(root){
  render(root).catch(error=>{
   console.error("Seichin Dojo failed to render",error);
-  root.innerHTML='<main class="boot"><span class="brand">SEICHIN DOJO</span><p>Não foi possível iniciar a aplicação.</p><p class="hint">Verifica a ligação e tenta atualizar a página. Se o problema continuar, contacta o responsável pela aplicação.</p></main>';
+  const errorType=error?.name||"Erro desconhecido";const detail=error?.stack||error?.message||String(error||"Sem informação adicional.");const safe=value=>String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));root.innerHTML='<main class="boot boot-error"><span class="brand">SEICHIN DOJO</span><h1>Não foi possível iniciar a aplicação</h1><p>Por favor, comunique este problema ao administrador da aplicação. Os dados guardados neste dispositivo não foram apagados.</p><section class="startup-error-info"><strong>Tipo de erro</strong><p>'+safe(errorType)+'</p><strong>Detalhes do erro</strong><pre>'+safe(detail)+'</pre></section></main>';
  });
  checkDebtGeneration().catch(error=>console.error("Debt generation failed",error));
  restoreGoogleSession();
