@@ -8,6 +8,8 @@ let current="dashboard",googleReady=false,googleToken="",syncBusy=false,syncTime
 const $=(s,r=document)=>r.querySelector(s);
 async function maybeCreateScheduledBackup(){const settings=await db.get("meta","backup-settings");const dueDay=Math.min(28,Math.max(1,Number(settings?.day)||8));const now=localDate();if(now.day<dueDay)return null;const id=`${now.year}-${String(now.month).padStart(2,"0")}`;if(await db.getAutomaticBackup(id))return null;const created=await db.createAutomaticBackup(id);return created;}
 import {nav,navIcon} from "./navigation.js";
+import {dashboardView} from "./views/dashboard.js";
+import {attendanceView,attendanceStudentOptions} from "./views/attendance.js";
 import {studentsView} from "./views/students.js";
 import {birthdaysView} from "./views/birthdays.js";
 import {enrollmentsView} from "./views/enrollments.js";
@@ -42,7 +44,7 @@ async function render(root){
  if(current==="students")content=await studentsView();
  if(current==="birthdays")content=await birthdaysView();
   if(current==="enrollments")content=await enrollmentsView();
- if(current==="attendance")content=await attendanceView();
+ if(current==="attendance"){const attendance=await attendanceView();attendanceStudents=attendance.students;attendanceSchedules=attendance.schedules;attendanceSelectedSchedule="";content=attendance.content;}
  if(current==="finance")content=await financeView();
  if(current==="events")content=await eventsView();
  if(current==="graduations")content=await graduationsView();
@@ -50,57 +52,9 @@ async function render(root){
  if(current==="management")content=await managementView({db,googleToken,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,esc});
  root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"&&access?.spreadsheetId){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-edit-schedule],[data-register-event],[data-toggle-registration],[data-annul-debt],[data-delete-debt],[data-edit-payment],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: podes consultar os dados, mas não os alterar.";root.querySelector("main.content")?.prepend(note);}
 }
-async function dashboardView(){
- const d=await dashboardData();
- const [alerts,bday,students,attendance]=await Promise.all([graduationAlerts(),birthdays(),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance")]);
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
- const recent=attendance.filter(a=>new Date(a.date+"T00:00:00")>=cutoff);
- const presentIds=new Set(recent.map(a=>a.studentId));
- const activeStudents=students.filter(s=>s.status!=="inactive");
- const presentCount=presentIds.size;
- const notices = "<section class=\"panel\"><h2>Aniversários próximos</h2>"+bday.slice(0,8).map(s=>"<article class=\"list-row\"><div><strong>"+esc(s.name)+"</strong><small>"+datePT(s.next.toISOString().slice(0,10))+"</small></div><strong>"+(s.days===0?"Hoje":s.days+" dias")+"</strong></article>").join("")+"</section><section class=\"panel\"><h2>Graduações a acompanhar · mais de 9 meses</h2>"+alerts.map(a=>"<article class=\"list-row\"><div><strong>"+esc(a.student.name)+"</strong><small>"+esc(a.modality)+" · Última graduação: "+datePT(a.lastDate)+"</small></div><strong>"+a.days+" dias</strong></article>").join("")+"</section>";
- const totalCard=`<article class="kpi"><div class="kpi-name">Total</div><div class="kpi-pair"><div><strong>${presentCount}</strong><small>Presentes</small></div><div><strong>${activeStudents.length}</strong><small>Ativos</small></div></div></article>`;
- const modalityCards=d.modalities.map(m=>`<article class="kpi"><div class="kpi-name">${m.name}</div><div class="kpi-pair"><div><strong>${m.active}</strong><small>Presentes</small></div><div><strong>${m.enrolled}</strong><small>Ativos</small></div></div></article>`).join("");
- const ageRanges=["3–5","6–8","9–12","13–17","18+"];
- const ageCards=ageRanges.map(range=>{
-  const group=activeStudents.filter(s=>ageGroup(ageOn(today(),s.birthDate))===range);
-  const groupIds=new Set(group.map(s=>s.id));
-  const present=new Set(recent.filter(a=>groupIds.has(a.studentId)).map(a=>a.studentId));
-  return `<article class="kpi"><div class="kpi-name">${range} anos</div><div class="kpi-pair"><div><strong>${present.size}</strong><small>Presentes</small></div><div><strong>${group.length}</strong><small>Ativos</small></div></div></article>`;
- }).join("");
- const over13=activeStudents.filter(s=>ageOn(today(),s.birthDate)>=13&&(s.modalities||[]).some(m=>m==="Jiu-Jitsu"||m==="Defesa Pessoal"));
- const over13Ids=new Set(over13.map(s=>s.id));
- const over13Present=new Set(recent.filter(a=>over13Ids.has(a.studentId)&&(a.modality==="Jiu-Jitsu"||a.modality==="Defesa Pessoal")).map(a=>a.studentId));
- const over13Card=`<article class="kpi"><div class="kpi-name">13+</div><div class="kpi-pair"><div><strong>${over13Present.size}</strong><small>Presentes</small></div><div><strong>${over13.length}</strong><small>Ativos</small></div></div></article>`;
- return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${totalCard}${modalityCards}</section><section class="kpi-grid age-kpi-grid">${ageCards}${over13Card}</section>${notices}`;
-}
 import {printDojoRoster,printEventRoster} from "./print.js";
 
 function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
-function attendanceStudentOptions(students,modality,scheduleId=""){
- const active=students.filter(s=>s.status!=="inactive");
- const regular=active.filter(s=>scheduleId?(s.classIds||[]).includes(scheduleId):(s.modalities||[]).includes(modality)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
- const other=active.filter(s=>!regular.some(r=>r.id===s.id)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
- const option=s=>`<label class="check"><input type="checkbox" name="studentIds" value="${esc(s.id)}"> ${esc(s.name)}</label>`;
- return `<div class="form-grid"><div><h3>Alunos habituais</h3>${regular.map(option).join("")||'<p class="empty">Sem alunos associados a esta modalidade.</p>'}</div><div><h3>Outros alunos</h3><p class="hint">Também podem frequentar esta turma.</p>${other.map(option).join("")||'<p class="empty">Sem outros alunos ativos.</p>'}</div></div>`;
-}
-async function attendanceView(){
- const [students,rows,schedules]=await Promise.all([db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance"),db.all("schedules")]);
- attendanceStudents=students;attendanceSchedules=schedules;attendanceSelectedSchedule="";
- const active=students.filter(s=>s.status!=="inactive"),firstMod=MODALITIES[0];
- const dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
- const scheduleOptions=date=>{const day=dayNames[new Date(date+"T00:00:00").getDay()];return schedules.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<option value="${esc(s.id)}">${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)} · ${esc(s.name||"Turma")}</option>`).join("");};
- return `<div class="page-head"><div><p class="eyebrow">TREINOS</p><h1>Presenças</h1></div><button class="button secondary" id="create-schedule-shortcut">+ Criar horário / turma</button></div>
- <form class="panel form-grid" id="attendance-form">
- <label>Data<input type="date" name="date" id="attendance-date" value="${today()}" required></label>
- <label>Horário / turma<select name="scheduleChoice" id="attendance-schedule"><option value="">Escolher manualmente · todas as turmas</option>${scheduleOptions(today())}</select></label>
- <label>Modalidade<select name="modality" id="attendance-modality">${MODALITIES.map(m=>`<option>${m}</option>`).join("")}</select></label>
- <label>Turma<select name="group">${AGE_GROUPS.map(m=>`<option>${m}</option>`).join("")}</select></label>
- 
- <div class="span-all"><h2>Alunos presentes</h2><p class="hint">Seleciona os alunos. Podes marcar alunos de outras modalidades quando participam nesta aula.</p><div id="attendance-students">${attendanceStudentOptions(active,firstMod)}</div></div>
- <button class="button primary span-all" type="submit">Registar presenças selecionadas</button></form>
- <section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)}${a.scheduleId?" · "+esc(schedules.find(x=>x.id===a.scheduleId)?.name||"Horário associado"):""} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
-}
 async function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}){
  if(!button)return action();
  if(button.disabled)return;
