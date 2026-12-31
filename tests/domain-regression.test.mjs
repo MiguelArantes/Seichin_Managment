@@ -135,3 +135,16 @@ test("escapeHtml safely escapes all HTML-sensitive characters", async () => {
   assert.equal(escapeHtml(null), "");
   assert.equal(escapeHtml(42), "42");
 });
+
+test("navigation module exposes every current section and its icon", async () => {
+  const { nav, navIcon } = await import("../src/app/navigation.js");
+  assert.deepEqual(nav.map(([id]) => id), [
+    "dashboard","attendance","students","enrollments","events",
+    "graduations","schedules","birthdays","finance","management"
+  ]);
+  for (const [id,label] of nav) {
+    assert.ok(label.length > 0);
+    assert.match(navIcon(id), /^<svg[\s\S]*<\/svg>$/);
+  }
+  assert.match(navIcon("dashboard"), /viewBox="0 0 24 24"/);
+});
