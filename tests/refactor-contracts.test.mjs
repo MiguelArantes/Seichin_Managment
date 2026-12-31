@@ -104,3 +104,15 @@ test("session restoration and background tasks are managed by dedicated services
   assert.match(session, /export async function restoreGoogleSession\(/);
   assert.match(background, /export function startBackgroundTasks\(/);
 });
+
+test("Google workbook schema migrations are isolated from record synchronization", async () => {
+  const [sync, schema] = await Promise.all([
+    source("../src/integrations/google/sync.js"),
+    source("../src/integrations/google/workbook-schema.js")
+  ]);
+  assert.match(sync, /import \{ensureDataTabs\} from "\.\/workbook-schema\.js"/);
+  assert.doesNotMatch(sync, /async function ensureDataTabs\s*\(/);
+  assert.match(schema, /export async function ensureDataTabs\s*\(/);
+  assert.match(schema, /insertDimension/);
+  assert.match(schema, /A estrutura da folha/);
+});
