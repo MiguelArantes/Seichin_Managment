@@ -197,3 +197,32 @@ test("increasing an edited payment settles the remaining debt before creating cr
   assert.deepEqual(result.debt, { ...debt, paid: 100, status: "paid" });
   assert.equal(result.credit, 30);
 });
+
+
+test("potential churn applies 7, 15 and 21 day thresholds to active students only", async () => {
+  const { calculatePotentialChurn } = await import("../src/domain/churn-rules.js");
+  const now = new Date(2026, 11, 31);
+  const iso = days => new Date(Date.UTC(2026, 11, 31-days)).toISOString().slice(0,10);
+  const students = [
+    {id:"s7",name:"Sete dias",status:"active"},
+    {id:"s14",name:"Catorze dias",status:"active"},
+    {id:"s15",name:"Quinze dias",status:"active"},
+    {id:"s21",name:"Vinte e um dias",status:"active"},
+    {id:"s6",name:"Seis dias",status:"active"},
+    {id:"inactive",name:"Inativo",status:"inactive"},
+    {id:"deleted",name:"Apagado",status:"deleted"},
+    {id:"never",name:"Sem presença",status:"active"}
+  ];
+  const attendance = [
+    {studentId:"s7",date:iso(7)},
+    {studentId:"s14",date:iso(14)},
+    {studentId:"s15",date:iso(15)},
+    {studentId:"s21",date:iso(21)},
+    {studentId:"s6",date:iso(6)},
+    {studentId:"s7",date:iso(20)}
+  ];
+  const result = calculatePotentialChurn(students,attendance,now);
+  assert.deepEqual(result.map(item=>[item.student.id,item.days,item.risk]),[
+    ["s21",21,"red"],["s15",15,"orange"],["s14",14,"yellow"],["s7",7,"yellow"]
+  ]);
+});

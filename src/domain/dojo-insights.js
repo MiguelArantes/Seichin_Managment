@@ -38,3 +38,12 @@ export async function birthdays(now=new Date()){
   return {...student,next,days:Math.ceil((next-new Date(year,now.getMonth(),now.getDate()))/86400000)};
  }).sort((a,b)=>a.days-b.days);
 }
+
+
+export {calculatePotentialChurn} from "./churn-rules.js";
+import {calculatePotentialChurn} from "./churn-rules.js";
+
+export async function potentialChurn(now=new Date()){
+ const [students,attendance]=await Promise.all([all("students"),all("attendance")]);
+ return calculatePotentialChurn(students,attendance,now);
+}

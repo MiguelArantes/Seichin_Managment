@@ -1,16 +1,18 @@
 import * as db from "../../data/repository.js";
 import {today,escapeHtml as esc} from "../utils.js";
 import {ageGroup,ageOn,datePT,dashboardData,graduationAlerts,birthdays} from "../../domain/dojo.js";
+import {potentialChurn} from "../../domain/dojo-insights.js";
 
 export async function dashboardView(){
  const d=await dashboardData();
- const [alerts,bday,students,attendance]=await Promise.all([graduationAlerts(),birthdays(),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance")]);
+ const [alerts,bday,students,attendance,churn]=await Promise.all([graduationAlerts(),birthdays(),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance"),potentialChurn()]);
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
  const recent=attendance.filter(a=>new Date(a.date+"T00:00:00")>=cutoff);
  const presentIds=new Set(recent.map(a=>a.studentId));
  const activeStudents=students.filter(s=>s.status!=="inactive");
  const presentCount=presentIds.size;
- const notices = "<section class=\"panel\"><h2>Aniversários próximos</h2>"+bday.slice(0,8).map(s=>"<article class=\"list-row\"><div><strong>"+esc(s.name)+"</strong><small>"+datePT(s.next.toISOString().slice(0,10))+"</small></div><strong>"+(s.days===0?"Hoje":s.days+" dias")+"</strong></article>").join("")+"</section><section class=\"panel\"><h2>Graduações a acompanhar · mais de 9 meses</h2>"+alerts.map(a=>"<article class=\"list-row\"><div><strong>"+esc(a.student.name)+"</strong><small>"+esc(a.modality)+" · Última graduação: "+datePT(a.lastDate)+"</small></div><strong>"+a.days+" dias</strong></article>").join("")+"</section>";
+ const churnPanel="<section class=\"panel churn-panel\"><div class=\"churn-heading\"><h2>Risco de abandono</h2><span>"+churn.length+" "+(churn.length===1?"aluno":"alunos")+"</span></div>"+(churn.map(item=>"<article class=\"list-row churn-row\"><div><strong>"+esc(item.student.name)+"</strong><small>Última presença: "+datePT(item.lastDate)+"</small></div><div class=\"churn-meta\"><span class=\"churn-chip churn-"+item.risk+"\">"+(item.risk==="yellow"?"Atenção":item.risk==="orange"?"Alerta":"Risco elevado")+"</span><strong>"+item.days+" dias</strong></div></article>").join("")||'<p class="empty">Não há alunos ativos com 7 ou mais dias sem presença.</p>')+"</section>";
+ const notices = churnPanel+"<section class=\"panel\"><h2>Aniversários próximos</h2>"+bday.slice(0,8).map(s=>"<article class=\"list-row\"><div><strong>"+esc(s.name)+"</strong><small>"+datePT(s.next.toISOString().slice(0,10))+"</small></div><strong>"+(s.days===0?"Hoje":s.days+" dias")+"</strong></article>").join("")+"</section><section class=\"panel\"><h2>Graduações a acompanhar · mais de 9 meses</h2>"+alerts.map(a=>"<article class=\"list-row\"><div><strong>"+esc(a.student.name)+"</strong><small>"+esc(a.modality)+" · Última graduação: "+datePT(a.lastDate)+"</small></div><strong>"+a.days+" dias</strong></article>").join("")+"</section>";
  const totalCard=`<article class="kpi"><div class="kpi-name">Total</div><div class="kpi-pair"><div><strong>${presentCount}</strong><small>Presentes</small></div><div><strong>${activeStudents.length}</strong><small>Ativos</small></div></div></article>`;
  const modalityCards=d.modalities.map(m=>`<article class="kpi"><div class="kpi-name">${m.name}</div><div class="kpi-pair"><div><strong>${m.active}</strong><small>Presentes</small></div><div><strong>${m.enrolled}</strong><small>Ativos</small></div></div></article>`).join("");
  const ageRanges=["3–5","6–8","9–12","13–17","18+"];
