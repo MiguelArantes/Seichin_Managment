@@ -157,3 +157,19 @@ test("Google integration separates OAuth, API transport and Drive operations", a
   assert.match(drive, /export async function grantFolderAccess\(/);
   assert.match(drive, /export async function findWorkbookInFolder\(/);
 });
+
+test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
+  const [handlers, sync, controller, repository] = await Promise.all([
+    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/integrations/google/sync.js"),
+    source("../src/app/services/sync-controller.js"),
+    source("../src/data/repository-backups.js")
+  ]);
+  assert.match(handlers, /Queres copiar os dados atuais desta aplicação para a folha associada/);
+  assert.match(handlers, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
+  assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData\}\)/);
+  assert.match(controller, /remoteAuthoritative/);
+  assert.match(sync, /remoteAuthoritative\?\[\]:await repository\.pendingChanges\(\)/);
+  assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
+  assert.match(repository, /export async function replaceWithSyncedData\(/);
+});
