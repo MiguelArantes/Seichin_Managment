@@ -9,29 +9,33 @@ function chooseInitialDataMode(includePrompt,emptyWarning){
 export function bindManagementHandlers(root,api){
  const {render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken,findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup}=api;
  $("#google-login",root)?.addEventListener("click",async e=>{const button=e.currentTarget,status=$("#sync-status",root);try{await withButtonFeedback(button,async()=>{await loadGIS();await signInGoogle();setGoogleToken("active");const signedIn=await googleUser();const saved=await db.get("meta","google");if(saved){saved.currentUserEmail=signedIn.email;await db.put("meta",saved);}if(status)status.textContent=saved?.spreadsheetId?"Conta ligada. A preparar sincronização…":"Conta ligada. Agora associa a pasta do dojo.";},{busy:"A ligar à Google…",status});await render(root);}catch(err){console.error("Falha na ligação Google",err);}});
- $("#associate-dojo",root)?.addEventListener("click",async e=>{
-  const button=e.currentTarget,status=$("#sync-status",root),link=$("#dojo-folder-link",root)?.value.trim();
+ const associationDialog=$("#associate-dojo-dialog",root);
+ $("#associate-dojo",root)?.addEventListener("click",e=>{
+  const link=$("#dojo-folder-link",root)?.value.trim(),status=$("#sync-status",root);
   if(!link){status.textContent="Cola o link da pasta do dojo.";$("#dojo-folder-link",root)?.focus();return;}
-  const includeLocalData=chooseInitialDataMode(
-   "Queres copiar os dados atuais desta aplicação para a folha associada?\n\nOK — incluir os dados atuais.\nCancelar — manter os dados que já existem na folha.",
-   "A aplicação passará a usar os dados que já existem na folha. Os dados locais atuais serão substituídos; se a folha estiver vazia, a aplicação ficará vazia. Queres continuar?"
-  );
-  if(includeLocalData===null)return;
+  associationDialog?.showModal();
+ });
+ $("#cancel-associate-dojo",root)?.addEventListener("click",()=>associationDialog?.close());
+ root.querySelectorAll("[data-associate-mode]").forEach(choice=>choice.addEventListener("click",async()=>{
+  const includeLocalData=choice.dataset.associateMode==="keep";
+  associationDialog?.close();
+  const button=$("#associate-dojo",root),status=$("#sync-status",root),link=$("#dojo-folder-link",root)?.value.trim();
+  if(!link){status.textContent="Cola o link da pasta do dojo.";return;}
   try{
    await withButtonFeedback(button,async()=>{
     status.textContent="A verificar a pasta e a procurar a folha de dados…";
     const selected=await findWorkbookInFolder(link);
-    if(includeLocalData&&selected.accessRole==="reader")throw new Error("Tens acesso só de leitura. Não podes copiar os dados da aplicação para esta folha.");
+    if(includeLocalData&&selected.accessRole==="reader")throw new Error("Tens acesso só de leitura. Não podes enviar os dados desta aplicação para esta folha.");
     status.textContent="Pasta encontrada. A confirmar as permissões…";
     const user=await googleUser();
-    if(includeLocalData){status.textContent="A preparar os dados atuais…";await initializeWorkbookData(selected.spreadsheetId,db);}
+    if(includeLocalData){status.textContent="A preparar os dados desta aplicação…";await initializeWorkbookData(selected.spreadsheetId,db);}
     await db.put("meta",{id:"google",...selected,ownerEmail:selected.ownerEmail||"",currentUserEmail:user.email,accessRole:selected.accessRole,invalidSpreadsheet:false,connectedAt:new Date().toISOString()});
     setGoogleToken("active");
-    status.textContent=includeLocalData?"A sincronizar os dados atuais…":"A carregar os dados que já existem na folha…";
+    status.textContent=includeLocalData?"A sincronizar os dados desta aplicação…":"A carregar os dados que já existem na folha…";
     await runSync({remoteAuthoritative:!includeLocalData});
    },{busy:"A associar dojo…",status});
   }catch(err){console.error("Falha ao associar dojo",err);status.textContent=err?.message||"Não foi possível associar esta pasta. Tenta novamente.";}
- });
+ }));
  $("#create-dojo-sheet",root)?.addEventListener("click",async e=>{
   const button=e.currentTarget,status=$("#sync-status",root),dojoName=$("#new-dojo-name",root)?.value.trim();
   if(!dojoName){status.textContent="Indica o nome da pasta do dojo.";return;}
