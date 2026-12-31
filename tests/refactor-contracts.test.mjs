@@ -1,0 +1,159 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = async path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("extracted management handlers receive backup actions explicitly", async () => {
+  const [shell, handlers] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/bind-management-handlers.js")
+  ]);
+  assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup\}\);/);
+  assert.match(handlers, /alignSpreadsheetAccess,exportBackup,importBackup\}=api/);
+});
+
+test("extracted student and schedule handlers receive their navigation dependencies", async () => {
+  const [shell, students, schedules] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/bind-student-handlers.js"),
+    source("../src/app/views/bind-schedules.js")
+  ]);
+  assert.match(shell, /bindStudentHandlers\(root,\{[^}]*setCurrent:value=>\{current=value;\}/);
+  assert.match(students, /bindStudentHandlers\(root,\{[^}]*setCurrent\}/);
+  assert.doesNotMatch(students, /\bcurrent\s*=/);
+  assert.match(shell, /bindScheduleHandlers\(root,\{render\}\)/);
+  assert.match(schedules, /bindScheduleHandlers\(root,\{render\}\)/);
+});
+
+test("finance debt filters use canonical status values", async () => {
+  const [view, filters] = await Promise.all([
+    source("../src/app/views/finance.js"),
+    source("../src/app/views/bind-finance.js")
+  ]);
+  assert.match(view, /data-status="\x27\+esc\(d\.status\)\+\x27"/);
+  assert.match(filters, /\["open","partial"\]\.includes\(row\.dataset\.status\)/);
+});
+
+test("finance form and domain share the same debt-period validator", async () => {
+  const [domain, handlers, rules] = await Promise.all([
+    source("../src/domain/finance-service.js"),
+    source("../src/app/views/bind-finance-handlers.js"),
+    source("../src/domain/financial-rules.js")
+  ]);
+  assert.match(domain, /isValidDebtPeriod\(kind,period\)/);
+  assert.match(handlers, /isValidDebtPeriod\(data\.kind,data\.period\)/);
+  assert.match(rules, /export function isValidDebtPeriod\(/);
+});
+
+test("dashboard and attendance views are extracted from the application shell", async () => {
+  const [shell, dashboard, attendance] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/dashboard.js"),
+    source("../src/app/views/attendance.js")
+  ]);
+  assert.match(shell, /import \{dashboardView\} from "\.\/views\/dashboard\.js"/);
+  assert.match(shell, /import \{attendanceView,attendanceStudentOptions\} from "\.\/views\/attendance\.js"/);
+  assert.doesNotMatch(shell, /async function dashboardView\s*\(/);
+  assert.doesNotMatch(shell, /async function attendanceView\s*\(/);
+  assert.doesNotMatch(shell, /function attendanceStudentOptions\s*\(/);
+  assert.match(dashboard, /export async function dashboardView\s*\(/);
+  assert.match(attendance, /export async function attendanceView\s*\(/);
+  assert.match(attendance, /export function attendanceStudentOptions\s*\(/);
+});
+
+test("student profile and editor workflows are extracted from the shell", async () => {
+  const [shell, profile] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/student-profile.js")
+  ]);
+  assert.match(shell, /import \{openStudent,openStudentProfile\} from "\.\/views\/student-profile\.js"/);
+  assert.doesNotMatch(shell, /async function openStudentProfile\s*\(/);
+  assert.doesNotMatch(shell, /async function openStudent\s*\(/);
+  assert.match(profile, /export async function openStudentProfile\s*\(/);
+  assert.match(profile, /export async function openStudent\s*\(/);
+});
+
+test("Google sync orchestration and browser backup actions live outside the shell", async () => {
+  const [shell, sync, backup, browser] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/services/sync-controller.js"),
+    source("../src/app/services/backup-service.js"),
+    source("../src/app/services/browser-actions.js")
+  ]);
+  assert.match(shell, /createSyncController\(/);
+  assert.match(shell, /createBrowserActions\(/);
+  assert.doesNotMatch(shell, /async function runSync\s*\(/);
+  assert.doesNotMatch(shell, /async function exportBackup\s*\(/);
+  assert.doesNotMatch(shell, /async function importBackup\s*\(/);
+  assert.match(sync, /export function createSyncController\(/);
+  assert.match(backup, /export async function maybeCreateScheduledBackup\(/);
+  assert.match(browser, /export function createBrowserActions\(/);
+});
+
+test("session restoration and background tasks are managed by dedicated services", async () => {
+  const [shell, session, background] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/services/google-session.js"),
+    source("../src/app/services/background-tasks.js")
+  ]);
+  assert.match(shell, /restoreGoogleSession\(/);
+  assert.match(shell, /startBackgroundTasks\(/);
+  assert.doesNotMatch(shell, /async function restoreGoogleSession\s*\(/);
+  assert.doesNotMatch(shell, /window\.setInterval\(/);
+  assert.match(session, /export async function restoreGoogleSession\(/);
+  assert.match(background, /export function startBackgroundTasks\(/);
+});
+
+test("Google workbook creation validates the fresh canonical schema", async () => {
+  const [sync, schema, validator] = await Promise.all([
+    source("../src/integrations/google/sync.js"),
+    source("../src/integrations/google/workbook-schema.js"),
+    source("../src/integrations/google/schema-validation.js")
+  ]);
+  assert.match(sync, /import \{ensureDataTabs\} from "\.\/workbook-schema\.js"/);
+  assert.doesNotMatch(sync, /migrateLegacyLog/);
+  assert.match(schema, /export async function ensureDataTabs\s*\(/);
+  assert.match(schema, /validateSheetHeaders/);
+  assert.doesNotMatch(schema, /insertDimension|legacyStudentHeaders|previousStudentHeaders/);
+  assert.match(validator, /não corresponde à estrutura esperada/);
+});
+
+test("dojo domain entrypoint delegates to focused application services", async () => {
+  const [facade, insights, finance, enrollment, training, constants] = await Promise.all([
+    source("../src/domain/dojo.js"),
+    source("../src/domain/dojo-insights.js"),
+    source("../src/domain/finance-service.js"),
+    source("../src/domain/enrollment-service.js"),
+    source("../src/domain/training-service.js"),
+    source("../src/domain/dojo-constants.js")
+  ]);
+  assert.match(facade, /from "\.\/dojo-insights\.js"/);
+  assert.match(facade, /from "\.\/finance-service\.js"/);
+  assert.match(facade, /from "\.\/enrollment-service\.js"/);
+  assert.match(facade, /from "\.\/training-service\.js"/);
+  assert.match(insights, /export async function dashboardData\(/);
+  assert.match(finance, /export async function applyPayment\(/);
+  assert.match(enrollment, /export async function registerEnrollmentEvent\(/);
+  assert.match(training, /export async function saveSchedule\(/);
+  assert.match(constants, /export const MODALITIES=/);
+  assert.match(constants, /export const AGE_GROUPS=/);
+});
+
+test("Google integration separates OAuth, API transport and Drive operations", async () => {
+  const [facade, oauth, api, drive] = await Promise.all([
+    source("../src/integrations/google/client.js"),
+    source("../src/integrations/google/oauth.js"),
+    source("../src/integrations/google/api.js"),
+    source("../src/integrations/google/drive.js")
+  ]);
+  assert.match(facade, /export \* from "\.\/oauth\.js"/);
+  assert.match(facade, /export \* from "\.\/api\.js"/);
+  assert.match(facade, /export \* from "\.\/drive\.js"/);
+  assert.match(oauth, /export function signInGoogle\(/);
+  assert.match(oauth, /export function token\(/);
+  assert.match(api, /import \{signInGoogle,token\}/);
+  assert.match(api, /Authorization:"Bearer "\+token\(\)/);
+  assert.match(drive, /export async function grantFolderAccess\(/);
+  assert.match(drive, /export async function findWorkbookInFolder\(/);
+});

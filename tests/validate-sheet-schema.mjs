@@ -1,26 +1,43 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { BASE_HEADERS, SHEET_HEADERS } from "../src/integrations/google/schema.js";
+import {BASE_HEADERS,SHEET_HEADERS} from "../src/integrations/google/schema.js";
+import {serialize,deserialize,modalityRows,MODALITIES,CLASS_TYPES} from "../src/integrations/google/record-codec.js";
+import {validateSheetHeaders} from "../src/integrations/google/schema-validation.js";
 
-const client = await readFile(new URL("../src/integrations/google/client.js", import.meta.url), "utf8");
-const sync = await readFile(new URL("../src/integrations/google/sync.js", import.meta.url), "utf8");
-assert.match(client, /import \{SHEET_HEADERS\} from "\.\/schema\.js"/);
-assert.match(client, /const tabs=SHEET_HEADERS/);
-assert.match(sync, /import \{SHEET_HEADERS\} from "\.\/schema\.js"/);
-assert.equal(Object.keys(BASE_HEADERS).length, Object.keys(SHEET_HEADERS).length);
-for (const [sheet, headers] of Object.entries(SHEET_HEADERS)) {
-  assert.ok(headers.length >= 4, `Too few columns in ${sheet}`);
-  assert.equal(new Set(headers).size, headers.length, `Duplicate column in ${sheet}`);
-  assert.deepEqual(headers.slice(-2), ["apagado", "sync_atualizado_em"], `Sync columns must remain last in ${sheet}`);
-  assert.deepEqual(headers.slice(0, -2), BASE_HEADERS[sheet], `Sheet header mismatch for ${sheet}`);
+assert.equal(Object.keys(BASE_HEADERS).length,Object.keys(SHEET_HEADERS).length);
+for(const [sheet,headers] of Object.entries(SHEET_HEADERS)){
+ assert.deepEqual(headers.slice(0,-2),BASE_HEADERS[sheet],sheet+" business columns");
+ assert.deepEqual(headers.slice(-2),["apagado","sync_atualizado_em"],sheet+" technical columns");
+ assert.equal(new Set(headers).size,headers.length,sheet+" duplicate columns");
+ assert.deepEqual(validateSheetHeaders(sheet,headers,headers),{valid:true,empty:false});
 }
-assert.ok(SHEET_HEADERS.InscricoesAlunos, "Enrollment history tab must be created");
-assert.ok(SHEET_HEADERS.Alunos.includes("data_inscricao"), "Student enrollment date must be in generated workbook");
-assert.ok(SHEET_HEADERS.Alunos.includes("numero_associado_karate"), "Karate association number must be generated");
-assert.ok(SHEET_HEADERS.Alunos.includes("numero_associado_jiu_jitsu"), "Jiu-Jitsu association number must be generated");
-assert.ok(SHEET_HEADERS.Pagamentos.includes("metodo"), "Payment method must be generated");
-assert.ok(SHEET_HEADERS.Alunos.includes("turmas_ids"), "Habitual student schedule assignments must be generated");
-assert.ok(SHEET_HEADERS.Presencas.includes("horario_id"), "Attendance schedule foreign key must be generated");
-assert.deepEqual(SHEET_HEADERS.Alunos.slice(-5), ["numero_associado_karate","numero_associado_jiu_jitsu","turmas_ids","apagado","sync_atualizado_em"], "Student additions must remain append-only before technical columns");
-assert.deepEqual(SHEET_HEADERS.Presencas.slice(-3), ["horario_id","apagado","sync_atualizado_em"], "Attendance schedule ID must remain before technical columns");
-console.log("Canonical Sheets schema OK:", Object.keys(SHEET_HEADERS).length, "tabs.");
+
+const cases={
+ students:{id:"student-1",name:"Ana",birthDate:"2015-04-03",status:"active",phone1:"910000001",phone2:"910000002",email1:"ana@example.test",email2:"responsavel@example.test",monthlyFee:35,annualFee:20,notes:"nota sentinela",createdAt:"2026-01-01",updatedAt:"2026-12-31",modalities:["Karate","Jiu-Jitsu"],memberNumber:"ASSOC-1",karateFederationNumber:"FK-1",jiuJitsuFederationNumber:"FJJ-1",enrollmentDate:"2024-09-01",karateAssociationNumber:"KA-1",jiuJitsuAssociationNumber:"JA-1",classIds:["turma-1","turma-2"]},
+ studentEnrollments:{id:"en-1",studentId:"student-1",eventType:"renewal",eventDate:"2026-09-01",effectiveDate:"2026-09-02",enrollmentYear:"2026",notes:"inscrição"},
+ attendance:{id:"att-1",studentId:"student-1",modality:"Karate",group:"9–12",date:"2026-12-31",scheduleId:"turma-1"},
+ events:{id:"event-1",name:"Estágio",type:"stage",modality:"Karate",date:"2026-12-31",location:"Porto",notes:"evento"},
+ registrations:{id:"reg-1",eventId:"event-1",studentId:"student-1",present:true,weightKg:42},
+ graduations:{id:"grad-1",studentId:"student-1",modality:"Jiu-Jitsu",catalogueGraduationId:"belt-1",belt:"Amarela",date:"2026-12-31",notes:"graduação"},
+ debts:{id:"debt-1",studentId:"student-1",kind:"monthly",period:"2026-12",amount:35,paid:10,status:"partial",createdAt:"2026-12-01"},
+ payments:{id:"payment-1",studentId:"student-1",kind:"monthly",period:"2026-12",amount:10,note:"pagamento",date:"2026-12-31",method:"MB Way",invoiceIssued:true,invoiceNumber:"FT-1"},
+ schedules:{id:"turma-1",day:"Segunda-feira",time:"18:00",modality:"Karate",group:"9–12",name:"Infantis",teacher:"Sensei"},
+ settings:{id:"setting-1",value:"valor"},
+ meta:{id:"meta-1",value:"valor"}
+};
+const destinations={students:"Alunos",studentEnrollments:"InscricoesAlunos",attendance:"Presencas",events:"Eventos",registrations:"Inscricoes",graduations:"Graduacoes",debts:"Dividas",payments:"Pagamentos",schedules:"Horarios",settings:"Configuracoes",meta:"Metadados"};
+for(const [table,record] of Object.entries(cases)){
+ const sheet=destinations[table],row=serialize(table,record);
+ assert.ok(SHEET_HEADERS[sheet],table+" destination missing");
+ assert.equal(row.length,BASE_HEADERS[sheet].length,table+" serialized width");
+ const stamp=record.updatedAt||record.createdAt||"2026-12-31T12:00:00.000Z";
+ const restored=deserialize(table,[...row,"false",stamp]);
+ for(const [key,value] of Object.entries(record))assert.deepEqual(restored[key],value,table+"."+key+" column mapping");
+}
+assert.deepEqual(BASE_HEADERS.Alunos,["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao","numero_associado_karate","numero_associado_jiu_jitsu","turmas_ids"]);
+assert.deepEqual(BASE_HEADERS.Pagamentos,["id","aluno_id","tipo","periodo","valor","nota","data","metodo","fatura_emitida","numero_fatura"]);
+assert.deepEqual(BASE_HEADERS.Presencas,["id","aluno_id","modalidade_id","tipo_aula_id","data","horario_id"]);
+assert.equal(modalityRows([{id:"student-1",modalities:["Karate"],updatedAt:"2026-12-31"}])[0].length,SHEET_HEADERS.AlunoModalidade.length);
+assert.deepEqual(MODALITIES,["Karate","Jiu-Jitsu","Defesa Pessoal"]);
+assert.ok(CLASS_TYPES.includes("13+"));
+assert.ok(SHEET_HEADERS.CatalogoGraduacoes,"Graduation catalogue sheet must be created");
+console.log("Fresh Google Sheets schema and semantic codec validation OK:",Object.keys(SHEET_HEADERS).length,"tabs.");

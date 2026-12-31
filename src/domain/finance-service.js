@@ -1,0 +1,84 @@
+import {all,put,get} from "../data/repository.js";
+import {allocatePayment,isValidDebtPeriod} from "./financial-rules.js";
+import {monthlyChargePeriods,annualDebtEligible} from "./debt-rules.js";
+
+async function consumeCredit(studentId){
+ const key="credit:"+studentId,credit=await get("settings",key);
+ if(!credit?.credit)return;
+ const allocation=allocatePayment(await all("debts"),{studentId,kind:"credit",amount:Number(credit.credit),todayKey:new Date().toISOString().slice(0,10)});
+ for(const debt of allocation.updatedDebts)await put("debts",debt);
+ await put("settings",{...credit,credit:allocation.remaining});
+}
+
+export async function generateMissingDebts(now=new Date()){
+ const [students,debts,events]=await Promise.all([all("students"),all("debts"),all("studentEnrollments")]);
+ const created=[];
+ const firstOfMonth=new Date(now.getFullYear(),now.getMonth(),1);
+ for(const student of students){
+  if(student.status==="deleted")continue;
+  const history=events.filter(event=>event.studentId===student.id);
+  if(!history.length&&student.status!=="inactive"){
+   const start=(student.enrollmentDate||student.createdAt||now.toISOString()).slice(0,10);
+   history.push({studentId:student.id,eventType:"initial_enrollment",effectiveDate:start});
+  }
+  if(!history.length)continue;
+  const periods=monthlyChargePeriods(history,student.id,firstOfMonth);
+  for(const period of periods){
+   if(Number(student.monthlyFee)>0&&!debts.some(debt=>debt.studentId===student.id&&debt.kind==="monthly"&&debt.period===period)){
+    const debt=await put("debts",{studentId:student.id,kind:"monthly",period,amount:Number(student.monthlyFee)||0,paid:0,status:"open"});
+    debts.push(debt);created.push(debt);
+   }
+  }
+ }
+ for(let year=2026;year<=now.getFullYear();year++)created.push(...await createAnnualDebts(year));
+ for(const student of students)await consumeCredit(student.id);
+ return created;
+}
+
+export async function createMonthlyDebts(reference=new Date()){
+ return generateMissingDebts(reference);
+}
+
+export async function createAnnualDebts(year=new Date().getFullYear()+1){
+ const students=await all("students"),events=await all("studentEnrollments"),debts=await all("debts"),created=[];
+ for(const student of students){
+  if(student.status==="deleted")continue;
+  const history=events.filter(event=>event.studentId===student.id);
+  if(!history.length&&student.status!=="inactive"){
+   const start=(student.enrollmentDate||student.createdAt||"").slice(0,10);
+   if(start)history.push({studentId:student.id,eventType:"initial_enrollment",effectiveDate:start});
+  }
+  if(!annualDebtEligible(history,student.id,year))continue;
+  const period=String(year);
+  if(Number(student.annualFee)<=0||debts.some(debt=>debt.studentId===student.id&&debt.kind==="annual"&&debt.period===period))continue;
+  const debt=await put("debts",{studentId:student.id,kind:"annual",period,amount:Number(student.annualFee)||0,paid:0,status:"open"});
+  debts.push(debt);created.push(debt);
+ }
+ return created;
+}
+
+export async function applyPayment({studentId,kind,period,amount,note="",date=new Date().toISOString().slice(0,10),method="",invoiceIssued=false,invoiceNumber=""}){
+ amount=Number(amount);
+ if(!studentId||!Number.isFinite(amount)||amount<=0)throw new Error("Indica um aluno e um valor válido.");
+ if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error("Indica uma data de pagamento válida.");
+ if(!isValidDebtPeriod(kind,period)){
+  if(kind==="monthly")throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");
+  if(kind==="annual")throw new Error("A anuidade exige apenas o ano no formato AAAA.");
+ }
+ if(kind==="monthly"||kind==="annual"){
+  const existing=(await all("debts")).some(debt=>debt.studentId===studentId&&debt.kind===kind&&debt.period===period);
+  if(!existing){
+   const student=await get("students",studentId),fee=Number(kind==="annual"?student?.annualFee:student?.monthlyFee)||0;
+   if(student&&fee>0)await put("debts",{studentId,kind,period,amount:fee,paid:0,status:"open"});
+  }
+ }
+ const payment=await put("payments",{studentId,kind,period,amount,note,date,method,invoiceIssued:invoiceIssued===true||invoiceIssued==="true",invoiceNumber:String(invoiceNumber||"").trim()});
+ const todayKey=new Date().toISOString().slice(0,10),debts=await all("debts");
+ const allocation=allocatePayment(debts,{studentId,kind,period,amount,todayKey});
+ for(const debt of allocation.updatedDebts)await put("debts",debt);
+ if(allocation.remaining>0&&kind!=="other"){
+  const key="credit:"+studentId,old=await get("settings",key);
+  await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+allocation.remaining});
+ }
+ return payment;
+}
