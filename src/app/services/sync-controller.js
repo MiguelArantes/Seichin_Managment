@@ -1,7 +1,7 @@
 export function createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken,maybeCreateScheduledBackup,render,getRoot}){
  let busy=false;
  const $=(selector,root=document)=>root.querySelector(selector);
- return async function runSync({incremental=false}={}){
+ return async function runSync({incremental=false,remoteAuthoritative=false}={}){
   if(busy||!getToken()||!navigator.onLine)return;
   busy=true;
   const root=getRoot(),label=$("#sync-state",root||document);
@@ -18,7 +18,7 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
    meta.accessRole=ownerEmail&&ownerEmail.toLowerCase()===user.email.toLowerCase()?"owner":access.canEdit||folderAccess.canEdit?"writer":"reader";
    if(ownerEmail)meta.ownerEmail=ownerEmail;
    await db.put("meta",meta);
-   const result=await syncWorkbook(meta.spreadsheetId,db,{readOnly:meta.accessRole==="reader",incremental});
+   const result=await syncWorkbook(meta.spreadsheetId,db,{readOnly:meta.accessRole==="reader",incremental,remoteAuthoritative});
    const pending=(await db.pendingChanges()).length;
    const automaticBackup=pending===0?await maybeCreateScheduledBackup():null;
    const hasPending=pending>0;
