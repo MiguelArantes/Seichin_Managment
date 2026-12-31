@@ -1,5 +1,6 @@
 import {all,put,get} from "../data/repository.js";
 import {ageGroup,ageOn,datePT,money} from "./formatters.js";
+import {activeOnDate} from "./enrollment-rules.js";
 export {ageGroup,ageOn,datePT,money} from "./formatters.js";
 export const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 export const AGE_GROUPS=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
@@ -18,12 +19,7 @@ async function consumeCredit(studentId){
  for(const d of debts){if(left<=0)break;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,left);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);left-=applied;}
  await put("settings",{...credit,credit:left});
 }
-function activeOnDate(events,studentId,date){
- const ordered=events.filter(e=>e.studentId===studentId).sort((a,b)=>(a.effectiveDate||a.eventDate||"").localeCompare(b.effectiveDate||b.eventDate||""));
- let active=false;
- for(const event of ordered){const effective=event.effectiveDate||event.eventDate||"";if(effective>date)break;active=event.eventType!=="cancellation";}
- return active;
-}
+
 export async function generateMissingDebts(now=new Date()){
  const [students,debts,events]=await Promise.all([all("students"),all("debts"),all("studentEnrollments")]);const created=[];
  const firstOfMonth=new Date(now.getFullYear(),now.getMonth(),1);

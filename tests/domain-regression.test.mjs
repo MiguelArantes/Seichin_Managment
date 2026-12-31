@@ -35,3 +35,20 @@ test("datePT formats an ISO date and handles empty values", () => {
   assert.equal(datePT("2026-12-31"), "31/12/2026");
   assert.equal(datePT(""), "—");
 });
+
+test("activeOnDate evaluates enrollment history by effective date", async () => {
+  const { activeOnDate } = await import("../src/domain/enrollment-rules.js");
+  const events = [
+    { studentId: "s1", eventType: "initial_enrollment", effectiveDate: "2026-01-10" },
+    { studentId: "s1", eventType: "cancellation", effectiveDate: "2026-05-01" },
+    { studentId: "s1", eventType: "renewal", effectiveDate: "2026-06-15" },
+    { studentId: "s2", eventType: "initial_enrollment", effectiveDate: "2026-02-01" }
+  ];
+  assert.equal(activeOnDate(events, "s1", "2026-01-09"), false);
+  assert.equal(activeOnDate(events, "s1", "2026-01-10"), true);
+  assert.equal(activeOnDate(events, "s1", "2026-05-31"), false);
+  assert.equal(activeOnDate(events, "s1", "2026-06-15"), true);
+  assert.equal(activeOnDate(events, "s1", "2026-12-31"), true);
+  assert.equal(activeOnDate(events, "s2", "2026-03-01"), true);
+  assert.equal(activeOnDate(events, "missing", "2026-03-01"), false);
+});
