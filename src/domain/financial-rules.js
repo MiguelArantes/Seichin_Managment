@@ -1,5 +1,5 @@
 // Pure allocation rules for applying a payment to existing debts.
-// Persistence remains in dojo.js so this module can be tested without IndexedDB.
+// Persistence is handled by finance-service.js so these rules stay pure and independently testable.
 export function allocatePayment(debts,{studentId,kind,period,amount,todayKey}){
  let remaining=Number(amount);
  const eligible=debts.filter(d=>{
