@@ -85,7 +85,7 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
  }
  if(remoteAuthoritative){
   await repository.replaceWithSyncedData(remoteByTable);
-  await seedInitial(spreadsheetId,repository);
+  if(!readOnly)await seedInitial(spreadsheetId,repository);
   return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
  }
  if(!readOnly){
