@@ -29,7 +29,8 @@ for(const [table,record] of Object.entries(cases)){
  const sheet=destinations[table],row=serialize(table,record);
  assert.ok(SHEET_HEADERS[sheet],table+" destination missing");
  assert.equal(row.length,BASE_HEADERS[sheet].length,table+" serialized width");
- const restored=deserialize(table,[...row,"false","2026-12-31T12:00:00.000Z"]);
+ const stamp=record.updatedAt||record.createdAt||"2026-12-31T12:00:00.000Z";
+ const restored=deserialize(table,[...row,"false",stamp]);
  for(const [key,value] of Object.entries(record))assert.deepEqual(restored[key],value,table+"."+key+" column mapping");
 }
 assert.deepEqual(BASE_HEADERS.Alunos,["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao","numero_associado_karate","numero_associado_jiu_jitsu","turmas_ids"]);
