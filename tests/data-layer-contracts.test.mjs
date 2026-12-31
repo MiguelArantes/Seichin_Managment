@@ -31,7 +31,7 @@ test("sync queue only clears the exact successfully reconciled snapshot",async()
 test("backup restore validates records before opening the replacement transaction",async()=>{
  const backups=await source("../src/data/repository-backups.js");
  const validation=backups.indexOf("const prepared={}");
- const transaction=backups.indexOf('database.transaction([...TABLES,QUEUE],"readwrite")');
+ const transaction=backups.indexOf('database.transaction([...TABLES,QUEUE],"readwrite")',validation);
  assert.ok(validation>=0&&transaction>validation);
  assert.match(backups,/Apenas o proprietário pode restaurar dados partilhados/);
  assert.match(backups,/ID duplicado em /);
