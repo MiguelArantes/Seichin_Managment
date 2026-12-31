@@ -48,12 +48,12 @@ Google Sheets is the shared, persistent source of dojo data. IndexedDB is a loca
 - `integrations/google/api.js` is the authenticated HTTP transport for Google APIs.
 - `integrations/google/drive.js` owns Drive folder, workbook and permission operations.
 - `integrations/google/schema.js` is the canonical list of workbook tabs and columns.
-- `integrations/google/workbook-schema.js` creates tabs and performs additive header migrations.
+- `integrations/google/workbook-schema.js` creates the required tabs and validates the exact canonical headers for a new workbook.
 - `integrations/google/record-codec.js` maps domain records to and from sheet rows.
 - `integrations/google/sync.js` reconciles pending local changes and remote sheet records.
 - `app/services/sync-controller.js` coordinates user/session state, permissions, sync status and rendering.
 
-New persisted fields must be added to the canonical schema and the record codec, with migration coverage where existing workbooks need to be upgraded.
+New persisted fields must be added to the canonical schema and the record codec, with exact column-order and round-trip tests. The first-use workbook is created from that schema.
 
 ### Browser services
 
@@ -69,7 +69,7 @@ New persisted fields must be added to the canonical schema and the record codec,
 3. Offline changes remain queued until successfully reconciled.
 4. Do not clear pending changes unless the exact successfully reconciled queue snapshot still matches.
 5. The owner and explicitly authorized writers can update shared data; readers must not write.
-6. Existing workbook data must be preserved during schema evolution. Prefer additive migrations; reject incompatible layouts rather than overwriting data.
+6. The first operational workbook is created from the canonical schema. Historical workbook migrations are out of scope; reject unexpected layouts before changing the workbook.
 7. A student may belong to multiple habitual classes.
 8. Keep the compatibility exports in `domain/dojo.js` until all consumers have been migrated deliberately.
 
