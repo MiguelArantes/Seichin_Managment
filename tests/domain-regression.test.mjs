@@ -128,3 +128,10 @@ test("annualDebtEligible checks active enrollment on 1 January", async () => {
   assert.equal(annualDebtEligible(events,"s1",2028),true);
   assert.equal(annualDebtEligible(events,"missing",2026),false);
 });
+
+test("escapeHtml safely escapes all HTML-sensitive characters", async () => {
+  const { escapeHtml } = await import("../src/app/utils.js");
+  assert.equal(escapeHtml(`<tag attr="x">Tom & 'Jo'</tag>`), "&lt;tag attr=&quot;x&quot;&gt;Tom &amp; &#39;Jo&#39;&lt;/tag&gt;");
+  assert.equal(escapeHtml(null), "");
+  assert.equal(escapeHtml(42), "42");
+});

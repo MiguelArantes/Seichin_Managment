@@ -1,13 +1,11 @@
 import * as db from "../data/repository.js";
+import {escapeHtml as esc,today,localDate} from "./utils.js";
 import {MODALITIES,AGE_GROUPS,ageGroup,ageOn,money,datePT,dashboardData,generateMissingDebts,createMonthlyDebts,createAnnualDebts,applyPayment,graduationAlerts,birthdays,recordGraduation,saveSchedule,registerEnrollmentEvent} from "../domain/dojo.js";
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,alignSpreadsheetAccess,removeSpreadsheetDirectAccess,findWorkbookInFolder} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 
 let current="dashboard",googleReady=false,googleToken="",syncBusy=false,syncTimer=null,attendanceStudents=[],attendanceSchedules=[],attendanceSelectedSchedule="";
 const $=(s,r=document)=>r.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
-const localDate=()=>{const d=new Date();return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};};
 async function maybeCreateScheduledBackup(){const settings=await db.get("meta","backup-settings");const dueDay=Math.min(28,Math.max(1,Number(settings?.day)||8));const now=localDate();if(now.day<dueDay)return null;const id=`${now.year}-${String(now.month).padStart(2,"0")}`;if(await db.getAutomaticBackup(id))return null;const created=await db.createAutomaticBackup(id);return created;}
 const nav=[["dashboard","Resumo"],["attendance","Presenças"],["students","Alunos"],["enrollments","Inscrições"],["events","Estágios e competições"],["graduations","Graduações"],["schedules","Horários"],["birthdays","Aniversários"],["finance","Financeiro"],["management","Definições"]];
 function navIcon(id){
