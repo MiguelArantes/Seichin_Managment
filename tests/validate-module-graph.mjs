@@ -10,17 +10,20 @@ async function walk(dir) {
   for (const entry of entries) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...await walk(full));
-    else if (entry.isFile() && /\\.m?js$/.test(entry.name)) files.push(full);
+    else if (entry.isFile() && /\.m?js$/.test(entry.name)) files.push(full);
   }
   return files;
 }
 const files = await walk(path.join(root, "src"));
+assert.ok(files.length > 0, "No JavaScript source modules were discovered");
 const missing = [];
+let relativeImports = 0;
 for (const file of files) {
   const source = await readFile(file, "utf8");
-  for (const match of source.matchAll(/(?:import|export)\\s+(?:[\\s\\S]*?\\s+from\\s+)?["']([^"']+)["']/g)) {
+  for (const match of source.matchAll(/(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?["']([^"']+)["']/g)) {
     const specifier = match[1];
     if (!specifier.startsWith(".")) continue;
+    relativeImports++;
     const target = path.resolve(path.dirname(file), specifier);
     try {
       const info = await stat(target);
@@ -30,5 +33,6 @@ for (const file of files) {
     }
   }
 }
+assert.ok(relativeImports > 0, "No relative module imports were inspected");
 assert.deepEqual(missing, [], "Broken relative imports detected");
 console.log(`Validated relative imports in ${files.length} source modules.`);
