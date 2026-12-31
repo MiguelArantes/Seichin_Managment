@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-
-// repository.js reads location.search when imported by the domain module.
-globalThis.location = { search: "" };
-const { ageOn, ageGroup, money, datePT } = await import("../src/domain/dojo.js");
+import { ageOn, ageGroup, money, datePT } from "../src/domain/formatters.js";
 
 test("ageOn calculates birthdays before, on and after the birthday", () => {
   assert.equal(ageOn("2026-11-19", "1983-11-20"), 42);
