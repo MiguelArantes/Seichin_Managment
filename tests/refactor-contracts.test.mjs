@@ -45,3 +45,19 @@ test("finance form and domain share the same debt-period validator", async () =>
   assert.match(handlers, /isValidDebtPeriod\(data\.kind,data\.period\)/);
   assert.match(rules, /export function isValidDebtPeriod\(/);
 });
+
+test("dashboard and attendance views are extracted from the application shell", async () => {
+  const [shell, dashboard, attendance] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/dashboard.js"),
+    source("../src/app/views/attendance.js")
+  ]);
+  assert.match(shell, /import \{dashboardView\} from "\.\/views\/dashboard\.js"/);
+  assert.match(shell, /import \{attendanceView,attendanceStudentOptions\} from "\.\/views\/attendance\.js"/);
+  assert.doesNotMatch(shell, /async function dashboardView\s*\(/);
+  assert.doesNotMatch(shell, /async function attendanceView\s*\(/);
+  assert.doesNotMatch(shell, /function attendanceStudentOptions\s*\(/);
+  assert.match(dashboard, /export async function dashboardView\s*\(/);
+  assert.match(attendance, /export async function attendanceView\s*\(/);
+  assert.match(attendance, /export function attendanceStudentOptions\s*\(/);
+});
