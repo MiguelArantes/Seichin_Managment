@@ -40,8 +40,7 @@ export async function birthdays(now=new Date()){
 }
 
 
-export async function potentialChurn(now=new Date()){
- const [students,attendance]=await Promise.all([all("students"),all("attendance")]);
+export function calculatePotentialChurn(students,attendance,now=new Date()){
  const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
  const todayUtc=Date.parse(todayKey+"T00:00:00Z");
  const latestByStudent=new Map();
@@ -60,4 +59,9 @@ export async function potentialChurn(now=new Date()){
   const risk=days>=21?"red":days>=15?"orange":"yellow";
   return [{student,lastDate,days,risk}];
  }).sort((a,b)=>b.days-a.days||String(a.student.name||"").localeCompare(String(b.student.name||""),"pt-PT"));
+}
+
+export async function potentialChurn(now=new Date()){
+ const [students,attendance]=await Promise.all([all("students"),all("attendance")]);
+ return calculatePotentialChurn(students,attendance,now);
 }
