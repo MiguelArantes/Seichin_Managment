@@ -5,11 +5,15 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
   const pageErrors = [];
+  const consoleErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   assert.equal(response?.status(), 200, "Homepage did not load");
-  await page.locator("#app .app").waitFor({ timeout: 15000 });
-  assert.equal(await page.locator("#app .boot-error").count(), 0, "Startup error screen was rendered");
+  await page.waitForFunction(() => document.querySelector("#app .app, #app .boot-error, #app > .boot"), { timeout: 15000 });
+  const app = await page.locator("#app").innerText();
+  assert.equal(await page.locator("#app .app").count(), 1,
+    `Application did not render. Screen: ${app}\\nBrowser errors: ${pageErrors.join(" | ")}\\nConsole: ${consoleErrors.join(" | ")}`);
 
   for (const [section, heading] of [
     ["students", "Alunos"],
