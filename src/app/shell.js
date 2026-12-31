@@ -10,6 +10,7 @@ async function maybeCreateScheduledBackup(){const settings=await db.get("meta","
 import {nav,navIcon} from "./navigation.js";
 import {dashboardView} from "./views/dashboard.js";
 import {attendanceView,attendanceStudentOptions} from "./views/attendance.js";
+import {openStudent,openStudentProfile} from "./views/student-profile.js";
 import {studentsView} from "./views/students.js";
 import {birthdaysView} from "./views/birthdays.js";
 import {enrollmentsView} from "./views/enrollments.js";
@@ -53,7 +54,6 @@ async function render(root){
  root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"&&access?.spreadsheetId){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-edit-schedule],[data-register-event],[data-toggle-registration],[data-annul-debt],[data-delete-debt],[data-edit-payment],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: podes consultar os dados, mas não os alterar.";root.querySelector("main.content")?.prepend(note);}
 }
 
-function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
 async function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}){
  if(!button)return action();
  if(button.disabled)return;
@@ -79,32 +79,6 @@ function bind(root){
  bindEventHandlers(root,{render});
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup});
 }
-async function openStudentProfile(id){
- const [student,attendance,events,registrations,graduations,debts,payments,enrollments,schedules]=await Promise.all([db.get("students",id),db.all("attendance"),db.all("events"),db.all("registrations"),db.all("graduations"),db.all("debts"),db.all("payments"),db.all("studentEnrollments"),db.all("schedules")]);
- if(!student)return;
- const recentAttendance=attendance.filter(x=>x.studentId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
- const eventRows=registrations.filter(x=>x.studentId===id).map(x=>({registration:x,event:events.find(e=>e.id===x.eventId)})).filter(x=>x.event);
- const studentGrads=graduations.filter(x=>x.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
- const studentDebts=debts.filter(x=>x.studentId===id).sort((a,b)=>b.period.localeCompare(a.period));
- const studentPayments=payments.filter(x=>x.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
- const studentEnrollments=enrollments.filter(x=>x.studentId===id).sort((a,b)=>(b.effectiveDate||"").localeCompare(a.effectiveDate||""));
- const section=(title,body)=>'<section class="profile-section"><h3>'+title+'</h3>'+body+'</section>';
- const lines=(items,fn,empty)=>items.length?items.map(fn).join(""):'<p class="empty">'+empty+'</p>';
- $("#student-profile-content").innerHTML='<div class="profile-summary"><strong>'+esc(student.name)+'</strong><p>'+esc((student.modalities||[]).join(" · ")||"Sem modalidade")+' · '+(student.status==="inactive"?"Inativo":"Ativo")+'</p></div>'+
- section("Dados pessoais",'<p>Nascimento: '+datePT(student.birthDate)+'<br>Telefone: '+esc(student.phone1||"—")+(student.phone2?" / "+esc(student.phone2):"")+'<br>Email: '+esc(student.email1||"—")+(student.email2?" / "+esc(student.email2):"")+'</p><p>N.º associado geral: '+esc(student.memberNumber||"—")+'</p>')+
- section("Números de associação e federação",'<p>Karate — associado: '+esc(student.karateAssociationNumber||"—")+' · Federação: '+esc(student.karateFederationNumber||"—")+'<br>Jiu-Jitsu — associado: '+esc(student.jiuJitsuAssociationNumber||"—")+' · Federação: '+esc(student.jiuJitsuFederationNumber||"—")+"</p>")+ 
- section("Turmas habituais",'<p>'+((student.classIds||[]).map(id=>{const x=schedules.find(row=>row.id===id);return x?esc(x.day)+" · "+esc(x.time)+" · "+esc(x.modality)+" · "+esc(x.group)+" · "+esc(x.name||"Turma"):"";}).filter(Boolean).join("<br>")||"Sem turmas habituais associadas.")+"</p>")+
- section("Valores",'<p>Mensalidade: '+money(student.monthlyFee)+'<br>Anuidade: '+money(student.annualFee)+'</p>')+
- section("Inscrições",lines(studentEnrollments,x=>'<article class="list-row"><div>'+esc(({initial_enrollment:"Inscrição inicial",renewal:"Renovação",cancellation:"Cancelamento"})[x.eventType]||x.eventType)+'<small>'+datePT(x.effectiveDate)+'</small></div></article>',"Sem histórico de inscrições."))+
- section("Presenças recentes",lines(recentAttendance,x=>'<article class="list-row"><div>'+esc(x.modality)+' · '+esc(x.group)+'<small>'+datePT(x.date)+'</small></div></article>',"Sem presenças registadas."))+
- section("Graduações",lines(studentGrads,x=>'<article class="list-row"><div>'+esc(x.modality)+' · '+esc(x.belt)+'<small>'+datePT(x.date)+'</small></div></article>',"Sem graduações registadas."))+
- section("Estágios e competições",lines(eventRows,x=>'<article class="list-row"><div>'+esc(x.event.name)+'<small>'+esc(x.event.type)+' · '+datePT(x.event.date)+' · '+(x.registration.present?"Presente":"Inscrito")+'</small></div></article>',"Sem participações registadas."))+
- section("Financeiro",lines(studentDebts,x=>'<article class="list-row"><div>'+esc(x.kind==="annual"?"Anuidade":"Mensalidade")+' · '+esc(x.period)+'<small>'+esc(x.status)+'</small></div><strong>'+money(Math.max(0,Number(x.amount)-Number(x.paid||0)))+'</strong></article>',"Sem valores a pagar registados.")+lines(studentPayments,x=>'<article class="list-row"><div>Valor recebido · '+datePT(x.date)+'<small>'+esc(x.note||x.period||"")+'</small></div><strong>'+money(x.amount)+'</strong></article>',"Sem valores recebidos registados."))+
- (student.notes?section("Notas",'<p>'+esc(student.notes)+'</p>'):"");
- const actions=document.createElement("div");actions.className="row-actions profile-actions";actions.innerHTML='<button class="button secondary" data-profile-action="edit" data-student-id="'+esc(student.id)+'">Editar ficha</button><button class="button secondary" data-profile-action="payment" data-student-id="'+esc(student.id)+'">Registar valor recebido</button><button class="button secondary" data-profile-action="event" data-student-id="'+esc(student.id)+'">Estágios e competições</button><button class="button secondary" data-profile-action="graduation" data-student-id="'+esc(student.id)+'">Registar graduação</button>';$("#student-profile-content").append(actions);
- $("#student-profile-dialog").showModal();
-}
-async function openStudent(s=null){const d=$("#student-dialog"),f=$("#student-form");f.reset();$("#student-dialog-title").textContent=s?"Editar aluno":"Novo aluno";if(s){for(const [k,v] of Object.entries(s))if(f.elements[k])f.elements[k].value=v;f.elements.id.value=s.id;f.querySelectorAll('[name="modalities"]').forEach(c=>c.checked=(s.modalities||[]).includes(c.value));}const schedules=await db.all("schedules");$("#student-schedule-options").innerHTML=schedules.length?schedules.sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)).map(row=>'<label class="check"><input type="checkbox" name="classIds" value="'+esc(row.id)+'" '+((s?.classIds||[]).includes(row.id)?"checked":"")+"> "+esc(row.day)+" · "+esc(row.time)+" · "+esc(row.modality)+" · "+esc(row.group)+" · "+esc(row.name||"Turma")+"</label>").join(""):'<p class="empty">Cria primeiro os horários no separador Horários.</p>';d.showModal();}
 async function loadGIS(){if(window.google?.accounts?.oauth2)return;await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=resolve;s.onerror=()=>reject(new Error("Não foi possível carregar o login Google. Verifica a ligação à internet."));document.head.append(s);});}
 async function exportBackup(){const data=await db.exportAll(),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="seichin-dojo-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);}
 async function importBackup(e){const file=e.target.files?.[0];if(!file)return;if(!confirm("Atenção: restaurar esta cópia substitui os dados operacionais locais actuais. As definições de ligação Google deste dispositivo serão preservadas. Foi exportada uma cópia de segurança automática antes da substituição. Continuar?")){e.target.value="";return;}try{await db.createAutomaticBackup("pre-import-"+Date.now());const result=await db.importAll(JSON.parse(await file.text()));alert("Cópia restaurada: "+result.records+" registos em "+result.tables+" tabelas. Os registos foram preparados para sincronização.");render($("#app"));}catch(err){alert("Erro ao importar: "+err.message);}e.target.value="";}
