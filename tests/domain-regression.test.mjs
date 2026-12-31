@@ -181,3 +181,19 @@ test("attendance roster restricts a selected class to its active enrolled studen
   assert.deepEqual(manual.regular.map(student => student.id), ["s1", "s2"]);
   assert.deepEqual(manual.other.map(student => student.id), ["s5"]);
 });
+
+test("editing an overpayment reverses surplus credit before reducing settled debt", async () => {
+  const { adjustPaymentAllocation } = await import("../src/domain/financial-rules.js");
+  const debt = { id: "d1", studentId: "s1", kind: "monthly", period: "2026-03", amount: 100, paid: 100, status: "paid" };
+  const result = adjustPaymentAllocation(debt, 50, -100);
+  assert.deepEqual(result.debt, { ...debt, paid: 50, status: "partial" });
+  assert.equal(result.credit, 0);
+});
+
+test("increasing an edited payment settles the remaining debt before creating credit", async () => {
+  const { adjustPaymentAllocation } = await import("../src/domain/financial-rules.js");
+  const debt = { id: "d1", studentId: "s1", kind: "monthly", period: "2026-03", amount: 100, paid: 80, status: "partial" };
+  const result = adjustPaymentAllocation(debt, 0, 50);
+  assert.deepEqual(result.debt, { ...debt, paid: 100, status: "paid" });
+  assert.equal(result.credit, 30);
+});
