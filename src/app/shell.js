@@ -10,6 +10,7 @@ async function maybeCreateScheduledBackup(){const settings=await db.get("meta","
 import {nav,navIcon} from "./navigation.js";
 import {studentsView} from "./views/students.js";
 import {birthdaysView} from "./views/birthdays.js";
+import {enrollmentsView} from "./views/enrollments.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -64,11 +65,6 @@ function attendanceStudentOptions(students,modality,scheduleId=""){
  const other=active.filter(s=>!regular.some(r=>r.id===s.id)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
  const option=s=>`<label class="check"><input type="checkbox" name="studentIds" value="${esc(s.id)}"> ${esc(s.name)}</label>`;
  return `<div class="form-grid"><div><h3>Alunos habituais</h3>${regular.map(option).join("")||'<p class="empty">Sem alunos associados a esta modalidade.</p>'}</div><div><h3>Outros alunos</h3><p class="hint">Também podem frequentar esta turma.</p>${other.map(option).join("")||'<p class="empty">Sem outros alunos ativos.</p>'}</div></div>`;
-}
-async function enrollmentsView(){
- const [students,events]=await Promise.all([db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("studentEnrollments")]);
- const ordered=events.sort((a,b)=>(b.effectiveDate||"").localeCompare(a.effectiveDate||""));
- return `<div class="page-head"><div><p class="eyebrow">CICLO DE VIDA DO ALUNO</p><h1>Inscrições</h1></div></div><form class="panel form-grid" id="enrollment-form"><h2 class="span-all">Registar acontecimento</h2><label>Aluno<select name="studentId" required><option value="">Selecionar aluno</option>${students.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.status==="inactive"?"Inativo":"Ativo"}</option>`).join("")}</select></label><label>Tipo<select name="eventType"><option value="initial_enrollment">Inscrição inicial</option><option value="renewal">Renovação anual</option><option value="cancellation">Cancelamento</option></select></label><label>Data efetiva<input name="effectiveDate" type="date" value="${today()}" required></label><label>Ano de inscrição<input name="enrollmentYear" type="number" min="2000" max="2100" value="${new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear()}"></label><label class="span-all">Notas<input name="notes"></label><button class="button primary span-all" type="submit">Registar</button></form><section class="panel"><h2>Histórico</h2>${ordered.map(e=>{const s=students.find(x=>x.id===e.studentId);const label={initial_enrollment:"Inscrição inicial",renewal:"Renovação anual",cancellation:"Cancelamento"}[e.eventType]||e.eventType;return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno")}</strong><small>${label} · ${datePT(e.effectiveDate)} · ${esc(e.enrollmentYear||"")}${e.notes?" · "+esc(e.notes):""}</small></div><span class="hint">Histórico</span></article>`;}).join("")||'<p class="empty">Ainda não existem acontecimentos de inscrição.</p>'}</section>`;
 }
 async function attendanceView(){
  const [students,rows,schedules]=await Promise.all([db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance"),db.all("schedules")]);
