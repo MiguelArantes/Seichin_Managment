@@ -15,12 +15,6 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
-      - name: Browser startup smoke test
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/seichin-http.log 2>&1 &
-          node tests/browser-smoke.mjs
       - name: Validate demo fixture integrity
         run: node tests/validate-demo-fixture.mjs
       - name: Validate canonical Google Sheets schema

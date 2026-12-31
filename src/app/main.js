@@ -1,5 +1,5 @@
 // Inicia a aplicação através do módulo principal.
-const BUILD_VERSION="20261231-stable-recovery1";
+const BUILD_VERSION="20261231-finance-rebuild2";
 const root=document.querySelector("#app");
 const showStartupError=error=>{
  console.error("Seichin Dojo startup failed",error);
@@ -10,7 +10,10 @@ const showStartupError=error=>{
  console.error(errorType,detail);
  root.querySelector("#retry-start")?.remove();
 };
-import("./shell.js?v=20261231-stable-recovery1").then(({renderShell})=>renderShell(root)).catch(showStartupError);
+try{
+ const {renderShell}=await import("./shell.js?v="+BUILD_VERSION);
+ renderShell(root);
+}catch(error){showStartupError(error);}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
  window.addEventListener("load",async()=>{
   try{
