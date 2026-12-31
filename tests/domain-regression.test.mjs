@@ -148,3 +148,8 @@ test("navigation module exposes every current section and its icon", async () =>
   }
   assert.match(navIcon("dashboard"), /viewBox="0 0 24 24"/);
 });
+
+test("print module exports the dojo roster printing action", async () => {
+  const { printDojoRoster } = await import("../src/app/print.js");
+  assert.equal(typeof printDojoRoster, "function");
+});
