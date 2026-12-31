@@ -1,6 +1,7 @@
 import {all,put,get} from "../data/repository.js";
 import {ageGroup,ageOn,datePT,money} from "./formatters.js";
 import {activeOnDate} from "./enrollment-rules.js";
+import {allocatePayment} from "./financial-rules.js";
 export {ageGroup,ageOn,datePT,money} from "./formatters.js";
 export const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
 export const AGE_GROUPS=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
@@ -94,9 +95,10 @@ export async function applyPayment({studentId,kind,period,amount,note="",date=ne
   if(!existing){const student=await get("students",studentId);const fee=Number(kind==="annual"?student?.annualFee:student?.monthlyFee)||0;if(student&&fee>0)await put("debts",{studentId,kind,period,amount:fee,paid:0,status:"open"});}
  }
  const payment=await put("payments",{studentId,kind,period,amount,note,date,method,invoiceIssued:invoiceIssued===true||invoiceIssued==="true",invoiceNumber:String(invoiceNumber||"").trim()});
- let remaining=amount;const todayKey=new Date().toISOString().slice(0,10);const debts=(await all("debts")).filter(d=>{if(d.studentId!==studentId||["paid","annulled"].includes(d.status))return false;if(kind==="credit"){const due=d.kind==="annual"?String(d.period)+"-01-01":String(d.period)+"-01";return due<=todayKey;}return true;}).sort((a,b)=>a.period.localeCompare(b.period));
- for(const d of debts){if(remaining<=0)break;if(kind!=="credit"&&d.kind!==kind)continue;if(period&&kind!=="credit"&&d.period!==period)continue;const due=Math.max(0,Number(d.amount)-Number(d.paid||0));const applied=Math.min(due,remaining);d.paid=Number(d.paid||0)+applied;d.status=d.paid>=Number(d.amount)?"paid":"partial";await put("debts",d);remaining-=applied;}
- if(remaining>0&&kind!=="other"){const key="credit:"+studentId,old=await get("settings",key);await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+remaining});}
+ const todayKey=new Date().toISOString().slice(0,10);const debts=await all("debts");
+ const allocation=allocatePayment(debts,{studentId,kind,period,amount,todayKey});
+ for(const debt of allocation.updatedDebts)await put("debts",debt);
+ if(allocation.remaining>0&&kind!=="other"){const key="credit:"+studentId,old=await get("settings",key);await put("settings",{id:key,studentId,credit:Number(old?.credit||0)+allocation.remaining});}
  return payment;
 }
 

@@ -52,3 +52,50 @@ test("activeOnDate evaluates enrollment history by effective date", async () => 
   assert.equal(activeOnDate(events, "s2", "2026-03-01"), true);
   assert.equal(activeOnDate(events, "missing", "2026-03-01"), false);
 });
+
+test("allocatePayment applies a partial payment to the selected monthly debt", async () => {
+  const { allocatePayment } = await import("../src/domain/financial-rules.js");
+  const debts = [{id:"d1",studentId:"s1",kind:"monthly",period:"2026-03",amount:50,paid:10,status:"partial"}];
+  const result = allocatePayment(debts,{studentId:"s1",kind:"monthly",period:"2026-03",amount:20,todayKey:"2026-03-20"});
+  assert.deepEqual(result.updatedDebts,[{...debts[0],paid:30,status:"partial"}]);
+  assert.equal(result.remaining,0);
+  assert.equal(debts[0].paid,10);
+});
+
+test("allocatePayment settles oldest matching debts and returns the surplus", async () => {
+  const { allocatePayment } = await import("../src/domain/financial-rules.js");
+  const debts = [
+    {id:"d2",studentId:"s1",kind:"monthly",period:"2026-02",amount:30,paid:0,status:"open"},
+    {id:"d1",studentId:"s1",kind:"monthly",period:"2026-01",amount:40,paid:10,status:"partial"},
+    {id:"d3",studentId:"s1",kind:"monthly",period:"2026-03",amount:25,paid:0,status:"open"}
+  ];
+  const result = allocatePayment(debts,{studentId:"s1",kind:"monthly",amount:80,todayKey:"2026-03-20"});
+  assert.deepEqual(result.updatedDebts.map(d=>[d.id,d.paid,d.status]),[["d1",40,"paid"],["d2",30,"paid"],["d3",20,"partial"]]);
+  assert.equal(result.remaining,0);
+});
+
+test("allocatePayment credit only applies to debts already due and ignores settled or other students' debts", async () => {
+  const { allocatePayment } = await import("../src/domain/financial-rules.js");
+  const debts = [
+    {id:"future",studentId:"s1",kind:"monthly",period:"2027-01",amount:20,paid:0,status:"open"},
+    {id:"paid",studentId:"s1",kind:"monthly",period:"2026-01",amount:20,paid:20,status:"paid"},
+    {id:"annulled",studentId:"s1",kind:"annual",period:"2026",amount:20,paid:0,status:"annulled"},
+    {id:"other",studentId:"s2",kind:"monthly",period:"2026-01",amount:20,paid:0,status:"open"},
+    {id:"due",studentId:"s1",kind:"annual",period:"2026",amount:35,paid:5,status:"partial"}
+  ];
+  const result = allocatePayment(debts,{studentId:"s1",kind:"credit",amount:40,todayKey:"2026-12-31"});
+  assert.deepEqual(result.updatedDebts.map(d=>[d.id,d.paid,d.status]),[["due",35,"paid"]]);
+  assert.equal(result.remaining,10);
+});
+
+test("allocatePayment filters by kind and period for a targeted payment", async () => {
+  const { allocatePayment } = await import("../src/domain/financial-rules.js");
+  const debts = [
+    {id:"annual",studentId:"s1",kind:"annual",period:"2026",amount:100,paid:0,status:"open"},
+    {id:"jan",studentId:"s1",kind:"monthly",period:"2026-01",amount:50,paid:0,status:"open"},
+    {id:"feb",studentId:"s1",kind:"monthly",period:"2026-02",amount:50,paid:0,status:"open"}
+  ];
+  const result = allocatePayment(debts,{studentId:"s1",kind:"monthly",period:"2026-02",amount:60,todayKey:"2026-12-31"});
+  assert.deepEqual(result.updatedDebts.map(d=>[d.id,d.paid,d.status]),[["feb",50,"paid"]]);
+  assert.equal(result.remaining,10);
+});
