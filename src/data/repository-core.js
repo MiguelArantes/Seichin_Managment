@@ -5,7 +5,7 @@ export const TABLES=["students","studentEnrollments","attendance","events","regi
 export const QUEUE="syncQueue";
 let dbPromise;
 const uuid=()=>crypto.randomUUID();
-function changed(){window.dispatchEvent(new CustomEvent("seichin:data-changed"));}
+export function changed(){window.dispatchEvent(new CustomEvent("seichin:data-changed"));}
 export function openDatabase(){
  if(dbPromise)return dbPromise;
  dbPromise=new Promise((resolve,reject)=>{
