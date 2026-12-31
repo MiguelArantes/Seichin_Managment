@@ -1,13 +1,12 @@
 import * as db from "../../data/repository.js";
 import {today,escapeHtml as esc} from "../utils.js";
 import {MODALITIES,AGE_GROUPS,datePT} from "../../domain/dojo.js";
+import {attendanceRoster} from "../../domain/attendance-rules.js";
 
 export function attendanceStudentOptions(students,modality,scheduleId=""){
- const active=students.filter(s=>s.status!=="inactive");
- const regular=active.filter(s=>scheduleId?(s.classIds||[]).includes(scheduleId):(s.modalities||[]).includes(modality)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
- const other=active.filter(s=>!regular.some(r=>r.id===s.id)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
+ const {regular,other}=attendanceRoster(students,modality,scheduleId);
  const option=s=>`<label class="check"><input type="checkbox" name="studentIds" value="${esc(s.id)}"> ${esc(s.name)}</label>`;
- return `<div class="form-grid"><div><h3>Alunos habituais</h3>${regular.map(option).join("")||'<p class="empty">Sem alunos associados a esta modalidade.</p>'}</div><div><h3>Outros alunos</h3><p class="hint">Também podem frequentar esta turma.</p>${other.map(option).join("")||'<p class="empty">Sem outros alunos ativos.</p>'}</div></div>`;
+ return `<div class="form-grid"><div><h3>${scheduleId?"Alunos inscritos nesta turma":"Alunos habituais"}</h3>${regular.map(option).join("")||'<p class="empty">Sem alunos inscritos nesta turma.</p>'}</div>${scheduleId?"":`<div><h3>Outros alunos</h3><p class="hint">Também podem frequentar esta aula.</p>${other.map(option).join("")||'<p class="empty">Sem outros alunos ativos.</p>'}</div>`}</div>`;
 }
 
 export async function attendanceView(){
@@ -21,7 +20,7 @@ export async function attendanceView(){
  <label>Horário / turma<select name="scheduleChoice" id="attendance-schedule"><option value="">Escolher manualmente · todas as turmas</option>${scheduleOptions(today())}</select></label>
  <label>Modalidade<select name="modality" id="attendance-modality">${MODALITIES.map(m=>`<option>${m}</option>`).join("")}</select></label>
  <label>Turma<select name="group">${AGE_GROUPS.map(m=>`<option>${m}</option>`).join("")}</select></label>
- <div class="span-all"><h2>Alunos presentes</h2><p class="hint">Seleciona os alunos. Podes marcar alunos de outras modalidades quando participam nesta aula.</p><div id="attendance-students">${attendanceStudentOptions(active,firstMod)}</div></div>
+ <div class="span-all"><h2>Alunos presentes</h2><p class="hint">Seleciona os alunos presentes na turma escolhida.</p><div id="attendance-students">${attendanceStudentOptions(active,firstMod)}</div></div>
  <button class="button primary span-all" type="submit">Registar presenças selecionadas</button></form>
  <section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)}${a.scheduleId?" · "+esc(schedules.find(x=>x.id===a.scheduleId)?.name||"Horário associado"):""} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
  return {content,students,schedules};
