@@ -17,3 +17,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .nav-bottom button{min-width:0;min-height:44px}
  .nav-bottom button svg{width:21px;height:21px}
 }
+
+
+/* Informação de diagnóstico no ecrã de arranque. */
+.startup-error-info{margin:20px 0;padding:16px;background:#f6f3ed;border:1px solid #e7dfd2;border-radius:10px;text-align:left;overflow-wrap:anywhere}.startup-error-info strong{display:block;margin-top:8px}.startup-error-info p{margin:6px 0 14px}.startup-error-info pre{max-height:42vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.78rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;margin:8px 0 0}
