@@ -23,3 +23,19 @@ jobs:
         run: node tests/validate-demo-fixture.mjs
       - name: Validate canonical Google Sheets schema
         run: node tests/validate-sheet-schema.mjs
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium and Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local application server
+        run: python3 -m http.server 4173 > /tmp/seichin-http.log 2>&1 &
+      - name: Verify startup and primary navigation
+        run: node tests/browser-smoke.mjs
