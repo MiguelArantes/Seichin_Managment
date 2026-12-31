@@ -17,6 +17,8 @@ jobs:
           find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
       - name: Run domain regression tests
         run: node --test tests/*.test.mjs
+      - name: Validate relative module imports
+        run: node tests/validate-module-graph.mjs
       - name: Validate demo fixture integrity
         run: node tests/validate-demo-fixture.mjs
       - name: Validate canonical Google Sheets schema
