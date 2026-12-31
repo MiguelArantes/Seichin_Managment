@@ -41,7 +41,9 @@ Views may call domain services, but should not duplicate business rules.
 
 Google Sheets is the shared, persistent source of dojo data. IndexedDB is a local cache and offline workspace; pending changes are queued for synchronization.
 
-- `data/repository.js` owns local CRUD, access checks and the pending-change queue.
+- `data/repository.js` is the compatibility entry point used by existing consumers.
+- `data/repository-core.js` owns IndexedDB, local CRUD, access checks and the pending-change queue.
+- `data/repository-backups.js` owns backup export, automatic snapshots and validated restore.
 - `integrations/google/oauth.js` owns Google sign-in and token state.
 - `integrations/google/api.js` is the authenticated HTTP transport for Google APIs.
 - `integrations/google/drive.js` owns Drive folder, workbook and permission operations.
