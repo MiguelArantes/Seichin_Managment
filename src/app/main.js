@@ -1,5 +1,5 @@
 // Inicia a aplicação através do módulo principal.
-const BUILD_VERSION="debug-20261229-1935";
+const BUILD_VERSION="20261231-payment-edit-fix1";
 const root=document.querySelector("#app");
 const showStartupError=error=>{
  console.error("Seichin Dojo startup failed",error);
