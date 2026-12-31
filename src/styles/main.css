@@ -26,7 +26,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* Cartões recolhíveis do resumo: contagem discreta ao lado do título. */
-.dashboard-collapsible-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;cursor:pointer;list-style-position:inside}
-.dashboard-collapsible-summary h2{margin:0}
-.dashboard-panel-count{font-size:.9rem;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.dashboard-collapsible-summary{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:space-between;gap:8px;cursor:pointer;list-style-position:inside}
+.dashboard-collapsible-summary h2{margin:0;min-width:0;white-space:nowrap;font-size:clamp(.88rem,4vw,1.1rem)}
+.dashboard-panel-count{flex-shrink:0;white-space:nowrap;font-size:.9rem;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .dashboard-collapsible[open]>.dashboard-collapsible-summary{margin-bottom:14px}
