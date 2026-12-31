@@ -58,7 +58,7 @@ async function studentsView(){
  return `<div class="page-head"><div><p class="eyebrow">GESTÃO DE ALUNOS</p><h1>Alunos</h1></div><div class="row-actions"><button class="button secondary" id="print-students">Lista PDF</button><button class="button primary" id="new-student">+ Novo aluno</button></div></div><div class="panel"><input class="search" id="student-search" placeholder="Pesquisar aluno…"><div class="form-grid"><label>Modalidade<select id="student-modality-filter"><option value="all">Todas as modalidades</option>${MODALITIES.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("")}</select></label><label>Inscrição<select id="student-enrollment-filter" value="all"><option value="all">Todos</option><option value="active">Só inscritos</option><option value="inactive">Não inscritos</option></select></label></div><div class="table-list" id="student-list">${students.sort((a,b)=>a.name.localeCompare(b.name)).map(studentRow).join("")||'<p class="empty">Ainda não existem alunos.</p>'}</div></div><dialog id="student-dialog"><form method="dialog" id="student-form"><div class="dialog-head"><h2 id="student-dialog-title">Novo aluno</h2><button class="icon-btn" type="submit" value="cancel" formnovalidate aria-label="Fechar">×</button></div><input type="hidden" name="id"><label>Nome completo<input name="name" required></label><div class="form-grid"><label>Data de nascimento<input name="birthDate" type="date" required></label><label>Estado<input name="statusLabel" value="Gerido no separador Inscrições" disabled></label><label>Telefone 1<input name="phone1" type="tel"></label><label>Telefone 2<input name="phone2" type="tel"></label><label>Email 1<input name="email1" type="email"></label><label>Email 2<input name="email2" type="email"></label><label>Mensalidade (€)<input name="monthlyFee" type="number" min="0" step=".01" value="0"></label><label>Anuidade (€)<input name="annualFee" type="number" min="0" step=".01" value="0"></label><label>Número de associado<input name="memberNumber"></label><label>N.º federação Karate<input name="karateFederationNumber"></label><label>N.º federação Jiu-Jitsu<input name="jiuJitsuFederationNumber"></label><label>N.º associado Karate<input name="karateAssociationNumber"></label><label>N.º associado Jiu-Jitsu<input name="jiuJitsuAssociationNumber"></label></div><fieldset><legend>Modalidades</legend>${MODALITIES.map(m=>`<label class="check"><input type="checkbox" name="modalities" value="${m}"> ${m}</label>`).join("")}</fieldset><fieldset id="student-schedules-fieldset"><legend>Turmas habituais</legend><p class="hint">Podes associar o aluno a várias turmas.</p><div id="student-schedule-options"><p class="hint">A carregar horários…</p></div></fieldset><label>Notas<textarea name="notes" rows="2"></textarea></label><button class="button primary" type="submit">Guardar aluno</button></form></dialog><dialog id="student-profile-dialog"><div class="dialog-head"><h2>Ficha do aluno</h2><button class="icon-btn" type="button" data-close-profile>×</button></div><div id="student-profile-content"></div></dialog>`;
 }
 async function birthdaysView(){const rows=await birthdays(),now=new Date(),monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()),dow=monday.getDay();monday.setDate(monday.getDate()+(dow===0?-6:1-dow));const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);const inWeek=rows.filter(s=>s.next>=monday&&s.next<=sunday),upcoming=rows.filter(s=>s.next>sunday);const card=s=>{const birth=new Date(s.birthDate+"T00:00:00"),age=s.next.getFullYear()-birth.getFullYear();return `<article class="list-row"><div><strong>${esc(s.name)}</strong><small>${datePT(s.next.toISOString().slice(0,10))} · ${age} anos</small></div><strong>${s.days===0?"Hoje":s.days+" dias"}</strong><button class="text-btn" data-view-student="${s.id}">Ficha</button></article>`;};return `<div class="page-head"><div><p class="eyebrow">COMUNIDADE</p><h1>Aniversários</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="panel"><h2>Esta semana</h2>${inWeek.map(card).join("")||`<p class="empty">Não há aniversários esta semana.</p>`}</section><section class="panel"><h2>Próximos aniversários</h2>${upcoming.map(card).join("")||`<p class="empty">Não há aniversários próximos.</p>`}</section>`;}
-import {printDojoRoster} from "./print.js";
+import {printDojoRoster,printEventRoster} from "./print.js";
 
 function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
 function attendanceStudentOptions(students,modality,scheduleId=""){
@@ -102,72 +102,7 @@ async function eventsView(){
  const [events,regs,students]=await Promise.all([db.all("events"),db.all("registrations"),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted"))]);
  return `<div class="page-head"><div><p class="eyebrow">ATIVIDADES</p><h1>Estágios e competições</h1></div><button class="button primary" id="new-event">+ Criar evento</button></div><div class="panel"><label>Tipo de evento<select id="event-type-filter"><option value="all">Todos</option><option>Estágio</option><option>Competição</option></select></label>${events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<article class="event-card" data-event-type="${esc(e.type)}"><div class="event-top"><div><strong>${esc(e.name)}</strong><small>${esc(e.type)} · ${datePT(e.date)} · ${esc(e.location||"Local por definir")}</small></div><div class="row-actions"><button class="text-btn" data-register-event="${e.id}">Inscrever aluno</button><button class="text-btn" data-print-event="${e.id}">Lista PDF</button></div></div><div class="event-regs">${regs.filter(r=>r.eventId===e.id).map(r=>{const st=students.find(x=>x.id===r.studentId);return `<span>${esc(st?.name||"Aluno")}${e.type==="Competição"&&r.weightKg?` · ${esc(r.weightKg)} kg`:""} · ${r.present?"Presente":"Inscrito"} <button class="text-btn" data-toggle-registration="${r.id}">${r.present?"Anular presença":"Marcar presença"}</button><button class="text-btn danger" data-remove-registration="${r.id}">Remover inscrição</button></span>`;}).join("")||'<small>Sem inscrições</small>'}</div></article>`).join("")||'<p class="empty">Ainda não existem eventos.</p>'}</div><dialog id="event-dialog"><form method="dialog" id="event-form"><div class="dialog-head"><h2>Criar evento</h2><button class="icon-btn" type="submit" value="cancel" formnovalidate>×</button></div><label>Nome<input name="name" required></label><label>Tipo<select name="type"><option>Estágio</option><option>Competição</option></select></label><label>Modalidade<select name="modality" required><option value="">Selecionar modalidade</option>${MODALITIES.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("")}</select></label><label>Data<input name="date" type="date" required></label><label>Local<input name="location"></label><label>Notas<textarea name="notes"></textarea></label><button class="button primary" type="submit">Criar evento</button></form></dialog><dialog id="register-dialog"><form method="dialog" id="register-form"><div class="dialog-head"><h2>Inscrever aluno</h2><button class="icon-btn" type="submit" value="cancel" formnovalidate>×</button></div><input type="hidden" name="eventId"><label>Aluno<select name="studentId" required><option value="">Selecionar</option>${students.map(st=>`<option value="${st.id}">${esc(st.name)}</option>`).join("")}</select></label><label id="registration-weight-field" hidden>Peso (kg)<input name="weightKg" type="number" min="1" max="300" step="0.1" inputmode="decimal" placeholder="Ex.: 62,5"></label><button class="button primary" type="submit">Inscrever</button></form></dialog>`;
 }
-async function printEventRoster(eventId){
- const [events,regs,students,graduations]=await Promise.all([db.all("events"),db.all("registrations"),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("graduations")]);
- const event=events.find(e=>e.id===eventId);
- if(!event)throw new Error("Não foi possível encontrar este evento.");
- const eventRegs=regs.filter(r=>r.eventId===eventId);
- if(!eventRegs.length){alert("Este evento ainda não tem alunos inscritos.");return;}
- const eventDate=new Date(event.date+"T00:00:00");
- const ageAtEvent=birthDate=>{
-  if(!birthDate)return null;
-  const born=new Date(birthDate+"T00:00:00");
-  if(Number.isNaN(born.getTime())||born>eventDate)return null;
-  let age=eventDate.getFullYear()-born.getFullYear();
-  if(eventDate.getMonth()<born.getMonth()||(eventDate.getMonth()===born.getMonth()&&eventDate.getDate()<born.getDate()))age--;
-  return age;
- };
- const participants=eventRegs.map(reg=>{
-  const student=students.find(st=>st.id===reg.studentId);
-  if(!student)return null;
-  const eligible=graduations.filter(g=>g.studentId===student.id&&(!event.modality||g.modality===event.modality)&&g.date<=event.date).sort((a,b)=>b.date.localeCompare(a.date));
-  return {name:student.name||"",age:ageAtEvent(student.birthDate),belt:eligible[0]?.belt||"Não registado",weightKg:reg.weightKg||""};
- }).filter(Boolean).sort((a,b)=>(a.age??999)-(b.age??999)||a.belt.localeCompare(b.belt,"pt-PT",{numeric:true,sensitivity:"base"})||a.name.localeCompare(b.name,"pt-PT",{sensitivity:"base"}));
- const printWindow=window.open("","_blank");
- if(!printWindow){alert("O navegador bloqueou a janela de impressão. Permite janelas de pop-up para esta aplicação e tenta novamente.");return;}
- const showWeight=event.type==="Competição";
- const rows=participants.map((p,i)=>`<tr><td class="number">${i+1}</td><td class="participant-name">${esc(p.name)}</td><td class="age">${p.age===null?"—":p.age}</td>${showWeight?`<td class="weight">${p.weightKg?esc(p.weightKg)+" kg":"—"}</td>`:""}<td>${esc(p.belt)}</td></tr>`).join("");
- const logoUrl=new URL("./assets/seichin-logo.webp",window.location.href).href;
- const eventName=esc(event.name||"Competição");
- const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${eventName} · Seichin Dojo</title><style>
- @page{size:A4;margin:17mm 16mm 19mm}
- *{box-sizing:border-box}
- body{font-family:Arial,Helvetica,sans-serif;color:#24211d;margin:0;font-size:10.5pt;background:#fff}
- .masthead{display:flex;align-items:center;gap:17px;padding:0 0 15px;border-bottom:3px solid #b49351}
- .logo{width:76px;height:76px;object-fit:contain;flex:0 0 76px}
- .brand{font-size:10pt;letter-spacing:3.2px;font-weight:800;color:#28231c;margin:0 0 5px}
- .document-label{font-size:8pt;letter-spacing:1.8px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
- .event-title{font-family:Georgia,"Times New Roman",serif;font-size:24pt;line-height:1.12;font-weight:700;margin:5px 0 3px;color:#211e19}
- .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.5px}
- .event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:17px 0 0;padding:12px 14px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}
- .event-meta strong{color:#28231c;font-weight:700}
- .summary{display:flex;align-items:center;justify-content:space-between;margin:19px 0 9px}
- .summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.4px;color:#81796c;font-weight:700}
- .summary-count{font-size:10pt;color:#3b352c}
- .summary-count strong{font-size:16pt;color:#9a793b;margin-right:4px}
- table{width:100%;border-collapse:collapse;table-layout:fixed}
- thead{display:table-header-group}
- tr{break-inside:avoid;page-break-inside:avoid}
- th{background:#29251f;color:#f8f5ee;padding:10px 11px;text-align:left;font-size:8pt;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}
- td{padding:9px 11px;border-bottom:1px solid #e8e3d9;font-size:9.5pt;vertical-align:middle}
- tbody tr:nth-child(even){background:#faf9f6}
- .number{width:9%;text-align:center;color:#8b754c}
- .age{width:15%;text-align:center;font-variant-numeric:tabular-nums}
- th.number,th.age{text-align:center}
- .participant-name{font-weight:600}
- th:last-child,td:last-child{width:25%}
- .closing{margin-top:24px;padding-top:10px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:12px}
- @page{@bottom-right{content:"SEICHIN DOJO  ·  " counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
- @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
- </style></head><body>
- <header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div><p class="brand">SEICHIN DOJO</p><div class="document-label">Lista oficial de participantes</div><h1 class="event-title">${eventName}</h1><div class="subtitle">Relação de atletas inscritos</div></div></header>
- <section class="event-meta"><span><strong>Data:</strong> ${datePT(event.date)}</span>${event.type?`<span><strong>Tipo:</strong> ${esc(event.type)}</span>`:""}${event.location?`<span><strong>Local:</strong> ${esc(event.location)}</span>`:""}${event.modality?`<span><strong>Modalidade:</strong> ${esc(event.modality)}</span>`:""}</section>
- <div class="summary"><span class="summary-label">Inscrições confirmadas</span><span class="summary-count"><strong>${participants.length}</strong> participantes</span></div>
- <table><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class=\"weight\">Peso</th>":""}<th>Graduação</th></tr></thead><tbody>${rows}</tbody></table>
- <footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer>
- <script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},350);<\/script></body></html>`;
- printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
-}
+
 async function graduationsView(){
  const [students,grads,alerts]=await Promise.all([db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("graduations"),graduationAlerts()]);
  const options=students.map(s=>"<option value=\""+s.id+"\">"+esc(s.name)+"</option>").join("");
