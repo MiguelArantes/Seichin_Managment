@@ -16,6 +16,7 @@ import {eventsView} from "./views/events.js";
 import {graduationsView} from "./views/graduations.js";
 import {schedulesView} from "./views/schedules.js";
 import {managementView} from "./views/management.js";
+import {bindStudentFilters} from "./views/bind-students.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -103,8 +104,7 @@ function bind(root){
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=async()=>{const scrollY=window.scrollY;current=b.dataset.go;await render(root);window.scrollTo(0,scrollY);});
  $("#refresh",root)?.addEventListener("click",()=>render(root));
  $("#new-student",root)?.addEventListener("click",()=>openStudent().catch(err=>alert(err.message)));
- const applyStudentFilters=()=>{const query=$("#student-search",root)?.value.toLowerCase()||"",modality=$("#student-modality-filter",root)?.value||"all",enrollment=$("#student-enrollment-filter",root)?.value||"active";root.querySelectorAll(".list-row[data-name]").forEach(row=>row.classList.toggle("hidden",!row.dataset.name.includes(query)||(modality!=="all"&&!row.dataset.modalities.split("|").includes(modality))||(enrollment!=="all"&&row.dataset.status!==enrollment)));};
- $("#student-search",root)?.addEventListener("input",applyStudentFilters);$("#student-modality-filter",root)?.addEventListener("change",applyStudentFilters);$("#student-enrollment-filter",root)?.addEventListener("change",applyStudentFilters);applyStudentFilters();
+ bindStudentFilters(root);
  $("#print-students",root)?.addEventListener("click",async()=>{const students=(await db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted"))).filter(s=>s.status!=="deleted"),query=$("#student-search",root)?.value.toLowerCase()||"",modality=$("#student-modality-filter",root)?.value||"all",enrollment=$("#student-enrollment-filter",root)?.value||"active";const selected=students.filter(s=>s.status!=="deleted"&&(enrollment==="all"||(enrollment==="active"?s.status!=="inactive":s.status==="inactive"))&&String(s.name||"").toLowerCase().includes(query)&&(modality==="all"||(s.modalities||[]).includes(modality)));if(!selected.length){alert("Não existem alunos para incluir na lista.");return;}const now=new Date(),age=b=>{if(!b)return "—";const d=new Date(b+"T00:00:00");let n=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))n--;return Number.isFinite(n)?n:"—";};printDojoRoster("Lista de alunos","Relação de alunos do Seichin Dojo",selected.sort((a,b)=>a.name.localeCompare(b.name,"pt-PT")).map(s=>[s.name,age(s.birthDate),(s.modalities||[]).join(" · ")||"—",s.status==="inactive"?"Não inscrito":"Inscrito"]),["Nome do aluno","Idade","Modalidades","Inscrição"]);});
  root.querySelectorAll("[data-edit-student]").forEach(b=>b.onclick=async()=>{try{await openStudent(await db.get("students",b.dataset.editStudent));}catch(err){alert(err.message);}});
  root.querySelectorAll("[data-view-student]").forEach(b=>b.onclick=()=>openStudentProfile(b.dataset.viewStudent));
