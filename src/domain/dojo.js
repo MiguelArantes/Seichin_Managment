@@ -1,5 +1,4 @@
-import {MODALITIES,AGE_GROUPS} from "./dojo-constants.js";
-export {MODALITIES,AGE_GROUPS};
+export {MODALITIES,AGE_GROUPS} from "./dojo-constants.js";
 export {ageGroup,ageOn,datePT,money} from "./formatters.js";
 export {dashboardData,graduationAlerts,birthdays} from "./dojo-insights.js";
 export {generateMissingDebts,createMonthlyDebts,createAnnualDebts,applyPayment} from "./finance-service.js";
