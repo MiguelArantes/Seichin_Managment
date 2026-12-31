@@ -1,4 +1,7 @@
+let stopBackgroundTasks=null;
+
 export function startBackgroundTasks({runSync,generateMissingDebts,today}){
+ if(stopBackgroundTasks)return stopBackgroundTasks;
  let lastDebtGenerationDay="";
  async function checkDebtGeneration(){
   const day=today();
@@ -12,5 +15,9 @@ export function startBackgroundTasks({runSync,generateMissingDebts,today}){
   if(document.visibilityState==="visible")runSync({incremental:true});
   checkDebtGeneration();
  },45000);
- return ()=>window.clearInterval(interval);
+ stopBackgroundTasks=()=>{
+  window.clearInterval(interval);
+  stopBackgroundTasks=null;
+ };
+ return stopBackgroundTasks;
 }
