@@ -1,5 +1,6 @@
-export const MODALITIES=["Karate","Jiu-Jitsu","Defesa Pessoal"];
-export const CLASS_TYPES=["3–5","6–8","9–12","13–17","18+","13+","Todos"];
+import {MODALITIES,AGE_GROUPS} from "../../domain/dojo-constants.js";
+export {MODALITIES};
+export const CLASS_TYPES=AGE_GROUPS;
 export const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase().replace(/^-|-$/g,"");
 const rowUpdatedAt=row=>row.at(-1)||"";
