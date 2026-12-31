@@ -29,3 +29,28 @@ export function isValidDebtPeriod(kind,period){
  if(kind==="annual")return /^\d{4}$/.test(String(period||""));
  return true;
 }
+
+export function adjustPaymentAllocation(debt,credit,delta){
+ let remaining=Math.abs(Number(delta)||0),nextDebt=debt?{...debt}:null,nextCredit=Math.max(0,Number(credit)||0);
+ if(!remaining)return {debt:nextDebt,credit:nextCredit};
+ if(delta>0){
+  if(nextDebt){
+   const due=Math.max(0,Number(nextDebt.amount)-Number(nextDebt.paid||0));
+   const applied=Math.min(due,remaining);
+   nextDebt.paid=Number(nextDebt.paid||0)+applied;
+   nextDebt.status=nextDebt.paid>=Number(nextDebt.amount)?"paid":nextDebt.paid>0?"partial":"open";
+   remaining-=applied;
+  }
+  nextCredit+=remaining;
+ }else{
+  const creditReversed=Math.min(nextCredit,remaining);
+  nextCredit-=creditReversed;
+  remaining-=creditReversed;
+  if(nextDebt&&remaining>0){
+   const reversed=Math.min(Number(nextDebt.paid||0),remaining);
+   nextDebt.paid=Math.max(0,Number(nextDebt.paid||0)-reversed);
+   nextDebt.status=nextDebt.paid<=0?"open":"partial";
+  }
+ }
+ return {debt:nextDebt,credit:nextCredit};
+}
