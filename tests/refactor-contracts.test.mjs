@@ -61,3 +61,15 @@ test("dashboard and attendance views are extracted from the application shell", 
   assert.match(attendance, /export async function attendanceView\s*\(/);
   assert.match(attendance, /export function attendanceStudentOptions\s*\(/);
 });
+
+test("student profile and editor workflows are extracted from the shell", async () => {
+  const [shell, profile] = await Promise.all([
+    source("../src/app/shell.js"),
+    source("../src/app/views/student-profile.js")
+  ]);
+  assert.match(shell, /import \{openStudent,openStudentProfile\} from "\.\/views\/student-profile\.js"/);
+  assert.doesNotMatch(shell, /async function openStudentProfile\s*\(/);
+  assert.doesNotMatch(shell, /async function openStudent\s*\(/);
+  assert.match(profile, /export async function openStudentProfile\s*\(/);
+  assert.match(profile, /export async function openStudent\s*\(/);
+});
