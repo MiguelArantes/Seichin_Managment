@@ -101,7 +101,7 @@ async function attendanceView(){
  <button class="button primary span-all" type="submit">Registar presenças selecionadas</button></form>
  <section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)}${a.scheduleId?" · "+esc(schedules.find(x=>x.id===a.scheduleId)?.name||"Horário associado"):""} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
 }
-function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}){
+async function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}){
  if(!button)return action();
  if(button.disabled)return;
  const original=button.textContent;
