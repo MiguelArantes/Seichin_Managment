@@ -25,7 +25,7 @@ export function allocatePayment(debts,{studentId,kind,period,amount,todayKey}){
 }
 
 export function isValidDebtPeriod(kind,period){
- if(kind==="monthly")return /^\\d{4}-(0[1-9]|1[0-2])$/.test(String(period||""));
- if(kind==="annual")return /^\\d{4}$/.test(String(period||""));
+ if(kind==="monthly")return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(period||""));
+ if(kind==="annual")return /^\d{4}$/.test(String(period||""));
  return true;
 }
