@@ -105,7 +105,7 @@ function serialize(table,r){
  case "registrations":return [r.id,v(r.eventId),v(r.studentId),r.present===true,v(r.weightKg)];
  case "graduations":return [r.id,v(r.studentId),modalityId(r.modality),v(r.catalogueGraduationId),v(r.belt),v(r.date),v(r.notes)];
  case "debts":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,Number(r.paid)||0,v(r.status),v(r.createdAt)];
- case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date),v(r.method),r.invoiceIssued===true,v(r.invoiceNumber)];
+ case "payments":return [r.id,v(r.studentId),v(r.kind),v(r.period),Number(r.amount)||0,v(r.note),v(r.date),v(r.method),r.invoiceIssued===true];
  case "schedules":return [r.id,v(r.day),v(r.time),modalityId(r.modality),classTypeId(r.group),v(r.name),v(r.teacher)];
  case "settings":case "meta":return [r.id,JSON.stringify(r)];
  default:return [r.id,JSON.stringify(r)];
@@ -122,7 +122,7 @@ function deserialize(table,row){
  case "registrations":return {id,eventId:v(row[1]),studentId:v(row[2]),present:String(row[3]).toLowerCase()==="true",weightKg:v(row[4]),updatedAt:updatedAt(row)};
  case "graduations":return {id,studentId:v(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||v(row[2]),catalogueGraduationId:v(row[3]),belt:v(row[4]),date:v(row[5]),notes:v(row[6]),updatedAt:updatedAt(row)};
  case "debts":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,paid:Number(row[5])||0,status:v(row[6]),createdAt:v(row[7]),updatedAt:updatedAt(row)};
- case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),method:v(row[7]),invoiceIssued:String(row[8]).toLowerCase()==="true",invoiceNumber:v(row[9]),updatedAt:updatedAt(row)};
+ case "payments":return {id,studentId:v(row[1]),kind:v(row[2]),period:v(row[3]),amount:Number(row[4])||0,note:v(row[5]),date:v(row[6]),method:v(row[7]),invoiceIssued:String(row[8]).toLowerCase()==="true",updatedAt:updatedAt(row)};
  case "schedules":return {id,day:v(row[1]),time:v(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||v(row[3]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[4])||v(row[4]),name:v(row[5]),teacher:v(row[6]),updatedAt:updatedAt(row)};
  case "settings":case "meta":try{return JSON.parse(row[1]||"{}");}catch{return {id};}
  default:try{return JSON.parse(row[1]||"{}");}catch{return {id};}
