@@ -124,7 +124,7 @@ function bind(root){
  bindScheduleHandlers(root);
  bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule:()=>attendanceSelectedSchedule,setSelectedSchedule:value=>{attendanceSelectedSchedule=value;},esc,render});
  bindEventHandlers(root,{render});
- bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess});
+ bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup});
 }
 async function openStudentProfile(id){
  const [student,attendance,events,registrations,graduations,debts,payments,enrollments,schedules]=await Promise.all([db.get("students",id),db.all("attendance"),db.all("events"),db.all("registrations"),db.all("graduations"),db.all("debts"),db.all("payments"),db.all("studentEnrollments"),db.all("schedules")]);
