@@ -1,7 +1,6 @@
 import {all} from "../data/repository.js";
-import {ageGroup,ageOn,datePT,money} from "./formatters.js";
 import {activeOnDate} from "./enrollment-rules.js";
-import {MODALITIES} from "./dojo.js";
+import {MODALITIES} from "./dojo-constants.js";
 
 export async function dashboardData(){
  const [students,attendance]=await Promise.all([all("students"),all("attendance")]);
