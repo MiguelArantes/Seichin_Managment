@@ -137,3 +137,21 @@ test("dojo domain entrypoint delegates to focused application services", async (
   assert.match(constants, /export const MODALITIES=/);
   assert.match(constants, /export const AGE_GROUPS=/);
 });
+
+test("Google integration separates OAuth, API transport and Drive operations", async () => {
+  const [facade, oauth, api, drive] = await Promise.all([
+    source("../src/integrations/google/client.js"),
+    source("../src/integrations/google/oauth.js"),
+    source("../src/integrations/google/api.js"),
+    source("../src/integrations/google/drive.js")
+  ]);
+  assert.match(facade, /export \* from "\.\/oauth\.js"/);
+  assert.match(facade, /export \* from "\.\/api\.js"/);
+  assert.match(facade, /export \* from "\.\/drive\.js"/);
+  assert.match(oauth, /export function signInGoogle\(/);
+  assert.match(oauth, /export function token\(/);
+  assert.match(api, /import \{signInGoogle,token\}/);
+  assert.match(api, /Authorization:"Bearer "\+token\(\)/);
+  assert.match(drive, /export async function grantFolderAccess\(/);
+  assert.match(drive, /export async function findWorkbookInFolder\(/);
+});
