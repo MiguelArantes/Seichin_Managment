@@ -76,28 +76,8 @@ export async function initializeWorkbookData(spreadsheetId,repository){
  await seedInitial(spreadsheetId,repository);
  return {sheets:Object.keys(SHEET_HEADERS).length,records:count+MODALITIES.length+CLASS_TYPES.length};
 }
-async function migrateLegacyLog(spreadsheetId){
- const book=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`);
- if(!(book.sheets||[]).some(s=>s.properties.title==="Registos"))return 0;
- const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc("Registos!A1:F")}`);
- const latest=new Map();
- for(const row of (result.values||[]).slice(1)){
-  const [table,id,stamp,deleted,payload]=row;
-  if(!id||!SHEET_FOR[table])continue;
-  let parsed=null;
-  try{parsed=payload?JSON.parse(payload):null;}catch{continue;}
-  latest.set(table+":"+id,{table,recordId:id,updatedAt:stamp||"",operation:String(deleted).toLowerCase()==="true"?"delete":"put",payload:parsed});
- }
- let migrated=0;
- for(const item of latest.values()){
-  if(!shouldSyncRecord(item.table,item.payload||{id:item.recordId}))continue;
-  if(item.operation==="delete"||item.payload){await writeRecord(spreadsheetId,item.table,item);migrated++;}
- }
- return migrated;
-}
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false}={}){
  if(!incremental)await ensureDataTabs(spreadsheetId,{readOnly});
- if(!readOnly&&!incremental)await migrateLegacyLog(spreadsheetId);
  const pending=readOnly?[]:await repository.pendingChanges();
  for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
  const remoteByTable={};
