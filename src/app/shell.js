@@ -14,6 +14,7 @@ import {enrollmentsView} from "./views/enrollments.js";
 import {financeView} from "./views/finance.js";
 import {eventsView} from "./views/events.js";
 import {graduationsView} from "./views/graduations.js";
+import {schedulesView} from "./views/schedules.js";
 window.setInterval(()=>{if(document.visibilityState==="visible")runSync({incremental:true});checkDebtGeneration();},45000);
 let lastDebtGenerationDay="";
 async function checkDebtGeneration(){const day=today();if(day===lastDebtGenerationDay)return;lastDebtGenerationDay=day;try{await generateMissingDebts(new Date());}catch(error){console.error("Não foi possível gerar as dívidas automaticamente.",error);}}
@@ -85,10 +86,6 @@ async function attendanceView(){
  <div class="span-all"><h2>Alunos presentes</h2><p class="hint">Seleciona os alunos. Podes marcar alunos de outras modalidades quando participam nesta aula.</p><div id="attendance-students">${attendanceStudentOptions(active,firstMod)}</div></div>
  <button class="button primary span-all" type="submit">Registar presenças selecionadas</button></form>
  <section class="panel"><h2>Registos recentes</h2>${rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(a=>{const s=students.find(x=>x.id===a.studentId);return `<article class="list-row"><div><strong>${esc(s?.name||"Aluno removido")}</strong><small>${esc(a.modality)} · ${esc(a.group)}${a.scheduleId?" · "+esc(schedules.find(x=>x.id===a.scheduleId)?.name||"Horário associado"):""} · ${datePT(a.date)}</small></div></article>`;}).join("")||'<p class="empty">Ainda não há presenças.</p>'}</section>`;
-}
-async function schedulesView(){
- const rows=await db.all("schedules"),days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
- return "<div class=\"page-head\"><div><p class=\"eyebrow\">ORGANIZAÇÃO DAS AULAS</p><h1>Horários e turmas</h1></div></div><form class=\"panel form-grid\" id=\"schedule-form\"><h2 id=\"schedule-form-title\">Adicionar horário</h2><input type=\"hidden\" name=\"id\"><label>Dia<select name=\"day\">"+days.map(d=>"<option>"+d+"</option>").join("")+"</select></label><label>Hora<input name=\"time\" type=\"time\" required></label><label>Modalidade<select name=\"modality\">"+MODALITIES.map(m=>"<option>"+m+"</option>").join("")+"</select></label><label>Faixa etária<select name=\"group\">"+AGE_GROUPS.map(g=>"<option>"+g+"</option>").join("")+"</select></label><label>Nome da turma<input name=\"name\"></label><label>Sensei<input name=\"teacher\"></label><button class=\"button primary span-all\" type=\"submit\">Guardar horário</button><button class=\"button secondary span-all\" type=\"button\" id=\"cancel-schedule-edit\" hidden>Cancelar edição</button></form><section class=\"panel\"><h2>Horários definidos</h2>"+rows.sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)).map(s=>"<article class=\"list-row\"><div><strong>"+esc(s.day)+" · "+esc(s.time)+"</strong><small>"+esc(s.modality)+" · "+esc(s.group)+" · "+esc(s.name||"Turma")+"</small></div><div class=\"row-actions\"><button class=\"text-btn\" data-edit-schedule=\""+s.id+"\">Editar</button><button class=\"text-btn danger\" data-delete-schedule=\""+s.id+"\">Eliminar</button></div></article>").join("")+"</section>";
 }
 async function managementView(){
  const meta=await db.get("meta","google");
