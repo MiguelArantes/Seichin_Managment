@@ -1,5 +1,5 @@
 export function bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule,setSelectedSchedule,esc,render}){
- const attendanceSelectedSchedule=getSelectedSchedule();
+ let selectedSchedule=getSelectedSchedule();
 $("#attendance-modality",root)?.addEventListener("change",e=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,e.target.value);});
  const updateAttendanceStudents=()=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,$("#attendance-modality",root).value,selectedSchedule);};
  $("#attendance-schedule",root)?.addEventListener("change",e=>{const schedule=attendanceSchedules.find(s=>s.id===e.target.value);selectedSchedule=schedule?.id||"";setSelectedSchedule(selectedSchedule);if(schedule){$("#attendance-modality",root).value=schedule.modality;$("#attendance-form",root).elements.group.value=schedule.group;}updateAttendanceStudents();});
