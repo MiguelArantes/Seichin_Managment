@@ -33,5 +33,5 @@ export async function dashboardView(){
  const adultPresent=new Set(recent.filter(a=>adultIds.has(a.studentId)).map(a=>a.studentId));
  detailRows.push(`<div class="dashboard-total-detail"><strong>18+</strong><span>${adultPresent.size} / ${adultGroup.length}</span></div>`);
  const totalPanel=`<details class="panel dashboard-total-disclosure"><summary class="dashboard-collapsible-summary"><h2>Total</h2><span class="dashboard-panel-count">${presentCount} P / ${activeStudents.length} A</span></summary><div class="dashboard-total-details">${detailRows.join("")}<div class="dashboard-total-hint">presentes / ativos</div></div></details>`;
- return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div>${totalPanel}${notices}`;
+ return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div></div>${totalPanel}${notices}`;
 }
