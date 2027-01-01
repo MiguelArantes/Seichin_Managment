@@ -16,18 +16,19 @@ export async function dashboardView(){
  const churnRows=churn.map(item=>"<article class=\"list-row churn-row\"><div><strong>"+esc(item.student.name)+"</strong><small>Última presença: "+datePT(item.lastDate)+"</small></div><div class=\"churn-meta\"><span class=\"churn-chip churn-"+item.risk+"\">"+(item.risk==="yellow"?"Atenção":item.risk==="orange"?"Alerta":"Risco elevado")+"</span><strong>"+item.days+" dias</strong></div></article>").join("");
  const collapsiblePanel=(title,count,rows,emptyText)=>"<details class=\"panel dashboard-collapsible\"><summary class=\"dashboard-collapsible-summary\"><h2>"+title+"</h2><span class=\"dashboard-panel-count\">"+count+" atletas</span></summary>"+(rows||'<p class="empty">'+emptyText+'</p>')+"</details>";
  const notices=collapsiblePanel("Aniversários",bday.slice(0,8).length,birthdayRows,"Não há aniversários próximos.")+collapsiblePanel("Próximas graduações",alerts.length,graduationRows,"Não há graduações a acompanhar.")+collapsiblePanel("Risco de abandono",churn.length,churnRows,"Não há alunos ativos com 7 ou mais dias sem presença.");
- const totalCard=`<article class="kpi dashboard-kpi"><div class="kpi-name">Total</div><div class="kpi-values">${presentCount} / ${activeStudents.length}</div></article>`;
- const modalityCards=d.modalities.map(m=>`<article class="kpi dashboard-kpi"><div class="kpi-name">${m.name}</div><div class="kpi-values">${m.active} / ${m.enrolled}</div></article>`).join("");
+ const kpiRows=[`<div class="dashboard-kpi-row"><strong>Total</strong><span>${presentCount} P / ${activeStudents.length} A</span></div>`];
+ d.modalities.forEach(m=>kpiRows.push(`<div class="dashboard-kpi-row"><strong>${esc(m.name)}</strong><span>${m.active} P / ${m.enrolled} A</span></div>`));
  const ageRanges=["3–5","6–8","9–12","13–17","18+"];
- const ageCards=ageRanges.map(range=>{
+ ageRanges.forEach(range=>{
   const group=activeStudents.filter(s=>ageGroup(ageOn(today(),s.birthDate))===range);
   const groupIds=new Set(group.map(s=>s.id));
   const present=new Set(recent.filter(a=>groupIds.has(a.studentId)).map(a=>a.studentId));
-  return `<article class="kpi dashboard-kpi"><div class="kpi-name">${range}</div><div class="kpi-values">${present.size} / ${group.length}</div></article>`;
- }).join("");
+  kpiRows.push(`<div class="dashboard-kpi-row"><strong>${range}</strong><span>${present.size} P / ${group.length} A</span></div>`);
+ });
  const over13=activeStudents.filter(s=>ageOn(today(),s.birthDate)>=13&&(s.modalities||[]).some(m=>m==="Jiu-Jitsu"||m==="Defesa Pessoal"));
  const over13Ids=new Set(over13.map(s=>s.id));
  const over13Present=new Set(recent.filter(a=>over13Ids.has(a.studentId)&&(a.modality==="Jiu-Jitsu"||a.modality==="Defesa Pessoal")).map(a=>a.studentId));
- const over13Card=`<article class="kpi dashboard-kpi"><div class="kpi-name">13+</div><div class="kpi-values">${over13Present.size} / ${over13.length}</div></article>`;
- return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${totalCard}${modalityCards}</section><section class="kpi-grid age-kpi-grid">${ageCards}${over13Card}</section>${notices}`;
+ kpiRows.push(`<div class="dashboard-kpi-row"><strong>13+</strong><span>${over13Present.size} P / ${over13.length} A</span></div>`);
+ const kpiPanel=`<section class="panel dashboard-kpi-panel">${kpiRows.join("")}</section>`;
+ return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${kpiPanel}${notices}`;
 }
