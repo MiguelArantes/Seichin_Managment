@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171513"><meta name="description" content="Manual de utilização do Seichin Dojo.">
+<title>Documentação · Seichin Dojo</title>
+<style>
+:root{color-scheme:light;--ink:#28231e;--muted:#716b62;--red:#b51f28;--gold:#b69a62;--paper:#f6f3ed;--card:#fffefa;--line:#e6dfd4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#171513;color:#fff;padding:34px max(24px,calc((100% - 1040px)/2));border-bottom:5px solid var(--gold)}
+.brand{font:700 clamp(2rem,5vw,3rem)/1.1 Georgia,serif}.brand em{color:var(--gold);font-style:normal}
+header p{color:#d7d0c4;margin:12px 0 0}.wrap{max-width:1040px;margin:32px auto;padding:0 22px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
+nav{position:sticky;top:20px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+nav strong{display:block;margin-bottom:8px}nav a{display:block;padding:5px 0;color:var(--ink);text-decoration:none;font-size:.92rem}nav a:hover{color:var(--red)}
+main{min-width:0}h1,h2,h3{line-height:1.2}h1{font:700 2.4rem Georgia,serif;margin:0 0 12px}h2{font:700 1.65rem Georgia,serif;margin:38px 0 12px;padding-top:12px;border-top:1px solid var(--line)}h3{font-size:1.12rem;margin:24px 0 8px}
+p,li{max-width:78ch}.lead{font-size:1.12rem;color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+a{color:#193c9a}code{background:#f0ece4;padding:2px 5px;border-radius:4px;font-size:.9em}.note{border-left:4px solid var(--gold);padding:10px 15px;background:#f1ece2}.warn{border-left-color:var(--red)}footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem}
+@media(max-width:760px){.wrap{display:block;margin-top:18px}nav{position:static;margin-bottom:24px;columns:2}nav strong{column-span:all}h1{font-size:2rem}}
+</style></head>
+<body>
+<header><div class="brand">Seichin <em>Dojo</em></div><p>Documentação e guia de utilização</p></header>
+<div class="wrap">
+<nav aria-label="Índice"><strong>Nesta documentação</strong>
+<a href="#inicio">Começar</a><a href="#navegacao">Navegação</a><a href="#resumo">Resumo</a><a href="#alunos">Alunos</a><a href="#inscricoes">Inscrições</a><a href="#presencas">Presenças</a><a href="#horarios">Horários</a><a href="#eventos">Eventos</a><a href="#graduacoes">Graduações</a><a href="#financeiro">Financeiro</a><a href="#definicoes">Definições</a><a href="#dados">Dados e sincronização</a><a href="#problemas">Problemas frequentes</a><a href="#privacidade">Cuidados</a>
+</nav>
+<main>
+<h1>Guia de utilização</h1><p class="lead">Este guia explica as áreas principais do Seichin Dojo e os cuidados a ter com os dados do dojo. Foi escrito para quem utiliza e administra a aplicação.</p>
+<div class="panel"><strong>Objetivo</strong><p>Reunir num só lugar a gestão dos alunos, turmas, presenças, eventos, graduações e situação financeira, mantendo os dados disponíveis nos dispositivos autorizados.</p></div>
+<h2 id="inicio">Começar</h2>
+<p>Abre a aplicação no endereço habitual. Se a instalares a partir do Chrome, podes utilizá-la como aplicação no telemóvel. A primeira abertura pode demorar um pouco enquanto os recursos são carregados.</p>
+<p>Para partilhar os dados entre dispositivos, liga a conta Google e associa a pasta do dojo indicada pelo responsável. A associação deve ser feita à pasta correta, não a uma folha criada por engano.</p>
+<div class="note warn"><strong>Antes de associar:</strong> confirma que estás a utilizar a conta Google certa e que a pasta pertence ao dojo pretendido. Se tiveres dúvidas, não associes outra pasta até confirmares com o responsável.</div>
+<h2 id="navegacao">Navegação</h2><p>A barra inferior dá acesso às áreas da aplicação. Em ecrãs pequenos, alguns conteúdos podem exigir deslocamento vertical. Usa os botões da barra para mudar de área.</p>
+<h2 id="resumo">Resumo</h2><p>Apresenta uma visão geral da atividade do dojo, com indicadores, avisos e informação útil para acompanhar alunos e atividade. Os indicadores de presença consideram os últimos 30 dias. Os painéis de aniversários, graduações e risco de abandono podem ser abertos para consultar os respetivos alunos.</p><h3>Risco de abandono</h3><p>O aviso considera alunos ativos sem presença há pelo menos sete dias. Quando ainda não existe qualquer presença, usa a data de inscrição como referência.</p><ul><li><strong>Atenção:</strong> 7 a 14 dias.</li><li><strong>Alerta:</strong> 15 a 20 dias.</li><li><strong>Risco elevado:</strong> 21 dias ou mais.</li></ul>
+<h2 id="alunos">Alunos</h2><p>Na área Alunos podes consultar, pesquisar e filtrar os registos. A ficha de cada aluno reúne os dados pessoais e de contacto, modalidades, turmas habituais, valores definidos e identificadores de associação ou federação disponíveis.</p>
+<ul><li>Preenche os dados com atenção, sobretudo nome e data de nascimento.</li><li>Um aluno pode estar associado a mais do que uma modalidade e a várias turmas habituais.</li><li>O estado do aluno é refletido nos processos de inscrição.</li><li>Consulta o perfil para ver o histórico associado ao aluno.</li></ul>
+<h2 id="inscricoes">Inscrições</h2><p>Regista os acontecimentos de inscrição inicial, renovação anual e cancelamento, com a respetiva data. O histórico permite acompanhar alterações ao longo do tempo. Um aluno inativo continua a ter histórico; não é necessário apagar o registo para deixar de o considerar ativo.</p>
+<h2 id="presencas">Presenças</h2><p>Escolhe a data e a turma/horário da sessão. A lista deve apresentar os alunos ativos associados à turma selecionada. Regista as presenças e confirma a sessão antes de sair da área.</p>
+<div class="note">Se um aluno não aparecer, confirma primeiro se está ativo e se a turma correta está associada à ficha do aluno.</div>
+<h2 id="horarios">Horários</h2><p>Permite manter os horários das aulas, incluindo dia, hora, modalidade, escalão, nome da turma e instrutor, conforme os campos disponíveis. Mantém os horários atualizados para facilitar o registo de presenças.</p>
+<h2 id="eventos">Estágios e competições</h2><p>Regista eventos, consulta-os por tipo e acompanha os participantes inscritos e as presenças. Confirma a data e o tipo de evento antes de adicionar participantes. Nas competições, também podes registar o peso do participante.</p><ul><li><strong>Ativos:</strong> eventos cuja data está entre sete dias antes e sete dias depois de hoje, inclusive.</li><li><strong>Futuros:</strong> eventos a mais de sete dias no futuro.</li><li><strong>Arquivados:</strong> eventos com data anterior a sete dias.</li></ul><p>Podes marcar ou anular a presença e remover inscrições. Os eventos arquivados continuam disponíveis para consulta.</p>
+<h2 id="graduacoes">Graduações</h2><p>Regista a evolução técnica dos alunos e consulta o respetivo histórico. A aplicação apresenta alertas quando existe uma graduação há nove meses ou mais. A Defesa Pessoal não utiliza registo de graduações.</p>
+<h2 id="financeiro">Financeiro</h2><p>A área Financeiro permite acompanhar valores a pagar, pagamentos recebidos e saldos. As mensalidades e anuidades podem ser geradas automaticamente; evita criar registos manuais duplicados para o mesmo período.</p>
+<ul><li>Confirma o aluno, o período e o valor antes de registar um pagamento.</li><li>Os pagamentos podem ser parciais ou integrais, conforme a situação.</li><li>Quando existe crédito/adiantamento, confirma o saldo e a sua aplicação.</li><li>Revê os filtros de estado para distinguir valores em aberto, pagos ou anulados.</li></ul>
+<h2 id="definicoes">Definições</h2><p>Em Definições encontras a ligação à conta Google, associação da pasta do dojo, estado de sincronização, gestão de utilizadores e permissões, cópias de segurança e exportação/importação de dados.</p>
+<h3>Conta e permissões</h3><p>O proprietário gere os acessos à pasta/folha partilhada. Os colaboradores podem ter acesso de leitura ou de leitura e escrita, de acordo com as permissões atribuídas. Confirma sempre a conta Google apresentada antes de gerir acessos.</p>
+<h3>Cópias de segurança</h3><p>A aplicação permite exportar os dados e gerir cópias da folha no Google Drive. Mantém cópias periódicas e guarda uma cópia antes de operações de restauro. Uma cópia de segurança só é útil se puder ser localizada e restaurada; não apagues cópias sem confirmar que existe outra válida.</p>
+<h2 id="dados">Dados e sincronização</h2><p>A aplicação mantém dados locais no dispositivo para permitir uma utilização mais resiliente à ligação à Internet. Quando existe uma folha Google associada e acesso autorizado, as alterações são sincronizadas com essa folha.</p><ul><li>Deixa a sincronização terminar antes de fechar a aplicação após alterações importantes.</li><li>Evita editar a folha Google diretamente enquanto a aplicação está a sincronizar.</li><li>Usa a mesma pasta/folha partilhada em todos os dispositivos do mesmo dojo.</li><li>Não associes o ambiente de demonstração a uma folha com dados reais.</li></ul>
+<div class="note warn"><strong>Importante:</strong> não assumas que uma alteração está guardada na nuvem apenas porque aparece no ecrã. Confirma o estado da ligação/sincronização e mantém cópias de segurança.</div>
+<h2 id="problemas">Problemas frequentes</h2>
+<h3>A aplicação fica a iniciar ou não abre</h3><p>Confirma a ligação à Internet e atualiza a página. Se continuar, regista a mensagem apresentada e comunica-a ao administrador. Não limpes os dados do navegador nem desinstales a aplicação antes de confirmar que os dados estão sincronizados ou salvaguardados.</p>
+<h3>Não aparecem alunos numa turma</h3><p>Confirma se o aluno está ativo e se a turma habitual está associada à sua ficha. Confirma também se selecionaste o horário correto.</p>
+<h3>A conta Google não liga ou a pasta não aparece</h3><p>Confirma a conta Google, as permissões e o link da pasta. Se o problema persistir, pede ao proprietário para verificar o acesso à pasta e à folha.</p>
+<h3>Os dados parecem diferentes entre dispositivos</h3><p>Confirma que ambos estão associados à mesma pasta/folha e que a sincronização terminou. Não faças alterações em várias folhas diferentes para o mesmo dojo.</p>
+<h2 id="privacidade">Cuidados com os dados</h2><p>Os registos podem conter dados pessoais e informação financeira. Dá acesso apenas a quem precisa dele, protege a conta Google e os dispositivos e evita partilhar capturas de ecrã ou ficheiros com dados de alunos em canais públicos.</p>
+<footer><p>Seichin Dojo · Guia de utilização</p><p>Para comunicar um problema, indica a área onde ocorreu, o que estavas a fazer e a mensagem de erro apresentada. Não incluas palavras-passe nem códigos de autenticação.</p></footer>
+</main></div></body></html>
