@@ -13,12 +13,12 @@ test("management handler composition delegates to focused modules with explicit 
     source("../src/app/views/bind-management-access.js"),
     source("../src/app/views/bind-management-backups.js")
   ]);
-  assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\\}\\);/);
-  assert.match(handlers, /bindManagementSync\\(root,api\\)/);
-  assert.match(handlers, /bindDojoSetup\\(root,api\\)/);
-  assert.match(handlers, /bindManagementAccess\\(root,api\\)/);
-  assert.match(handlers, /bindManagementBackups\\(root,api\\)/);
-  for (const module of [sync, setup, access, backups]) assert.match(module, /\\}=api/);
+  assert.ok(shell.includes("alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup}));");
+  assert.ok(handlers.includes("bindManagementSync(root,api)"));
+  assert.ok(handlers.includes("bindDojoSetup(root,api)"));
+  assert.ok(handlers.includes("bindManagementAccess(root,api)"));
+  assert.ok(handlers.includes("bindManagementBackups(root,api)"));
+  for (const module of [sync, setup, access, backups]) assert.ok(module.includes("}=api"));
   assert.match(access, /alignSpreadsheetAccess/);
   assert.match(backups, /deleteSpreadsheetBackup/);
 });
