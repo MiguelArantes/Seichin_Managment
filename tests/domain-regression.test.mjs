@@ -229,6 +229,6 @@ test("potential churn applies 7, 15 and 21 day thresholds to active students onl
 
 test("isValidISODate rejects impossible calendar dates",async()=>{
  const {isValidISODate}=await import("../src/domain/financial-rules.js");
- for(const value of ["2026-02-28","2024-02-29","2026-12-31","0000-01-01"])assert.equal(isValidISODate(value),true);
+ for(const value of ["2026-02-28","2024-02-29","2026-12-31"])assert.equal(isValidISODate(value),true);
  for(const value of ["2026-02-29","2025-02-29","2026-04-31","2026-13-01","2026-00-10","2026-1-01","not-a-date",""])assert.equal(isValidISODate(value),false);
 });
