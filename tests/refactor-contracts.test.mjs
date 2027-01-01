@@ -265,3 +265,11 @@ test("forced setup sync rejects when the workbook operation fails",async()=>{
   else delete globalThis.navigator;
  }
 });
+
+test("finance service and payment editor both use strict calendar date validation",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const service=await readFile(new URL("../src/domain/finance-service.js",import.meta.url),"utf8");
+ const handlers=await readFile(new URL("../src/app/views/bind-finance-handlers.js",import.meta.url),"utf8");
+ assert.match(service,/if\(!isValidISODate\(date\)\)/);
+ assert.match(handlers,/if\(!isValidISODate\(date\)\)/);
+});
