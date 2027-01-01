@@ -68,7 +68,7 @@ async function withButtonFeedback(button,action,{busy="A trabalhar…",status=nu
  finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent=original;}
 }
 function bind(root){
- bindNavigation(root,{render,getCurrent:()=>current,setCurrent:value=>{current=value;},openStudent});
+ bindNavigation(root,{render,runSync,getCurrent:()=>current,setCurrent:value=>{current=value;},openStudent});
  bindStudentFilters(root);
  bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render,setCurrent:value=>{current=value;}});
  bindEnrollmentHandlers(root,{render});
