@@ -37,7 +37,7 @@ import {bindQuickActions} from "./views/bind-quick-actions.js";
 let current="dashboard",googleToken="",attendanceStudents=[],attendanceSchedules=[],attendanceSelectedSchedule="";
 const $=(s,r=document)=>r.querySelector(s);
 const {loadGIS,exportBackup,importBackup}=createBrowserActions({db,today,render,getRoot:()=>$("#app")});
-const runSync=createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken:()=>googleToken,maybeCreateScheduledBackup:()=>maybeCreateScheduledBackup(db),render,getRoot:()=>$("#app")});
+const runSync=createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken:()=>googleToken,maybeCreateScheduledBackup:meta=>maybeCreateScheduledBackup(db,meta),render,getRoot:()=>$("#app")});
 
 function layout(content){
  return `<div class="app"><header class="topbar"><div class="brand-lockup"><img class="dojo-logo" src="./assets/seichin-logo.webp" alt="Logótipo Seichin Dojo"><div class="brand-title">Seichin <em>Dojo</em></div></div><div class="top-actions"><span class="sync-state" id="sync-state">Pronto</span></div></header>${db.DEMO_MODE?'<div class="demo-banner">AMBIENTE DE TESTE · Base de dados local isolada. Não associes uma folha de produção.</div>':""}<main class="content">${content}</main><footer>Seichin Dojo · Os dados ficam disponíveis offline e sincronizam com o Google Drive quando a ligação está ativa.</footer><nav class="nav nav-bottom" aria-label="Navegação principal">${nav.map(([id,label])=>`<button type="button" data-nav="${id}" class="${current===id?"active":""}" aria-label="${label}" title="${label}">${navIcon(id)}</button>`).join("")}</nav></div>`;
