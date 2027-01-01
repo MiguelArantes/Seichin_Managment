@@ -43,7 +43,7 @@ export function bindManagementHandlers(root,api){
     await db.put("meta",{id:"google",...selected,ownerEmail:selected.ownerEmail||"",currentUserEmail:user.email,accessRole:selected.accessRole,invalidSpreadsheet:false,connectedAt:new Date().toISOString()});
     setGoogleToken("active");
     status.textContent=includeLocalData?"A sincronizar os dados atuais…":"A carregar os dados que já existem na folha…";
-    await runSync({remoteAuthoritative:!includeLocalData});
+    await runSync({remoteAuthoritative:!includeLocalData,force:true});
    },{busy:"A associar dojo…",status});
   }catch(err){console.error("Falha ao associar dojo",err);status.textContent=err?.message||"Não foi possível associar esta pasta. Tenta novamente.";}
  });
