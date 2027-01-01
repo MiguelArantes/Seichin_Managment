@@ -22,7 +22,7 @@ const showStartupError=error=>{
  console.error(errorType,detail);
 };
 try{
- const {renderShell}=await import("./src/app/shell.js?v=main-version-sync1");
+ const {renderShell}=await import("./shell.js?v=main-version-sync1");
  renderShell(root);
 }catch(error){await versionReady;showStartupError(error);}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
