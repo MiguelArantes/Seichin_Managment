@@ -22,6 +22,7 @@ const showStartupError=error=>{
  console.error(errorType,detail);
 };
 try{
+ await versionReady;
  const {renderShell}=await import("./shell.js?v=main-version-sync1");
  renderShell(root);
 }catch(error){await versionReady;showStartupError(error);}
