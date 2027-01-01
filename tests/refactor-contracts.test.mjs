@@ -159,14 +159,14 @@ test("Google integration separates OAuth, API transport and Drive operations", a
 });
 
 test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
-  const [handlers, sync, controller, repository] = await Promise.all([
-    source("../src/app/views/bind-management-handlers.js"),
+  const [handlers, setup, sync, controller, repository] = await Promise.all([
+    source("../src/app/views/bind-dojo-setup.js"),
     source("../src/integrations/google/sync.js"),
     source("../src/app/services/sync-controller.js"),
     source("../src/data/repository-backups.js")
   ]);
-  assert.match(handlers, /Queres copiar os dados atuais desta aplicação para a folha associada/);
-  assert.match(handlers, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
+  assert.match(setup, /Queres copiar os dados atuais desta aplicação para a folha associada/);
+  assert.match(setup, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
   assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
   assert.match(controller, /remoteAuthoritative/);
   assert.match(sync, /remoteAuthoritative\?\[\]:await repository\.pendingChanges\(\)/);
@@ -351,7 +351,7 @@ test("schedule handlers separate editing, reset, history checks and deletion",as
 
 test("dojo association waits for any active sync before synchronizing the selected sheet", async () => {
   const [handlers, controller] = await Promise.all([
-    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/app/views/bind-dojo-setup.js"),
     source("../src/app/services/sync-controller.js")
   ]);
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
