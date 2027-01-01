@@ -1,7 +1,7 @@
 import * as db from "../../data/repository.js";
 import {today} from "../utils.js";
 import {applyPayment} from "../../domain/dojo.js";
-import {isValidDebtPeriod,adjustPaymentAllocation} from "../../domain/financial-rules.js";
+import {isValidDebtPeriod,isValidISODate,adjustPaymentAllocation} from "../../domain/financial-rules.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
@@ -30,6 +30,8 @@ export function bindFinanceHandlers(root,{render}){
    if(!previous)throw new Error("Não foi possível encontrar o pagamento.");
    const amount=Number(form.elements.amount.value);
    if(!Number.isFinite(amount)||amount<=0)throw new Error("Indica um valor válido.");
+   const date=form.elements.date.value;
+   if(!isValidISODate(date))throw new Error("Indica uma data de pagamento válida.");
    const delta=amount-Number(previous.amount||0);
    if(Math.abs(delta)>0.000001&&(previous.kind==="monthly"||previous.kind==="annual")){
     const debt=(await db.all("debts")).find(item=>item.studentId===previous.studentId&&item.kind===previous.kind&&item.period===previous.period&&item.status!=="annulled");
@@ -38,7 +40,7 @@ export function bindFinanceHandlers(root,{render}){
     if(debt&&adjusted.debt)await db.put("debts",adjusted.debt);
     if(adjusted.credit>0.000001||credit)await db.put("settings",{id:key,studentId:previous.studentId,credit:adjusted.credit});
    }
-   await db.put("payments",{...previous,amount,date:form.elements.date.value,method:form.elements.method.value,note:form.elements.note.value.trim(),invoiceIssued:form.elements.invoiceIssued.checked,invoiceNumber:form.elements.invoiceNumber.value.trim()});
+   await db.put("payments",{...previous,amount,date,method:form.elements.method.value,note:form.elements.note.value.trim(),invoiceIssued:form.elements.invoiceIssued.checked,invoiceNumber:form.elements.invoiceNumber.value.trim()});
    $("#payment-edit-dialog",root).close();
    await render(root);
   }catch(error){alert(error.message||"Não foi possível guardar as alterações.");}
