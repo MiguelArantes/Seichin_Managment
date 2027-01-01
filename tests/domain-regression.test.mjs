@@ -232,3 +232,28 @@ test("isValidISODate rejects impossible calendar dates",async()=>{
  for(const value of ["2026-02-28","2024-02-29","2026-12-31"])assert.equal(isValidISODate(value),true);
  for(const value of ["2026-02-29","2025-02-29","2026-04-31","2026-13-01","2026-00-10","2026-1-01","not-a-date",""])assert.equal(isValidISODate(value),false);
 });
+
+
+test("studentAge handles birthdays and invalid dates",async()=>{
+ const {studentAge}=await import("../src/domain/student-rules.js");
+ const reference=new Date("2027-01-01T12:00:00");
+ assert.equal(studentAge("2000-01-02",reference),26);
+ assert.equal(studentAge("2000-01-01",reference),27);
+ assert.equal(studentAge("",reference),"—");
+ assert.equal(studentAge("not-a-date",reference),"—");
+});
+
+test("filterStudentsForRoster applies enrollment, modality and text filters",async()=>{
+ const {filterStudentsForRoster}=await import("../src/domain/student-rules.js");
+ const students=[
+  {id:"1",name:"Ana Silva",status:"active",modalities:["Karate"]},
+  {id:"2",name:"Bruno Costa",status:"inactive",modalities:["Jiu-Jitsu"]},
+  {id:"3",name:"Carlos Reis",status:"deleted",modalities:["Karate"]},
+  {id:"4",name:"Ana Costa",status:"active",modalities:["Jiu-Jitsu"]}
+ ];
+ assert.deepEqual(filterStudentsForRoster(students).map(student=>student.id),["1","4"]);
+ assert.deepEqual(filterStudentsForRoster(students,{enrollment:"inactive"}).map(student=>student.id),["2"]);
+ assert.deepEqual(filterStudentsForRoster(students,{modality:"Jiu-Jitsu"}).map(student=>student.id),["4"]);
+ assert.deepEqual(filterStudentsForRoster(students,{query:"ana",enrollment:"all"}).map(student=>student.id),["1","4"]);
+ assert.deepEqual(filterStudentsForRoster(students,{enrollment:"all"}).map(student=>student.id),["1","2","4"]);
+});
