@@ -33,14 +33,16 @@ export function bindFinanceHandlers(root,{render}){
    const date=form.elements.date.value;
    if(!isValidISODate(date))throw new Error("Indica uma data de pagamento válida.");
    const delta=amount-Number(previous.amount||0);
+   const writes=[];
    if(Math.abs(delta)>0.000001&&(previous.kind==="monthly"||previous.kind==="annual")){
     const debt=(await db.all("debts")).find(item=>item.studentId===previous.studentId&&item.kind===previous.kind&&item.period===previous.period&&item.status!=="annulled");
     const key="credit:"+previous.studentId,credit=await db.get("settings",key);
     const adjusted=adjustPaymentAllocation(debt,credit?.credit,delta);
-    if(debt&&adjusted.debt)await db.put("debts",adjusted.debt);
-    if(adjusted.credit>0.000001||credit)await db.put("settings",{id:key,studentId:previous.studentId,credit:adjusted.credit});
+    if(debt&&adjusted.debt)writes.push({table:"debts",value:adjusted.debt});
+    if(adjusted.credit>0.000001||credit)writes.push({table:"settings",value:{id:key,studentId:previous.studentId,credit:adjusted.credit}});
    }
-   await db.put("payments",{...previous,amount,date,method:form.elements.method.value,note:form.elements.note.value.trim(),invoiceIssued:form.elements.invoiceIssued.checked,invoiceNumber:form.elements.invoiceNumber.value.trim()});
+   writes.push({table:"payments",value:{...previous,amount,date,method:form.elements.method.value,note:form.elements.note.value.trim(),invoiceIssued:form.elements.invoiceIssued.checked,invoiceNumber:form.elements.invoiceNumber.value.trim()}});
+   await db.putMany(writes);
    $("#payment-edit-dialog",root).close();
    await render(root);
   }catch(error){alert(error.message||"Não foi possível guardar as alterações.");}
