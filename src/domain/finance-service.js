@@ -90,6 +90,7 @@ export async function applyPayment({studentId,kind,period,amount,note="",date=ne
   const key="credit:"+studentId,old=await get("settings",key);
   writes.push({table:"settings",value:{id:key,studentId,credit:Number(old?.credit||0)+allocation.remaining}});
  }
+ const paymentIndex=writes.findIndex(item=>item.table==="payments");
  const records=await putMany(writes);
- return records.find(record=>record.studentId===studentId&&record.kind===kind&&record.period===period&&record.amount===amount&&record.date===date&&record.note===note)||records.find(record=>record.id&&!record.table&&record.studentId===studentId&&record.amount===amount&&record.date===date);
+ return records[paymentIndex];
 }
