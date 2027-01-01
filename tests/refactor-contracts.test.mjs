@@ -273,3 +273,15 @@ test("finance service and payment editor both use strict calendar date validatio
  assert.match(service,/if\(!isValidISODate\(date\)\)/);
  assert.match(handlers,/if\(!isValidISODate\(date\)\)/);
 });
+
+test("payment creation and editing persist payment, debt and credit together",async()=>{
+ const [service,handlers,facade]=await Promise.all([
+  source("../src/domain/finance-service.js"),
+  source("../src/app/views/bind-finance-handlers.js"),
+  source("../src/data/repository.js")
+ ]);
+ assert.match(service,/import \{all,put,get,putMany\}/);
+ assert.match(service,/const records=await putMany\(writes\)/);
+ assert.match(handlers,/await db\.putMany\(writes\)/);
+ assert.match(facade,/putMany/);
+});
