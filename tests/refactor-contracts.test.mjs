@@ -296,8 +296,12 @@ test("enrollment event, student status and annual debt are persisted atomically"
  assert.match(service,/table:"debts"/);
 });
 test("new student and initial enrollment are created in one repository transaction",async()=>{
- const handlers=await source("../src/app/views/bind-student-handlers.js");
- assert.match(handlers,/const studentId=db\.uuid\(\)/);
- assert.match(handlers,/await db\.putMany\(writes\)/);
- assert.match(handlers,/eventType:"initial_enrollment"/);
+ const [handlers,rules]=await Promise.all([
+  source("../src/app/views/bind-student-handlers.js"),
+  source("../src/domain/student-rules.js")
+ ]);
+ assert.match(handlers,/putMany\\(buildNewStudentWrites\\(data\\)\\)/);
+ assert.match(handlers,/buildNewStudentWrites\\(student\\)/);
+ assert.match(rules,/export function filterStudentsForRoster\\(/);
+ assert.match(rules,/student.status!=="deleted"/);
 });
