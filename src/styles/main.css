@@ -37,3 +37,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-kpi .kpi-name{margin:0;font-size:.92rem;font-weight:750;line-height:1.2}
 .dashboard-kpi .kpi-values{font-size:1.05rem;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
 @media(max-width:420px){.dashboard-kpi{min-height:62px;padding:10px 11px;gap:5px}.dashboard-kpi .kpi-name{font-size:.84rem}.dashboard-kpi .kpi-values{font-size:.98rem}}
+
+
+/* KPIs do resumo no mesmo formato compacto dos painéis de avisos. */
+.dashboard-kpi-panel{padding:0 16px;margin:12px 0}
+.dashboard-kpi-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dashboard-kpi-row:last-child{border-bottom:0}
+.dashboard-kpi-row strong{font-size:.94rem;color:var(--ink)}
+.dashboard-kpi-row span{flex-shrink:0;font-size:.92rem;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
