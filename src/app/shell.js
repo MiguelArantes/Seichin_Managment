@@ -83,6 +83,12 @@ function bind(root){
  bindManagementHandlers(root,{render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken:value=>{googleToken=value;},findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup});
 }
 export function renderShell(root){
+ if(!window.__seichinHeaderScrollBound){
+  window.__seichinHeaderScrollBound=true;
+  const updateHeader=()=>document.querySelector(".topbar")?.classList.toggle("topbar-compact",window.scrollY>36);
+  window.addEventListener("scroll",updateHeader,{passive:true});
+  updateHeader();
+ }
  render(root).catch(error=>{
   console.error("Seichin Dojo failed to render",error);
   root.innerHTML='<main class="boot"><span class="brand">SEICHIN DOJO</span><p>Não foi possível iniciar a aplicação.</p><p class="hint">Verifica a ligação e tenta atualizar a página. Se o problema continuar, contacta o responsável pela aplicação.</p></main>';
