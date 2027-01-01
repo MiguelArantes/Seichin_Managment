@@ -30,5 +30,5 @@ export async function dashboardView(){
  const over13Present=new Set(recent.filter(a=>over13Ids.has(a.studentId)&&(a.modality==="Jiu-Jitsu"||a.modality==="Defesa Pessoal")).map(a=>a.studentId));
  kpiRows.push(`<div class="dashboard-kpi-row"><strong>13+</strong><span>${over13Present.size} P / ${over13.length} A</span></div>`);
  const kpiPanel=`<section class="panel dashboard-kpi-panel">${kpiRows.join("")}</section>`;
- return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div><section class="kpi-grid">${kpiPanel}${notices}`;
+ return `<div class="page-head"><div><p class="eyebrow">SEICHIN DOJO</p><h1>Resumo</h1></div><button class="button secondary" id="refresh">Atualizar</button></div>${kpiPanel}${notices}`;
 }
