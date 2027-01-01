@@ -16,7 +16,8 @@ export function bindManagementHandlers(root,api){
    await withButtonFeedback(button,async()=>{
     if(status)status.textContent="A sincronizar com a folha Google Sheets…";
     await runSync();
-    if(status&&!status.textContent)status.textContent="Sincronização concluída.";
+    const refreshedStatus=$("#sync-status",root);
+    if(refreshedStatus)refreshedStatus.textContent="Sincronização concluída.";
    },{busy:"A sincronizar…",status});
   }catch(error){
    if(status)status.textContent=error?.message||"Não foi possível sincronizar os dados.";
