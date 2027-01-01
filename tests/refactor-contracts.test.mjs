@@ -174,12 +174,16 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   assert.match(repository, /export async function replaceWithSyncedData\(/);
 });
 
-test("authoritative dojo setup sync is queued behind an active background sync", async () => {
+test("Google Sheets sync operations are serialized without dropping explicit setup", async () => {
   const controller = await source("../src/app/services/sync-controller.js");
   assert.match(controller, /let activeRun=null/);
-  assert.match(controller, /if\(activeRun\)\s*\{\s*if\(!remoteAuthoritative&&!force\)return;\s*await activeRun;/);
-  assert.match(controller, /if\(remoteAuthoritative\)throw error/);
-  assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
+  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun/);
+  assert.match(controller, /const previous=activeRun/);
+  assert.match(controller, /previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync/);
+  assert.match(controller, /activeRun=queued/);
+  assert.match(controller, /if\(activeRun===queued\)activeRun=null/);
+  assert.match(controller, /if\(remoteAuthoritative\|\|force\)throw error/);
+  assert.match(controller, /if\(remoteAuthoritative\|\|force\)throw new Error\("É necessária uma ligação/);
 });
 
 test("remote-authoritative setup clears local dojo records and pending changes", async () => {
@@ -192,12 +196,167 @@ test("remote-authoritative setup clears local dojo records and pending changes",
 });
 
 
+test("queued setup syncs reserve their place before awaiting the previous operation", async () => {
+  const controller = await source("../src/app/services/sync-controller.js");
+  const reserve = controller.indexOf("const queued=previous.catch");
+  const assign = controller.indexOf("activeRun=queued", reserve);
+  const returnQueued = controller.indexOf("return queued.finally", assign);
+  assert.ok(reserve >= 0 && assign > reserve && returnQueued > assign);
+  assert.doesNotMatch(controller, /await activeRun;\s*const operation=/);
+});
+
+test("Google session restoration reports failures without hiding them",async()=>{
+ const [session,shell]=await Promise.all([
+  source("../src/app/services/google-session.js"),
+  source("../src/app/shell.js")
+ ]);
+ assert.match(session,/onError=\(\)=>\{\}/);
+ assert.match(session,/catch\(error\)\{onError\(error\);return false;\}/);
+ assert.match(session,/return true/);
+ assert.match(shell,/onError:error=>\{console\.warn\(/);
+});
+
+test("sync controller serializes real explicit sync operations",async()=>{
+ const {createSyncController}=await import("../src/app/services/sync-controller.js");
+ const previousNavigator=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{onLine:true}});
+ let running=0,maxRunning=0,sequence=0;
+ const db={
+  get:async()=>({spreadsheetId:"test-sheet"}),
+  put:async()=>{},
+  pendingChanges:async()=>[]
+ };
+ const root={querySelector:()=>null};
+ const runSync=createSyncController({
+  db,googleUser:async()=>({email:"sensei@example.com"}),
+  getFileAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  getFolderAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  syncWorkbook:async()=>{running++;maxRunning=Math.max(maxRunning,running);const current=++sequence;await new Promise(resolve=>setTimeout(resolve,15));running--;return {url:"https://example.com/"+current};},
+  getToken:()=>"active",maybeCreateScheduledBackup:async()=>null,render:async()=>{},getRoot:()=>root
+ });
+ try{
+  const first=runSync({force:true}),second=runSync({force:true});
+  await Promise.all([first,second]);
+  assert.equal(sequence,2);
+  assert.equal(maxRunning,1);
+ }finally{
+  if(previousNavigator)Object.defineProperty(globalThis,"navigator",previousNavigator);
+  else delete globalThis.navigator;
+ }
+});
+
+test("forced setup sync rejects when the workbook operation fails",async()=>{
+ const {createSyncController}=await import("../src/app/services/sync-controller.js");
+ const previousNavigator=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{onLine:true}});
+ const failure=new Error("Google Sheets indisponível");
+ const runSync=createSyncController({
+  db:{get:async()=>({spreadsheetId:"test-sheet"}),put:async()=>{},pendingChanges:async()=>[]},
+  googleUser:async()=>({email:"sensei@example.com"}),
+  getFileAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  getFolderAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  syncWorkbook:async()=>{throw failure;},
+  getToken:()=>"active",maybeCreateScheduledBackup:async()=>null,render:async()=>{},getRoot:()=>({querySelector:()=>null})
+ });
+ try{
+  await assert.rejects(runSync({force:true}),error=>error===failure);
+ }finally{
+  if(previousNavigator)Object.defineProperty(globalThis,"navigator",previousNavigator);
+  else delete globalThis.navigator;
+ }
+});
+
+test("finance service and payment editor both use strict calendar date validation",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const service=await readFile(new URL("../src/domain/finance-service.js",import.meta.url),"utf8");
+ const handlers=await readFile(new URL("../src/app/views/bind-finance-handlers.js",import.meta.url),"utf8");
+ assert.match(service,/if\(!isValidISODate\(date\)\)/);
+ assert.match(handlers,/if\(!isValidISODate\(date\)\)/);
+});
+
+test("payment creation and editing persist payment, debt and credit together",async()=>{
+ const [service,handlers,facade]=await Promise.all([
+  source("../src/domain/finance-service.js"),
+  source("../src/app/views/bind-finance-handlers.js"),
+  source("../src/data/repository.js")
+ ]);
+ assert.match(service,/import \{all,put,get,putMany\}/);
+ assert.match(service,/records=await putMany\(writes\)/);
+ assert.match(handlers,/await db\.putMany\(writes\)/);
+ assert.match(facade,/putMany/);
+});
+
+test("enrollment event, student status and annual debt are persisted atomically",async()=>{
+ const service=await source("../src/domain/enrollment-service.js");
+ assert.match(service,/isValidISODate\(effectiveDate\)/);
+ assert.match(service,/isValidISODate\(eventDate\)/);
+ assert.match(service,/records=await putMany\(writes\)/);
+ assert.match(service,/table:"studentEnrollments"/);
+ assert.match(service,/table:"students"/);
+ assert.match(service,/table:"debts"/);
+});
+test("new student and initial enrollment are created in one repository transaction",async()=>{
+ const [handlers,rules]=await Promise.all([
+  source("../src/app/views/bind-student-handlers.js"),
+  source("../src/domain/student-rules.js")
+ ]);
+ assert.match(handlers,/putMany\(buildNewStudentWrites\(data\)\)/);
+ assert.match(handlers,/function buildNewStudentWrites\(student\)/);
+ assert.match(rules,/export function filterStudentsForRoster\(/);
+ assert.match(rules,/student.status!=="deleted"/);
+});
+
+
+test("finance handlers delegate to focused payment and debt operations",async()=>{
+ const handlers=await source("../src/app/views/bind-finance-handlers.js");
+ assert.match(handlers,/function bindPaymentEditing\(/);
+ assert.match(handlers,/function bindDebtActions\(/);
+ assert.match(handlers,/function bindNewPaymentForm\(/);
+ assert.match(handlers,/async function buildPaymentEditWrites\(/);
+ assert.match(handlers,/await db\.putMany\(writes\)/);
+ assert.match(handlers,/export function bindFinanceHandlers\(/);
+});
+
+test("attendance handler builds a batch and persists it atomically",async()=>{
+ const [handler,rules]=await Promise.all([
+  source("../src/app/views/bind-attendance.js"),
+  source("../src/domain/attendance-rules.js")
+ ]);
+ assert.match(handler,/newAttendanceEntries\(studentIds,existing/);
+ assert.match(handler,/await api\.db\.putMany\(writes\)/);
+ assert.match(rules,/export function newAttendanceEntries\(/);
+});
+
+test("event handlers separate event, registration, attendance toggle and printing actions",async()=>{
+ const handlers=await source("../src/app/views/bind-events.js");
+ assert.match(handlers,/async function saveEventForm\(/);
+ assert.match(handlers,/function bindEventFiltering\(/);
+ assert.match(handlers,/function bindRegistrationDialogs\(/);
+ assert.match(handlers,/function bindEventPrinting\(/);
+ assert.match(handlers,/function bindRegistrationActions\(/);
+ assert.match(handlers,/async function submitRegistration\(/);
+ assert.match(handlers,/await render\(root\)/);
+});
+
+test("schedule handlers separate editing, reset, history checks and deletion",async()=>{
+ const handlers=await source("../src/app/views/bind-schedules.js");
+ assert.match(handlers,/function openScheduleEditor\(/);
+ assert.match(handlers,/function resetScheduleEditor\(/);
+ assert.match(handlers,/async function scheduleHasHistory\(/);
+ assert.match(handlers,/async function scheduleHasStudents\(/);
+ assert.match(handlers,/async function deleteSchedule\(/);
+ assert.match(handlers,/await saveSchedule\(/);
+ assert.match(handlers,/await render\(root\)/);
+});
+
 test("dojo association waits for any active sync before synchronizing the selected sheet", async () => {
   const [handlers, controller] = await Promise.all([
     source("../src/app/views/bind-management-handlers.js"),
     source("../src/app/services/sync-controller.js")
   ]);
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
-  assert.match(controller, /runSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
-  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return;\s*await activeRun;/);
+  assert.match(controller, /async function executeSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
+  assert.match(controller, /return function runSync\(options=\{\}\)/);
+  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun;/);
+  assert.match(controller, /const queued=previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync\(\{incremental,remoteAuthoritative,force\}\)\)/);
 });

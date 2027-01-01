@@ -3,9 +3,73 @@ import {saveSchedule} from "../../domain/dojo.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
+function openScheduleEditor(button,root){
+ const rowPromise=db.get("schedules",button.dataset.editSchedule);
+ return rowPromise.then(row=>{
+  const form=$("#schedule-form",root);
+  if(!row||!form)return;
+  for(const [key,value] of Object.entries(row)){
+   if(form.elements[key])form.elements[key].value=value;
+  }
+  $("#schedule-form-title",root).textContent="Editar horário";
+  $("#cancel-schedule-edit",root).hidden=false;
+  form.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+}
+
+function resetScheduleEditor(root){
+ const form=$("#schedule-form",root);
+ if(!form)return;
+ form.reset();
+ form.elements.id.value="";
+ $("#schedule-form-title",root).textContent="Adicionar horário";
+ $("#cancel-schedule-edit",root).hidden=true;
+}
+
+async function scheduleHasHistory(scheduleId){
+ const attendance=await db.all("attendance");
+ return attendance.some(row=>row.scheduleId===scheduleId);
+}
+
+async function scheduleHasStudents(scheduleId){
+ const students=await db.all("students");
+ return students.some(student=>
+  student.status!=="deleted"&&(student.classIds||[]).includes(scheduleId)
+ );
+}
+
+async function deleteSchedule(button,root,render){
+ const scheduleId=button.dataset.deleteSchedule;
+ if(await scheduleHasHistory(scheduleId)){
+  alert("Este horário já está associado a presenças. Não pode ser eliminado; edita-o ou mantém-no no histórico.");
+  return;
+ }
+ if(await scheduleHasStudents(scheduleId)){
+  alert("Este horário está associado a alunos. Remove primeiro as associações habituais nas respectivas fichas.");
+  return;
+ }
+ if(await db.remove("schedules",scheduleId))await render(root);
+}
+
 export function bindScheduleHandlers(root,{render}){
-root.querySelectorAll("[data-edit-schedule]").forEach(b=>b.onclick=async()=>{const row=await db.get("schedules",b.dataset.editSchedule),form=$("#schedule-form",root);if(!row||!form)return;for(const [key,value] of Object.entries(row))if(form.elements[key])form.elements[key].value=value;$("#schedule-form-title",root).textContent="Editar horário";$("#cancel-schedule-edit",root).hidden=false;form.scrollIntoView({behavior:"smooth",block:"start"});});
- $("#cancel-schedule-edit",root)?.addEventListener("click",()=>{const form=$("#schedule-form",root);form.reset();form.elements.id.value="";$("#schedule-form-title",root).textContent="Adicionar horário";$("#cancel-schedule-edit",root).hidden=true;});
- $("#schedule-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await saveSchedule(Object.fromEntries(new FormData(e.currentTarget)));render(root);}catch(err){alert(err.message);}});
- root.querySelectorAll("[data-delete-schedule]").forEach(b=>b.onclick=async()=>{const linked=(await db.all("attendance")).some(a=>a.scheduleId===b.dataset.deleteSchedule);if(linked){alert("Este horário já está associado a presenças. Não pode ser eliminado; edita-o ou mantém-no no histórico.");return;}const assigned=(await db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted"))).some(s=>(s.classIds||[]).includes(b.dataset.deleteSchedule));if(assigned){alert("Este horário está associado a alunos. Remove primeiro as associações habituais nas respectivas fichas.");return;}if(await db.remove("schedules",b.dataset.deleteSchedule))render(root);});
+ root.querySelectorAll("[data-edit-schedule]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   try{await openScheduleEditor(button,root);}
+   catch(error){alert(error?.message||"Não foi possível abrir o horário.");}
+  });
+ });
+ $("#cancel-schedule-edit",root)?.addEventListener("click",()=>resetScheduleEditor(root));
+ $("#schedule-form",root)?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{
+   await saveSchedule(Object.fromEntries(new FormData(event.currentTarget)));
+   await render(root);
+  }catch(error){alert(error?.message||"Não foi possível guardar o horário.");}
+ });
+ root.querySelectorAll("[data-delete-schedule]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   try{await deleteSchedule(button,root,render);}
+   catch(error){alert(error?.message||"Não foi possível eliminar o horário.");}
+  });
+ });
 }

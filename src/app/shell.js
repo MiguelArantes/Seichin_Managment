@@ -88,5 +88,5 @@ export function renderShell(root){
   root.innerHTML='<main class="boot"><span class="brand">SEICHIN DOJO</span><p>Não foi possível iniciar a aplicação.</p><p class="hint">Verifica a ligação e tenta atualizar a página. Se o problema continuar, contacta o responsável pela aplicação.</p></main>';
  });
  startBackgroundTasks({runSync,generateMissingDebts,today});
- restoreGoogleSession({googleConfigured,loadGIS,signInGoogle,googleUser,db,setToken:value=>{googleToken=value;}});
+ restoreGoogleSession({googleConfigured,loadGIS,signInGoogle,googleUser,db,setToken:value=>{googleToken=value;},onError:error=>{console.warn("Não foi possível restaurar a ligação Google.",error);const state=$("#sync-state",root);if(state)state.textContent="Ligação Google indisponível";}});
 }

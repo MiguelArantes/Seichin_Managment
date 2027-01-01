@@ -1,11 +1,97 @@
+import {newAttendanceEntries} from "../../domain/attendance-rules.js";
+
 const $=(selector,root=document)=>root.querySelector(selector);
-export function bindAttendanceHandlers(root,{db,attendanceStudentOptions,attendanceStudents,attendanceSchedules,getSelectedSchedule,setSelectedSchedule,esc,render}){
- let selectedSchedule=getSelectedSchedule();
-const restoreSelectedSchedule=()=>{const schedule=attendanceSchedules.find(row=>row.id===selectedSchedule);if(!schedule)return false;$("#attendance-modality",root).value=schedule.modality;$("#attendance-form",root).elements.group.value=schedule.group;return true;};
-$("#attendance-modality",root)?.addEventListener("change",e=>{if(restoreSelectedSchedule())return;$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,e.target.value);});
-$("#attendance-form",root)?.elements.group.addEventListener("change",()=>restoreSelectedSchedule());
- const updateAttendanceStudents=()=>{$("#attendance-students",root).innerHTML=attendanceStudentOptions(attendanceStudents,$("#attendance-modality",root).value,selectedSchedule);};
- $("#attendance-schedule",root)?.addEventListener("change",e=>{const schedule=attendanceSchedules.find(s=>s.id===e.target.value);selectedSchedule=schedule?.id||"";setSelectedSchedule(selectedSchedule);if(schedule){$("#attendance-modality",root).value=schedule.modality;$("#attendance-form",root).elements.group.value=schedule.group;}updateAttendanceStudents();});
- $("#attendance-date",root)?.addEventListener("change",e=>{const date=e.target.value,dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"],day=dayNames[new Date(date+"T00:00:00").getDay()],select=$("#attendance-schedule",root);selectedSchedule="";setSelectedSchedule(selectedSchedule);if(select)select.value="";if(select)select.innerHTML='<option value="">Escolher manualmente · todas as turmas</option>'+attendanceSchedules.filter(s=>s.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<option value="${esc(s.id)}">${esc(s.time)} · ${esc(s.modality)} · ${esc(s.group)} · ${esc(s.name||"Turma")}</option>`).join("");updateAttendanceStudents();});
- $("#attendance-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,values=new FormData(form),studentIds=values.getAll("studentIds"),date=values.get("date"),modality=values.get("modality"),group=values.get("group"),scheduleId=values.get("scheduleChoice")||"";if(!studentIds.length){alert("Seleciona pelo menos um aluno.");return;}const existing=await db.all("attendance");let added=0;for(const studentId of studentIds){if(existing.some(a=>a.studentId===studentId&&a.date===date&&a.modality===modality&&a.group===group&&(a.scheduleId||"")===scheduleId))continue;await db.put("attendance",{studentId,date,modality,group,scheduleId});added++;}alert(added+" presenças registadas.");render(root);});
+
+function bindScheduleSelection(root,api){
+ const {attendanceSchedules,setSelectedSchedule,attendanceStudents,attendanceStudentOptions}=api;
+ let selectedSchedule=api.getSelectedSchedule();
+
+ const restoreSelectedSchedule=()=>{
+  const schedule=attendanceSchedules.find(row=>row.id===selectedSchedule);
+  if(!schedule)return false;
+  $("#attendance-modality",root).value=schedule.modality;
+  $("#attendance-form",root).elements.group.value=schedule.group;
+  return true;
+ };
+
+ const updateStudents=()=>{
+  $("#attendance-students",root).innerHTML=attendanceStudentOptions(
+   attendanceStudents,
+   $("#attendance-modality",root).value,
+   selectedSchedule
+  );
+ };
+
+ $("#attendance-modality",root)?.addEventListener("change",event=>{
+  if(restoreSelectedSchedule())return;
+  $("#attendance-students",root).innerHTML=attendanceStudentOptions(
+   attendanceStudents,event.target.value
+  );
+ });
+
+ $("#attendance-form",root)?.elements.group.addEventListener("change",restoreSelectedSchedule);
+
+ $("#attendance-schedule",root)?.addEventListener("change",event=>{
+  const schedule=attendanceSchedules.find(item=>item.id===event.target.value);
+  selectedSchedule=schedule?.id||"";
+  setSelectedSchedule(selectedSchedule);
+  if(schedule){
+   $("#attendance-modality",root).value=schedule.modality;
+   $("#attendance-form",root).elements.group.value=schedule.group;
+  }
+  updateStudents();
+ });
+
+ const clearSelectedSchedule=()=>{selectedSchedule="";setSelectedSchedule("");};
+ return {updateStudents,clearSelectedSchedule};
+}
+
+function bindAttendanceDate(root,api,updateStudents,clearSelectedSchedule){
+ const {attendanceSchedules,setSelectedSchedule,esc}=api;
+ $("#attendance-date",root)?.addEventListener("change",event=>{
+  const date=event.target.value;
+  const dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+  const day=dayNames[new Date(date+"T00:00:00").getDay()];
+  const select=$("#attendance-schedule",root);
+
+  clearSelectedSchedule();
+  if(select){
+   select.value="";
+   select.innerHTML='<option value="">Escolher manualmente · todas as turmas</option>'+
+    attendanceSchedules
+     .filter(schedule=>schedule.day===day)
+     .sort((a,b)=>a.time.localeCompare(b.time))
+     .map(schedule=>`<option value="${esc(schedule.id)}">${esc(schedule.time)} · ${esc(schedule.modality)} · ${esc(schedule.group)} · ${esc(schedule.name||"Turma")}</option>`)
+     .join("");
+  }
+  updateStudents();
+ });
+}
+
+async function submitAttendance(event,root,api){
+ event.preventDefault();
+ const form=event.currentTarget;
+ const values=new FormData(form);
+ const studentIds=values.getAll("studentIds");
+ const date=values.get("date");
+ const modality=values.get("modality");
+ const group=values.get("group");
+ const scheduleId=values.get("scheduleChoice")||"";
+
+ if(!studentIds.length){
+  alert("Seleciona pelo menos um aluno.");
+  return;
+ }
+
+ const existing=await api.db.all("attendance");
+ const writes=newAttendanceEntries(studentIds,existing,{date,modality,group,scheduleId});
+ await api.db.putMany(writes);
+ alert(writes.length+" presenças registadas.");
+ await api.render(root);
+}
+
+export function bindAttendanceHandlers(root,api){
+ const scheduleBinding=bindScheduleSelection(root,api);
+ bindAttendanceDate(root,api,scheduleBinding.updateStudents,scheduleBinding.clearSelectedSchedule);
+ $("#attendance-form",root)?.addEventListener("submit",event=>submitAttendance(event,root,api));
 }

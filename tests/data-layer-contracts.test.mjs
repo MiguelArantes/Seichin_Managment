@@ -38,3 +38,23 @@ test("backup restore validates records before opening the replacement transactio
  assert.match(backups,/Referência inválida em /);
  assert.match(backups,/prepared\.meta=\[\.\.\.prepared\.meta\.filter/);
 });
+
+test("IndexedDB open failures and version changes do not poison the connection cache",async()=>{
+ const core=await source("../src/data/repository-core.js");
+ assert.match(core,/database\.onversionchange=\(\)=>\{database\.close\(\);dbPromise=null;\}/);
+ assert.match(core,/request\.onerror=\(\)=>\{dbPromise=null;reject\(request\.error\);\}/);
+});
+
+test("putMany writes records and sync queue entries in one IndexedDB transaction",async()=>{
+ const [core,facade]=await Promise.all([
+  source("../src/data/repository-core.js"),
+  source("../src/data/repository.js")
+ ]);
+ assert.match(core,/export async function putMany\(entries\)/);
+ assert.match(core,/const stores=\[\.\.\.new Set\(records\.map\(item=>item\.table\)\)\]/);
+ assert.match(core,/if\(records\.some\(item=>item\.table!=="meta"\)\)stores\.push\(QUEUE\)/);
+ assert.match(core,/const tx=db\.transaction\(stores,"readwrite"\)/);
+ assert.match(core,/tx\.objectStore\(QUEUE\)\.put\(/);
+ assert.match(core,/tx\.oncomplete=\(\)=>\{changed\(\);resolve\(records\.map/);
+ assert.match(facade,/putMany/);
+});
