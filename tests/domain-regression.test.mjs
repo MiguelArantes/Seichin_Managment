@@ -294,16 +294,23 @@ test("potential churn uses enrollment date for students who have never attended"
 });
 
 
-test("dashboard birthday list includes only birthdays remaining in the current week", async () => {
+test("dashboard birthday list follows Sunday-to-Saturday weeks", async () => {
   const { birthdaysThisWeek } = await import("../src/domain/calendar-rules.js");
-  const now = new Date(2027, 0, 1, 12); // Friday
+  const friday = new Date(2027, 0, 1, 12);
   const rows = [
     { id: "today", next: new Date(2027, 0, 1) },
     { id: "saturday", next: new Date(2027, 0, 2) },
     { id: "sunday", next: new Date(2027, 0, 3) },
-    { id: "monday", next: new Date(2027, 0, 4) },
-    { id: "later", next: new Date(2027, 2, 12) }
+    { id: "monday", next: new Date(2027, 0, 4) }
   ];
-  assert.deepEqual(birthdaysThisWeek(rows, now).map(row => row.id), ["today", "saturday", "sunday"]);
-  assert.deepEqual(birthdaysThisWeek([], now), []);
+  assert.deepEqual(birthdaysThisWeek(rows, friday).map(row => row.id), ["today", "saturday"]);
+  const sunday = new Date(2027, 0, 3, 12);
+  const nextSaturday = new Date(2027, 0, 9);
+  const nextSunday = new Date(2027, 0, 10);
+  assert.deepEqual(birthdaysThisWeek([
+    { id: "sunday", next: new Date(2027, 0, 3) },
+    { id: "saturday", next: nextSaturday },
+    { id: "next-sunday", next: nextSunday }
+  ], sunday).map(row => row.id), ["sunday", "saturday"]);
+  assert.deepEqual(birthdaysThisWeek([], friday), []);
 });
