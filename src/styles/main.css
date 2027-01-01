@@ -93,3 +93,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{display:flex;align-items:center;width:100%;min-height:0;padding:0;margin:0}
 .dashboard-total-disclosure[open]{height:auto;display:block;padding:16px}
 .dashboard-total-disclosure[open]>.dashboard-collapsible-summary{padding:0 0 14px;margin:0}
+
+
+/* Cabeçalho compacto sempre fixo, sem animação dependente do scroll. */
+.app{padding-top:68px!important}
+.topbar{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:68px!important;min-height:68px!important;padding:8px 14px!important;z-index:1000!important;box-shadow:0 3px 12px #17151322}
+.topbar .dojo-logo{width:44px!important;height:44px!important}
+.topbar .brand-title{font-size:25px!important}
+.topbar .brand-title::after{width:38px;margin-top:4px}
+.dashboard-total-disclosure:not([open]){height:82px!important;min-height:82px!important;max-height:82px!important;padding:0!important;margin:12px 0!important;display:flex!important;align-items:center!important;box-sizing:border-box!important;overflow:hidden!important}
+.dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{height:100%!important;min-height:0!important;padding:0 16px!important;margin:0!important;align-items:center!important;box-sizing:border-box!important}
+@media(min-width:700px){.app{padding-top:76px!important}.topbar{height:76px!important;min-height:76px!important}}
