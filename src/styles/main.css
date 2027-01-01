@@ -104,3 +104,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-total-disclosure:not([open]){height:108px!important;min-height:108px!important;max-height:108px!important;padding:0!important;margin:12px 0!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{height:100%!important;min-height:0!important;padding:0 16px!important;margin:0!important;align-items:center!important;box-sizing:border-box!important}
 @media(min-width:700px){.app{padding-top:76px!important}.topbar{height:76px!important;min-height:76px!important}}
+
+
+/* Ajuste final dos cartões e do rodapé em ecrãs móveis. */
+.dashboard-total-disclosure:not([open]){height:52px!important;min-height:52px!important;max-height:52px!important;padding:0!important;margin:12px 0!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important}
+.dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{display:flex!important;width:100%!important;height:50px!important;min-height:50px!important;padding:0 16px!important;margin:0!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important}
+.dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary h2{margin:0!important}
+footer{padding:24px 14px calc(125px + env(safe-area-inset-bottom))!important;text-align:center!important;line-height:1.5!important}
