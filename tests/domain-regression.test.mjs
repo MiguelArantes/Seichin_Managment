@@ -257,3 +257,20 @@ test("filterStudentsForRoster applies enrollment, modality and text filters",asy
  assert.deepEqual(filterStudentsForRoster(students,{query:"ana",enrollment:"all"}).map(student=>student.id),["1","4"]);
  assert.deepEqual(filterStudentsForRoster(students,{enrollment:"all"}).map(student=>student.id),["1","2","4"]);
 });
+
+test("newAttendanceEntries ignores duplicate records and repeated student selections",async()=>{
+ const {newAttendanceEntries}=await import("../src/domain/attendance-rules.js");
+ const existing=[{studentId:"s1",date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-a"}];
+ const entries=newAttendanceEntries(["s1","s2","s2","s3"],existing,{date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-a"});
+ assert.deepEqual(entries,[
+  {table:"attendance",value:{studentId:"s2",date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-a"}},
+  {table:"attendance",value:{studentId:"s3",date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-a"}}
+ ]);
+});
+test("newAttendanceEntries keeps separate classes and dates as distinct attendance",async()=>{
+ const {newAttendanceEntries}=await import("../src/domain/attendance-rules.js");
+ const existing=[{studentId:"s1",date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-a"}];
+ const entries=newAttendanceEntries(["s1"],existing,{date:"2027-01-01",modality:"Karate",group:"6–8",scheduleId:"class-b"});
+ assert.equal(entries.length,1);
+ assert.equal(entries[0].value.scheduleId,"class-b");
+});
