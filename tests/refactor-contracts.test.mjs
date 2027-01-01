@@ -337,3 +337,14 @@ test("event handlers separate event, registration, attendance toggle and printin
  assert.match(handlers,/async function submitRegistration\(/);
  assert.match(handlers,/await render\(root\)/);
 });
+
+test("schedule handlers separate editing, reset, history checks and deletion",async()=>{
+ const handlers=await source("../src/app/views/bind-schedules.js");
+ assert.match(handlers,/function openScheduleEditor\(/);
+ assert.match(handlers,/function resetScheduleEditor\(/);
+ assert.match(handlers,/async function scheduleHasHistory\(/);
+ assert.match(handlers,/async function scheduleHasStudents\(/);
+ assert.match(handlers,/async function deleteSchedule\(/);
+ assert.match(handlers,/await saveSchedule\(/);
+ assert.match(handlers,/await render\(root\)/);
+});
