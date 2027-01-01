@@ -36,6 +36,30 @@ export async function put(table,value){
   tx.oncomplete=()=>{changed();resolve(record);};tx.onerror=()=>reject(tx.error);
  });
 }
+
+export async function putMany(entries){
+ if(!Array.isArray(entries)||!entries.length)return [];
+ const db=await openDatabase();
+ const access=await new Promise((resolve,reject)=>{
+  const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+ if(entries.some(entry=>entry.table!=="meta")&&access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura. Não podes alterar os dados partilhados.");
+ const now=new Date().toISOString();
+ const records=entries.map(({table,value})=>({table,record:{...value,id:value.id||uuid(),updatedAt:now}}));
+ const stores=[...new Set(records.map(item=>item.table))];
+ if(records.some(item=>item.table!=="meta"))stores.push(QUEUE);
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(stores,"readwrite");
+  for(const {table,record} of records){
+   tx.objectStore(table).put(record);
+   if(table!=="meta")tx.objectStore(QUEUE).put({id:table+":"+record.id,changeId:uuid(),table,recordId:record.id,operation:"put",updatedAt:now,payload:record});
+  }
+  tx.oncomplete=()=>{changed();resolve(records.map(item=>item.record));};
+  tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+
 export async function remove(table,id){
  if(!globalThis.confirm("Deseja mesmo apagar?"))return false;
  const db=await openDatabase();
