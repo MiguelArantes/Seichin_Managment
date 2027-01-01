@@ -326,3 +326,14 @@ test("attendance handler builds a batch and persists it atomically",async()=>{
  assert.match(handler,/await api\.db\.putMany\(writes\)/);
  assert.match(rules,/export function newAttendanceEntries\(/);
 });
+
+test("event handlers separate event, registration, attendance toggle and printing actions",async()=>{
+ const handlers=await source("../src/app/views/bind-events.js");
+ assert.match(handlers,/async function saveEventForm\(/);
+ assert.match(handlers,/function bindEventFiltering\(/);
+ assert.match(handlers,/function bindRegistrationDialogs\(/);
+ assert.match(handlers,/function bindEventPrinting\(/);
+ assert.match(handlers,/function bindRegistrationActions\(/);
+ assert.match(handlers,/async function submitRegistration\(/);
+ assert.match(handlers,/await render\(root\)/);
+});
