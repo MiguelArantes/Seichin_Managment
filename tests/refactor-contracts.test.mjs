@@ -13,7 +13,7 @@ test("management handler composition delegates to focused modules with explicit 
     source("../src/app/views/bind-management-access.js"),
     source("../src/app/views/bind-management-backups.js")
   ]);
-  assert.ok(shell.includes("alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup}));");
+  assert.ok(shell.includes("alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup});"));
   assert.ok(handlers.includes("bindManagementSync(root,api)"));
   assert.ok(handlers.includes("bindDojoSetup(root,api)"));
   assert.ok(handlers.includes("bindManagementAccess(root,api)"));
