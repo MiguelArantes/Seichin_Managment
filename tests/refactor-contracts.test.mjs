@@ -385,7 +385,7 @@ test("dojo workbook setup reuses an existing folder and workbook instead of dupl
 });
 
 test("partially created dojo workbooks can be resumed and their overview is refreshed",async()=>{
- const drive=await source("../src/integrations/google/drive.js");
+ const drive=await source("../src/integrations/google/drive-workbook.js");
  assert.match(drive,/async function ensureDojoOverview\(spreadsheetId,dojoName\)/);
  assert.match(drive,/sheets\.find\(sheet=>sheet\.properties\.title==="Dojo"\)/);
  assert.match(drive,/\["Sheet1","Página1","Folha1"\]/);
