@@ -86,3 +86,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .topbar.topbar-compact .brand-title::after{margin-top:4px;width:38px}
 @media(max-width:520px){.topbar.topbar-compact{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar .dojo-logo,.topbar .brand-title{transition:none}}
+
+
+/* A caixa Total fechada tem exatamente a mesma altura dos restantes painéis de resumo. */
+.dashboard-total-disclosure:not([open]){height:82px;min-height:82px;display:flex;align-items:center;padding:0 16px;overflow:hidden}
+.dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{display:flex;align-items:center;width:100%;min-height:0;padding:0;margin:0}
+.dashboard-total-disclosure[open]{height:auto;display:block;padding:16px}
+.dashboard-total-disclosure[open]>.dashboard-collapsible-summary{padding:0 0 14px;margin:0}
