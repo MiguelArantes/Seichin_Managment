@@ -1,4 +1,4 @@
-import {api} from "./client.js";
+import {api} from "./api.js";
 import {SHEET_HEADERS} from "./schema.js";
 import {validateSheetHeaders} from "./schema-validation.js";
 
