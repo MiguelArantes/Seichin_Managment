@@ -7,7 +7,7 @@ export function groupEventsByDate(events,now=new Date()){
  const today=dayNumber(now);
  const groups={active:[],future:[],archived:[]};
  for(const event of events){
-  const match=String(event?.date||"").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const match=String(event?.date||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const date=match?new Date(Number(match[1]),Number(match[2])-1,Number(match[3])):null;
   const eventDay=date&&date.getFullYear()===Number(match?.[1])&&date.getMonth()===Number(match?.[2])-1&&date.getDate()===Number(match?.[3])?dayNumber(date):null;
   const distance=eventDay===null?Infinity:eventDay-today;
