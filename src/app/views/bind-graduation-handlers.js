@@ -4,7 +4,51 @@ import {printDojoRoster} from "../print.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
+async function printGraduationAlerts(){
+ const alerts=(await graduationAlerts()).filter(item=>item.student.status!=="inactive");
+ if(!alerts.length){
+  alert("Não existem alunos inscritos com graduações a acompanhar há mais de 9 meses.");
+  return;
+ }
+ const rows=alerts
+  .sort((a,b)=>
+   a.student.name.localeCompare(b.student.name,"pt-PT")||
+   a.modality.localeCompare(b.modality,"pt-PT")
+  )
+  .map(item=>[
+   item.student.name,
+   item.modality,
+   datePT(item.lastDate),
+   item.days+" dias"
+  ]);
+ printDojoRoster(
+  "Graduações a acompanhar",
+  "Alunos inscritos · mais de 9 meses desde a última graduação",
+  rows,
+  ["Nome do aluno","Modalidade","Última graduação","Tempo decorrido"]
+ );
+}
+
+async function submitGraduationForm(form,root,render){
+ await recordGraduation(Object.fromEntries(new FormData(form)));
+ $("#graduation-dialog",root).close();
+ await render(root);
+}
+
 export function bindGraduationHandlers(root,{render}){
-$("#print-graduation-alerts",root)?.addEventListener("click",async()=>{const alerts=(await graduationAlerts()).filter(a=>a.student.status!=="inactive");if(!alerts.length){alert("Não existem alunos inscritos com graduações a acompanhar há mais de 9 meses.");return;}printDojoRoster("Graduações a acompanhar","Alunos inscritos · mais de 9 meses desde a última graduação",alerts.sort((a,b)=>a.student.name.localeCompare(b.student.name,"pt-PT")||a.modality.localeCompare(b.modality,"pt-PT")).map(a=>[a.student.name,a.modality,datePT(a.lastDate),a.days+" dias"]),["Nome do aluno","Modalidade","Última graduação","Tempo decorrido"]);});
- $("#graduation-form",root)?.addEventListener("submit",async e=>{e.preventDefault();try{await recordGraduation(Object.fromEntries(new FormData(e.currentTarget)));$("#graduation-dialog",root).close();render(root);}catch(err){alert(err.message);}});
+ $("#print-graduation-alerts",root)?.addEventListener("click",async()=>{
+  try{
+   await printGraduationAlerts();
+  }catch(error){
+   alert(error?.message||"Não foi possível preparar a lista de graduações.");
+  }
+ });
+ $("#graduation-form",root)?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{
+   await submitGraduationForm(event.currentTarget,root,render);
+  }catch(error){
+   alert(error?.message||"Não foi possível registar a graduação.");
+  }
+ });
 }
