@@ -151,21 +151,27 @@ test("dojo domain entrypoint delegates to focused application services", async (
 });
 
 test("Google integration separates OAuth, API transport and Drive operations", async () => {
-  const [facade, oauth, api, drive] = await Promise.all([
+  const [facade, oauth, api, drive, permissions, workbook, backups] = await Promise.all([
     source("../src/integrations/google/client.js"),
     source("../src/integrations/google/oauth.js"),
     source("../src/integrations/google/api.js"),
-    source("../src/integrations/google/drive.js")
+    source("../src/integrations/google/drive.js"),
+    source("../src/integrations/google/drive-permissions.js"),
+    source("../src/integrations/google/drive-workbook.js"),
+    source("../src/integrations/google/drive-backups.js")
   ]);
-  assert.match(facade, /export \* from "\.\/oauth\.js"/);
-  assert.match(facade, /export \* from "\.\/api\.js"/);
-  assert.match(facade, /export \* from "\.\/drive\.js"/);
-  assert.match(oauth, /export function signInGoogle\(/);
-  assert.match(oauth, /export function token\(/);
-  assert.match(api, /import \{signInGoogle,token\}/);
-  assert.match(api, /Authorization:"Bearer "\+token\(\)/);
-  assert.match(drive, /export async function grantFolderAccess\(/);
-  assert.match(drive, /export async function findWorkbookInFolder\(/);
+  assert.match(facade, /export \\* from "\\.\\/oauth.js"/);
+  assert.match(facade, /export \\* from "\\.\\/api.js"/);
+  assert.match(drive, /export \\* from "\\.\\/drive-workbook.js"/);
+  assert.match(drive, /export \\* from "\\.\\/drive-permissions.js"/);
+  assert.match(drive, /export \\* from "\\.\\/drive-backups.js"/);
+  assert.match(oauth, /export function signInGoogle\\(/);
+  assert.match(oauth, /export function token\\(/);
+  assert.match(api, /import \\{signInGoogle,token\\}/);
+  assert.match(api, /Authorization:"Bearer ".*token\\(\\)/);
+  assert.match(permissions, /export async function grantFolderAccess\\(/);
+  assert.match(workbook, /export async function findWorkbookInFolder\\(/);
+  assert.match(backups, /export async function promoteSpreadsheetBackup\\(/);
 });
 
 test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
