@@ -357,5 +357,6 @@ test("dojo association waits for any active sync before synchronizing the select
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
   assert.match(controller, /async function executeSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
   assert.match(controller, /return function runSync\(options=\{\}\)/);
-  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun;/);\n  assert.match(controller, /const queued=previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync\(\{incremental,remoteAuthoritative,force\}\)\)/);
+  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun;/);
+  assert.match(controller, /const queued=previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync\(\{incremental,remoteAuthoritative,force\}\)\)/);
 });
