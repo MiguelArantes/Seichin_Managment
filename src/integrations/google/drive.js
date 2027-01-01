@@ -58,9 +58,9 @@ export async function revokeFolderAccess(folderId,permissionId){
 }
 export async function alignSpreadsheetAccess(spreadsheetId,email,role){
  if(!["reader","writer"].includes(role))throw new Error("Permissão inválida.");
- const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,role,type,permissionDetails,inheritedFrom)&supportsAllDrives=true");
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,role,type,permissionDetails)&supportsAllDrives=true");
  const matches=(data.permissions||[]).filter(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase());
- const direct=matches.find(p=>!(p.permissionDetails||[]).some(d=>d.inherited)||!p.inheritedFrom);
+ const direct=matches.find(p=>!(p.permissionDetails||[]).some(d=>d.inherited));
  if(direct){
   if(direct.role!==role)await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions/"+encodeURIComponent(direct.id)+"?supportsAllDrives=true",{method:"PATCH",body:JSON.stringify({role})});
   return;
@@ -70,8 +70,8 @@ export async function alignSpreadsheetAccess(spreadsheetId,email,role){
  await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?sendNotificationEmail=true&fields=id,emailAddress,role,type",{method:"POST",body:JSON.stringify({type:"user",role,emailAddress:email})});
 }
 export async function removeSpreadsheetDirectAccess(spreadsheetId,email){
- const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,type,permissionDetails,inheritedFrom)&supportsAllDrives=true");
- const direct=(data.permissions||[]).filter(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase()&&!(p.permissionDetails||[]).some(d=>d.inherited)&&!p.inheritedFrom);
+ const data=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions?fields=permissions(id,emailAddress,type,permissionDetails)&supportsAllDrives=true");
+ const direct=(data.permissions||[]).filter(p=>p.type==="user"&&String(p.emailAddress||"").toLowerCase()===email.toLowerCase()&&!(p.permissionDetails||[]).some(d=>d.inherited));
  for(const permission of direct)await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/permissions/"+encodeURIComponent(permission.id)+"?supportsAllDrives=true",{method:"DELETE"});
 }
 export async function findOrCreateDojoWorkbook(folderName="Seichin Dojo"){
