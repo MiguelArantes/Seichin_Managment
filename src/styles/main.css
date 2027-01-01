@@ -71,6 +71,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-total-hint{text-align:right}
 
 
-.dashboard-total-disclosure{min-height:96px;display:flex;flex-direction:column;justify-content:center}
-.dashboard-total-disclosure>.dashboard-collapsible-summary{width:100%;min-height:64px;align-items:center}
+.dashboard-total-disclosure{min-height:0;display:block;padding:16px;margin:12px 0}
+.dashboard-total-disclosure>.dashboard-collapsible-summary{width:100%;min-height:0;padding:10px 0;align-items:center}
 .dashboard-total-disclosure>.dashboard-collapsible-summary h2{margin:0}
