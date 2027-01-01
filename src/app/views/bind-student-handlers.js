@@ -1,28 +1,9 @@
 import * as db from "../../data/repository.js";
 import {today} from "../utils.js";
 import {printDojoRoster} from "../print.js";
+import {studentAge,filterStudentsForRoster} from "../../domain/student-rules.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
-
-function studentAge(birthDate,referenceDate=new Date()){
- if(!birthDate)return "—";
- const birth=new Date(birthDate+"T00:00:00");
- if(!Number.isFinite(birth.getTime()))return "—";
- let age=referenceDate.getFullYear()-birth.getFullYear();
- if(referenceDate.getMonth()<birth.getMonth()||
-  (referenceDate.getMonth()===birth.getMonth()&&referenceDate.getDate()<birth.getDate()))age--;
- return age;
-}
-
-function filterStudentsForRoster(students,{query="",modality="all",enrollment="active"}={}){
- const normalizedQuery=String(query).toLowerCase();
- return students
-  .filter(student=>student.status!=="deleted")
-  .filter(student=>enrollment==="all"||
-   (enrollment==="active"?student.status!=="inactive":student.status==="inactive"))
-  .filter(student=>String(student.name||"").toLowerCase().includes(normalizedQuery))
-  .filter(student=>modality==="all"||(student.modalities||[]).includes(modality));
-}
 
 async function printFilteredStudentRoster(root){
  const students=await db.all("students");
