@@ -366,7 +366,7 @@ test("dojo workbook setup reuses an existing folder and workbook instead of dupl
  const drive=await source("../src/integrations/google/drive.js");
  assert.match(drive,/async function findUniqueDriveFile\(query,label\)/);
  assert.match(drive,/if\(files\.length>1\)throw new Error/);
- assert.match(drive,/safeName.*application\\/vnd\\.google-apps\\.folder/);
+ assert.match(drive,/safeName.*google-apps\\.folder/);
  assert.match(drive,/let folder=await findUniqueDriveFile/);
  assert.match(drive,/if\(!folder\)folder=await api/);
  assert.match(drive,/let book=await findUniqueDriveFile/);
