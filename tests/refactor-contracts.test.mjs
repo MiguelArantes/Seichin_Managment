@@ -300,8 +300,8 @@ test("new student and initial enrollment are created in one repository transacti
   source("../src/app/views/bind-student-handlers.js"),
   source("../src/domain/student-rules.js")
  ]);
- assert.match(handlers,/putMany\\(buildNewStudentWrites\\(data\\)\\)/);
- assert.match(handlers,/function buildNewStudentWrites\\(student\\)/);
- assert.match(rules,/export function filterStudentsForRoster\\(/);
+ assert.match(handlers,/putMany\(buildNewStudentWrites\(data\)\)/);
+ assert.match(handlers,/function buildNewStudentWrites\(student\)/);
+ assert.match(rules,/export function filterStudentsForRoster\(/);
  assert.match(rules,/student.status!=="deleted"/);
 });
