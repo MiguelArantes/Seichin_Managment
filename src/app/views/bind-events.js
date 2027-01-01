@@ -3,12 +3,85 @@ import {printEventRoster} from "../print.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
+async function saveEventForm(form,root,render){
+ await db.put("events",Object.fromEntries(new FormData(form)));
+ $("#event-dialog",root).close();
+ await render(root);
+}
+
+function bindEventFiltering(root){
+ $("#event-type-filter",root)?.addEventListener("change",event=>{
+  root.querySelectorAll(".event-card").forEach(card=>
+   card.classList.toggle("hidden",event.target.value!=="all"&&card.dataset.eventType!==event.target.value)
+  );
+ });
+}
+
+function bindRegistrationDialogs(root){
+ root.querySelectorAll("[data-register-event]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   const form=$("#register-form",root);
+   const event=await db.get("events",button.dataset.registerEvent);
+   const weightField=$("#registration-weight-field",root);
+   if(!form)return;
+   form.reset();
+   form.elements.eventId.value=button.dataset.registerEvent;
+   if(weightField)weightField.hidden=event?.type!=="Competição";
+   $("#register-dialog",root).showModal();
+  });
+ });
+}
+
+function bindEventPrinting(root){
+ root.querySelectorAll("[data-print-event]").forEach(button=>{
+  button.addEventListener("click",()=>printEventRoster(button.dataset.printEvent)
+   .catch(error=>alert("Não foi possível gerar a lista: "+error.message)));
+ });
+}
+
+function bindRegistrationActions(root,render){
+ root.querySelectorAll("[data-toggle-registration]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   const registration=await db.get("registrations",button.dataset.toggleRegistration);
+   if(!registration)return;
+   await db.put("registrations",{...registration,present:!registration.present});
+   await render(root);
+  });
+ });
+ root.querySelectorAll("[data-remove-registration]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   if(await db.remove("registrations",button.dataset.removeRegistration))await render(root);
+  });
+ });
+}
+
+async function submitRegistration(form,root,render){
+ const data=Object.fromEntries(new FormData(form));
+ const duplicate=(await db.all("registrations")).some(row=>
+  row.eventId===data.eventId&&row.studentId===data.studentId
+ );
+ if(duplicate){
+  alert("Este aluno já está inscrito neste evento.");
+  return;
+ }
+ await db.put("registrations",{...data,weightKg:data.weightKg||""});
+ $("#register-dialog",root).close();
+ await render(root);
+}
+
 export function bindEventHandlers(root,{render}){
-$("#event-form",root)?.addEventListener("submit",async e=>{e.preventDefault();await db.put("events",Object.fromEntries(new FormData(e.currentTarget)));$("#event-dialog",root).close();render(root);});
- $("#event-type-filter",root)?.addEventListener("change",e=>root.querySelectorAll(".event-card").forEach(card=>card.classList.toggle("hidden",e.target.value!=="all"&&card.dataset.eventType!==e.target.value)));
- root.querySelectorAll("[data-register-event]").forEach(b=>b.onclick=async()=>{const f=$("#register-form",root),event=await db.get("events",b.dataset.registerEvent),weightField=$("#registration-weight-field",root);f.reset();f.elements.eventId.value=b.dataset.registerEvent;if(weightField)weightField.hidden=event?.type!=="Competição";$("#register-dialog",root).showModal();});
- root.querySelectorAll("[data-print-event]").forEach(b=>b.onclick=()=>printEventRoster(b.dataset.printEvent).catch(err=>alert("Não foi possível gerar a lista: "+err.message)));
- root.querySelectorAll("[data-toggle-registration]").forEach(b=>b.onclick=async()=>{const registration=await db.get("registrations",b.dataset.toggleRegistration);if(!registration)return;await db.put("registrations",{...registration,present:!registration.present});render(root);});
- root.querySelectorAll("[data-remove-registration]").forEach(b=>b.onclick=async()=>{if(await db.remove("registrations",b.dataset.removeRegistration))render(root);});
- $("#register-form",root)?.addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));const duplicate=(await db.all("registrations")).some(r=>r.eventId===data.eventId&&r.studentId===data.studentId);if(duplicate){alert("Este aluno já está inscrito neste evento.");return;}await db.put("registrations",{...data,weightKg:data.weightKg||""});$("#register-dialog",root).close();render(root);});
+ $("#event-form",root)?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{await saveEventForm(event.currentTarget,root,render);}
+  catch(error){alert(error?.message||"Não foi possível guardar o evento.");}
+ });
+ bindEventFiltering(root);
+ bindRegistrationDialogs(root);
+ bindEventPrinting(root);
+ bindRegistrationActions(root,render);
+ $("#register-form",root)?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{await submitRegistration(event.currentTarget,root,render);}
+  catch(error){alert(error?.message||"Não foi possível guardar a inscrição.");}
+ });
 }
