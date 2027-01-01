@@ -182,7 +182,7 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   ]);
   assert.match(setup, /Queres copiar os dados atuais desta aplicação para a folha associada/);
   assert.match(setup, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
-  assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
+  assert.match(setup, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
   assert.match(controller, /remoteAuthoritative/);
   assert.match(sync, /remoteAuthoritative\?\[\]:await repository\.pendingChanges\(\)/);
   assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
@@ -378,7 +378,7 @@ test("dojo association waits for any active sync before synchronizing the select
 
 
 test("dojo workbook setup reuses an existing folder and workbook instead of duplicating them",async()=>{
- const drive=await source("../src/integrations/google/drive.js");
+ const drive=await source("../src/integrations/google/drive-workbook.js");
  assert.match(drive,/async function findUniqueDriveFile\(query,label\)/);
  assert.match(drive,/if\(files\.length>1\)throw new Error/);
  assert.match(drive,/safeName.*google-apps\.folder/);
