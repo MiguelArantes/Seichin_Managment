@@ -47,7 +47,7 @@ The Google OAuth Client ID, Picker API key and Cloud project number in `src/inte
 - Record timestamps are used for conflict resolution. Device clocks should be accurate.
 - Export a JSON backup before migration and test with sample data before relying on the workbook operationally.
 - Backup restore validates IDs and student/event references before replacing local operational tables in one IndexedDB transaction. Device-local Google connection and backup preferences are preserved; an automatic pre-restore snapshot is created by the UI.
-- Only the dojo owner may write operational data to the shared workbook. Non-owner accounts are read-only in the app, even if Drive grants them edit capability. They download cloud changes but do not upload local business-data changes.
+- The dojo owner and collaborators granted edit access can write operational data to the shared workbook. Collaborators with read-only access can consult and download cloud changes but cannot upload local business-data changes. The owner alone manages collaborator permissions.
 
 ## Validation status
 
