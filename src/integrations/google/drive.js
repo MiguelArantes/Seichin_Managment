@@ -96,4 +96,19 @@ export async function findOrCreateDojoWorkbook(folderName="Seichin Dojo"){
  await api(`https://sheets.googleapis.com/v4/spreadsheets/${book.id}/values/Dojo!A1:B${rows.length}?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:rows})});
  return {folderId:folder.id,folderName:cleanName,folderUrl:"https://drive.google.com/drive/folders/"+folder.id,spreadsheetId:book.id,url:"https://docs.google.com/spreadsheets/d/"+book.id+"/edit"};
 }
+
+export async function createSpreadsheetBackup(spreadsheetId,folderId,date){
+ if(!spreadsheetId||!folderId)throw new Error("Não foi possível identificar a folha ou a pasta do dojo para criar o backup.");
+ const stamp=String(date||"").slice(0,10);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(stamp))throw new Error("A data do backup é inválida.");
+ const month=stamp.slice(0,7);
+ const prefix="Seichin Dojo - Backup - "+month;
+ const query=encodeURIComponent("'"+folderId+"' in parents and name contains '"+prefix+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+ const existing=await api("https://www.googleapis.com/drive/v3/files?q="+query+"&pageSize=100&fields=files(id,name,webViewLink)&supportsAllDrives=true&includeItemsFromAllDrives=true");
+ if((existing.files||[]).length)return {created:false,name:existing.files[0].name,id:existing.files[0].id};
+ const name="Seichin Dojo - Backup - "+stamp;
+ const copy=await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"/copy?supportsAllDrives=true&fields=id,name,webViewLink",{method:"POST",body:JSON.stringify({name,parents:[folderId]})});
+ if(!copy.id)throw new Error("O Google Drive não confirmou a criação da cópia de segurança.");
+ return {created:true,name:copy.name||name,id:copy.id,url:copy.webViewLink||("https://docs.google.com/spreadsheets/d/"+copy.id+"/edit")};
+}
 function colLetter(n){let s="";while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
