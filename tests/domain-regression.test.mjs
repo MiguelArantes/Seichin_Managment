@@ -292,3 +292,18 @@ test("potential churn uses enrollment date for students who have never attended"
     ["new-7",7,"yellow",false]
   ]);
 });
+
+
+test("dashboard birthday list includes only birthdays remaining in the current week", async () => {
+  const { birthdaysThisWeek } = await import("../src/domain/calendar-rules.js");
+  const now = new Date(2027, 0, 1, 12); // Friday
+  const rows = [
+    { id: "today", next: new Date(2027, 0, 1) },
+    { id: "saturday", next: new Date(2027, 0, 2) },
+    { id: "sunday", next: new Date(2027, 0, 3) },
+    { id: "monday", next: new Date(2027, 0, 4) },
+    { id: "later", next: new Date(2027, 2, 12) }
+  ];
+  assert.deepEqual(birthdaysThisWeek(rows, now).map(row => row.id), ["today", "saturday", "sunday"]);
+  assert.deepEqual(birthdaysThisWeek([], now), []);
+});
