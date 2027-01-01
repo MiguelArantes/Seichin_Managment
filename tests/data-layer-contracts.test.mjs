@@ -38,3 +38,9 @@ test("backup restore validates records before opening the replacement transactio
  assert.match(backups,/Referência inválida em /);
  assert.match(backups,/prepared\.meta=\[\.\.\.prepared\.meta\.filter/);
 });
+
+test("IndexedDB open failures and version changes do not poison the connection cache",async()=>{
+ const core=await source("../src/data/repository-core.js");
+ assert.match(core,/database\.onversionchange=\(\)=>\{database\.close\(\);dbPromise=null;\}/);
+ assert.match(core,/request\.onerror=\(\)=>\{dbPromise=null;reject\(request\.error\);\}/);
+});
