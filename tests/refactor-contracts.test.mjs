@@ -10,7 +10,7 @@ test("extracted management handlers receive backup actions explicitly", async ()
     source("../src/app/views/bind-management-handlers.js")
   ]);
   assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}\);/);
-  assert.match(handlers, /alignSpreadsheetAccess,exportBackup,importBackup\}=api/);
+  assert.match(handlers, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}=api/);
 });
 
 test("extracted student and schedule handlers receive their navigation dependencies", async () => {
