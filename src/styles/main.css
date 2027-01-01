@@ -6,7 +6,7 @@
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 .app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 .nav-bottom{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100vw!important;z-index:9999!important;display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-.content{width:100%;min-width:0;max-width:980px;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.content{width:100%;min-width:0;max-width:980px;padding-bottom:16px}
 @media(max-width:600px){
  .page-head{display:flex;align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;min-width:0}
  .page-head>div:first-child{width:100%;min-width:0}
@@ -96,7 +96,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* Cabeçalho compacto sempre fixo, sem animação dependente do scroll. */
-.app{padding-top:68px!important}
+.app{padding-top:68px!important;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 .topbar{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:68px!important;min-height:68px!important;padding:8px 14px!important;z-index:1000!important;box-shadow:0 3px 12px #17151322}
 .topbar .dojo-logo{width:44px!important;height:44px!important}
 .topbar .brand-title{font-size:25px!important}
@@ -110,4 +110,4 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-total-disclosure:not([open]){height:52px!important;min-height:52px!important;max-height:52px!important;padding:0!important;margin:12px 0!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{display:flex!important;width:100%!important;height:50px!important;min-height:50px!important;padding:0 16px!important;margin:0!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary h2{margin:0!important}
-footer{position:fixed!important;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:19;padding:8px 14px!important;text-align:center!important;line-height:1.4!important;background:var(--bg)!important;color:var(--muted)!important;pointer-events:none}
+footer{position:static!important;padding:12px 14px!important;margin:0!important;text-align:center!important;line-height:1.4!important;background:transparent!important;color:var(--muted)!important}
