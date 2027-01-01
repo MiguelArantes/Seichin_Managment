@@ -1,4 +1,4 @@
-import {localDate,today} from "../utils.js";
+import {localDate} from "../utils.js";
 import {createSpreadsheetBackup} from "../../integrations/google/drive.js";
 
 export async function maybeCreateScheduledBackup(db,meta){
@@ -7,6 +7,6 @@ export async function maybeCreateScheduledBackup(db,meta){
  const now=localDate();
  if(now.day<dueDay||!meta?.spreadsheetId||!meta?.folderId)return null;
  if(meta.accessRole==="reader")return null;
- const stamp=today();
+ const stamp=`${now.year}-${String(now.month).padStart(2,"0")}-${String(now.day).padStart(2,"0")}`;
  return createSpreadsheetBackup(meta.spreadsheetId,meta.folderId,stamp);
 }
