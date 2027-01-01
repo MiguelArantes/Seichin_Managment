@@ -1,7 +1,7 @@
 export function createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken,maybeCreateScheduledBackup,render,getRoot}){
  let activeRun=null;
  const $=(selector,root=document)=>root.querySelector(selector);
- async function executeSync({incremental=false,remoteAuthoritative=false}={}){
+ async function executeSync({incremental=false,remoteAuthoritative=false,force=false}={}){
   if(!getToken()||!navigator.onLine){
    if(remoteAuthoritative)throw new Error("É necessária uma ligação à Google e à internet para concluir a configuração do dojo.");
    return;
@@ -39,7 +39,7 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
    if(status){console.error("Falha ao atualizar dados",error);status.textContent=/quota|rate limit|429/i.test(error?.message||"")?"Estamos a atualizar muitos dados ao mesmo tempo. Tenta novamente dentro de um minuto.":(error?.message||"Não foi possível atualizar os dados. Tenta novamente.");}
    const top=$("#sync-state",root||document);
    if(top)top.textContent="Por sincronizar";
-   if(remoteAuthoritative)throw error;
+   if(remoteAuthoritative||force)throw error;
    return null;
   }
  }
@@ -50,7 +50,7 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
   if(activeRun){
    if(!remoteAuthoritative&&!force)return activeRun;
    const previous=activeRun;
-   const queued=previous.catch(()=>null).then(()=>executeSync({incremental,remoteAuthoritative}));
+   const queued=previous.catch(()=>null).then(()=>executeSync({incremental,remoteAuthoritative,force}));
    activeRun=queued;
    return queued.finally(()=>{if(activeRun===queued)activeRun=null;});
   }
