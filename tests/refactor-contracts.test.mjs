@@ -4,13 +4,23 @@ import { readFile } from "node:fs/promises";
 
 const source = async path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("extracted management handlers receive backup actions explicitly", async () => {
-  const [shell, handlers] = await Promise.all([
+test("management handler composition delegates to focused modules with explicit dependencies", async () => {
+  const [shell, handlers, sync, setup, access, backups] = await Promise.all([
     source("../src/app/shell.js"),
-    source("../src/app/views/bind-management-handlers.js")
+    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/app/views/bind-management-sync.js"),
+    source("../src/app/views/bind-dojo-setup.js"),
+    source("../src/app/views/bind-management-access.js"),
+    source("../src/app/views/bind-management-backups.js")
   ]);
-  assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}\);/);
-  assert.match(handlers, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}=api/);
+  assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\\}\\);/);
+  assert.match(handlers, /bindManagementSync\\(root,api\\)/);
+  assert.match(handlers, /bindDojoSetup\\(root,api\\)/);
+  assert.match(handlers, /bindManagementAccess\\(root,api\\)/);
+  assert.match(handlers, /bindManagementBackups\\(root,api\\)/);
+  for (const module of [sync, setup, access, backups]) assert.match(module, /\\}=api/);
+  assert.match(access, /alignSpreadsheetAccess/);
+  assert.match(backups, /deleteSpreadsheetBackup/);
 });
 
 test("extracted student and schedule handlers receive their navigation dependencies", async () => {
@@ -159,7 +169,7 @@ test("Google integration separates OAuth, API transport and Drive operations", a
 });
 
 test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
-  const [handlers, setup, sync, controller, repository] = await Promise.all([
+  const [setup, sync, controller, repository] = await Promise.all([
     source("../src/app/views/bind-dojo-setup.js"),
     source("../src/integrations/google/sync.js"),
     source("../src/app/services/sync-controller.js"),
