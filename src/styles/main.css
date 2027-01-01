@@ -55,3 +55,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-kpi-disclosure .dashboard-collapsible-summary{min-height:54px;padding:12px 0}
 .dashboard-kpi-disclosure .dashboard-collapsible-summary h2{margin:0}
 .dashboard-kpi-legend{display:flex;justify-content:flex-end;gap:18px;padding:0 0 12px;color:var(--muted);font-size:.76rem}
+
+
+/* O resumo abre os indicadores apenas quando o utilizador expande Total. */
+.dashboard-total-disclosure{padding:0 16px;margin:12px 0}
+.dashboard-total-disclosure>.dashboard-collapsible-summary{min-height:58px;padding:14px 0}
+.dashboard-total-disclosure>.dashboard-collapsible-summary h2{margin:0}
+.dashboard-total-details{padding:2px 0 12px}
+.dashboard-total-detail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.dashboard-total-detail strong{color:var(--ink)}
+.dashboard-total-detail span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dashboard-total-hint{margin:8px 0 0;color:var(--muted);font-size:.72rem}
