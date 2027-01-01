@@ -1,5 +1,5 @@
 import {all,put,get} from "../data/repository.js";
-import {allocatePayment,isValidDebtPeriod} from "./financial-rules.js";
+import {allocatePayment,isValidDebtPeriod,isValidISODate} from "./financial-rules.js";
 import {monthlyChargePeriods,annualDebtEligible} from "./debt-rules.js";
 
 async function consumeCredit(studentId){
