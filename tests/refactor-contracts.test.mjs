@@ -290,7 +290,7 @@ test("enrollment event, student status and annual debt are persisted atomically"
  const service=await source("../src/domain/enrollment-service.js");
  assert.match(service,/isValidISODate\(effectiveDate\)/);
  assert.match(service,/isValidISODate\(eventDate\)/);
- assert.match(service,/const records=await putMany\(writes\)/);
+ assert.match(service,/records=await putMany\(writes\)/);
  assert.match(service,/table:"studentEnrollments"/);
  assert.match(service,/table:"students"/);
  assert.match(service,/table:"debts"/);
