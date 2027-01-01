@@ -226,3 +226,22 @@ test("potential churn applies 7, 15 and 21 day thresholds to active students onl
     ["s21",21,"red"],["s15",15,"orange"],["s14",14,"yellow"],["s7",7,"yellow"]
   ]);
 });
+
+
+test("potential churn uses enrollment date for students who have never attended", async () => {
+  const { calculatePotentialChurn } = await import("../src/domain/churn-rules.js");
+  const now = new Date(2026, 11, 31);
+  const students = [
+    {id:"new-21",name:"Nunca veio há 21 dias",status:"active",enrollmentDate:"2026-12-10"},
+    {id:"new-7",name:"Nunca veio há 7 dias",status:"active",createdAt:"2026-12-24T10:00:00.000Z"},
+    {id:"new-6",name:"Inscrição recente",status:"active",enrollmentDate:"2026-12-25"},
+    {id:"bad-date",name:"Data inválida",status:"active",enrollmentDate:"2026-02-31"},
+    {id:"future",name:"Inscrição futura",status:"active",enrollmentDate:"2027-01-02"},
+    {id:"missing-date",name:"Sem data",status:"active"}
+  ];
+  const result = calculatePotentialChurn(students,[],now);
+  assert.deepEqual(result.map(item=>[item.student.id,item.days,item.risk,item.hasAttendance]),[
+    ["new-21",21,"red",false],
+    ["new-7",7,"yellow",false]
+  ]);
+});
