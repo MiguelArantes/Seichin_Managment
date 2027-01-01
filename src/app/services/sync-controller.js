@@ -29,10 +29,10 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
     await db.put("meta",meta);
     const result=await syncWorkbook(meta.spreadsheetId,db,{readOnly:meta.accessRole==="reader",incremental,remoteAuthoritative});
     const pending=(await db.pendingChanges()).length;
-    const automaticBackup=pending===0?await maybeCreateScheduledBackup():null;
+    let automaticBackup=null,backupError=null;\n    if(pending===0&&meta.accessRole!=="reader"){try{automaticBackup=await maybeCreateScheduledBackup(meta);}catch(error){backupError=error;console.error("Falha ao criar backup no Google Drive",error);}}
     const hasPending=pending>0;
     const status=$("#sync-status",root||document);
-    if(status)status.textContent=automaticBackup?"Sincronização concluída. Backup automático guardado neste dispositivo.":meta.accessRole==="reader"&&hasPending?"Modo de consulta. Há alterações locais pendentes; pede ao proprietário acesso de escrita para as sincronizar.":"Os teus dados estão atualizados.";
+    if(status)status.textContent=automaticBackup?"Sincronização concluída. "+(automaticBackup.created?"Backup guardado no Google Drive: ":"Já existe um backup deste mês no Google Drive: ")+automaticBackup.name+".":backupError?"Os dados foram sincronizados, mas não foi possível criar o backup no Google Drive: "+(backupError.message||"erro desconhecido"):meta.accessRole==="reader"&&hasPending?"Modo de consulta. Há alterações locais pendentes; pede ao proprietário acesso de escrita para as sincronizar.":"Os teus dados estão atualizados.";
     const link=$("#sheet-link",root||document);
     if(link){link.href=result.url;link.classList.remove("hidden");}
     const top=$("#sync-state",root||document);
