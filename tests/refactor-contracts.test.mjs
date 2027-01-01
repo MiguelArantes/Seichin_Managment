@@ -360,3 +360,26 @@ test("dojo association waits for any active sync before synchronizing the select
   assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun;/);
   assert.match(controller, /const queued=previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync\(\{incremental,remoteAuthoritative,force\}\)\)/);
 });
+
+
+test("dojo workbook setup reuses an existing folder and workbook instead of duplicating them",async()=>{
+ const drive=await source("../src/integrations/google/drive.js");
+ assert.match(drive,/async function findUniqueDriveFile\(query,label\)/);
+ assert.match(drive,/if\(files\.length>1\)throw new Error/);
+ assert.match(drive,/name='\+safeName\+' and mimeType='application\/vnd\.google-apps\.folder'/);
+ assert.match(drive,/let folder=await findUniqueDriveFile/);
+ assert.match(drive,/if\(!folder\)folder=await api/);
+ assert.match(drive,/let book=await findUniqueDriveFile/);
+ assert.match(drive,/if\(!book\)book=await api/);
+ assert.match(drive,/await ensureDataTabs\(book\.id\)/);
+});
+
+test("partially created dojo workbooks can be resumed and their overview is refreshed",async()=>{
+ const drive=await source("../src/integrations/google/drive.js");
+ assert.match(drive,/async function ensureDojoOverview\(spreadsheetId,dojoName\)/);
+ assert.match(drive,/sheets\.find\(sheet=>sheet\.properties\.title==="Dojo"\)/);
+ assert.match(drive,/\["Sheet1","Página1","Folha1"\]/);
+ assert.match(drive,/updateSheetProperties/);
+ assert.match(drive,/addSheet:\{properties:\{title:"Dojo",index:0\}\}/);
+ assert.match(drive,/await ensureDojoOverview\(book\.id,cleanName\)/);
+});
