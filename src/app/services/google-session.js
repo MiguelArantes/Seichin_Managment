@@ -1,4 +1,4 @@
-export async function restoreGoogleSession({googleConfigured,loadGIS,signInGoogle,googleUser,db,setToken}){
+export async function restoreGoogleSession({googleConfigured,loadGIS,signInGoogle,googleUser,db,setToken,onError=()=>{}}){
  if(!googleConfigured()||!navigator.onLine)return;
  try{
   await loadGIS();
@@ -7,5 +7,6 @@ export async function restoreGoogleSession({googleConfigured,loadGIS,signInGoogl
   const user=await googleUser();
   const meta=await db.get("meta","google");
   if(meta){meta.currentUserEmail=user.email;await db.put("meta",meta);}
- }catch{}
+ }catch(error){onError(error);return false;}
+ return true;
 }
