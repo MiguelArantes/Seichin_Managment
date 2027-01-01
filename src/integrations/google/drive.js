@@ -100,7 +100,7 @@ export async function findOrCreateDojoWorkbook(folderName="Seichin Dojo"){
 export async function createSpreadsheetBackup(spreadsheetId,folderId,date){
  if(!spreadsheetId||!folderId)throw new Error("Não foi possível identificar a folha ou a pasta do dojo para criar o backup.");
  const stamp=String(date||"").slice(0,10);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(stamp))throw new Error("A data do backup é inválida.");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(stamp))throw new Error("A data do backup é inválida.");
  const month=stamp.slice(0,7);
  const prefix="Seichin Dojo - Backup - "+month;
  const query=encodeURIComponent("'"+folderId+"' in parents and name contains '"+prefix+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
@@ -132,7 +132,7 @@ export async function promoteSpreadsheetBackup(backupId,spreadsheetId,folderId,d
  if(!inFolder(backup)||!String(backup.name||"").startsWith("Seichin Dojo - Backup - "))throw new Error("A cópia selecionada não é um backup válido desta pasta.");
  if(!inFolder(original)||original.name!=="Seichin Dojo - Dados")throw new Error("Não foi possível confirmar a folha principal atual.");
  const stamp=String(date||"").slice(0,10);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(stamp))throw new Error("A data da mudança é inválida.");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(stamp))throw new Error("A data da mudança é inválida.");
  const oldName="Seichin Dojo - Dados - OLD - "+stamp;
  await api("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(spreadsheetId)+"?supportsAllDrives=true",{method:"PATCH",body:JSON.stringify({name:oldName})});
  try{
