@@ -204,3 +204,14 @@ test("queued setup syncs reserve their place before awaiting the previous operat
   assert.ok(reserve >= 0 && assign > reserve && returnQueued > assign);
   assert.doesNotMatch(controller, /await activeRun;\s*const operation=/);
 });
+
+test("Google session restoration reports failures without hiding them",async()=>{
+ const [session,shell]=await Promise.all([
+  source("../src/app/services/google-session.js"),
+  source("../src/app/shell.js")
+ ]);
+ assert.match(session,/onError=\(\)=>\{\}/);
+ assert.match(session,/catch\(error\)\{onError\(error\);return false;\}/);
+ assert.match(session,/return true/);
+ assert.match(shell,/onError:error=>\{console\.warn\(/);
+});
