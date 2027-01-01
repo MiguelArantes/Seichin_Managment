@@ -316,3 +316,13 @@ test("finance handlers delegate to focused payment and debt operations",async()=
  assert.match(handlers,/await db\.putMany\(writes\)/);
  assert.match(handlers,/export function bindFinanceHandlers\(/);
 });
+
+test("attendance handler builds a batch and persists it atomically",async()=>{
+ const [handler,rules]=await Promise.all([
+  source("../src/app/views/bind-attendance.js"),
+  source("../src/domain/attendance-rules.js")
+ ]);
+ assert.match(handler,/newAttendanceEntries\(studentIds,existing/);
+ assert.match(handler,/await db\.putMany\(writes\)/);
+ assert.match(rules,/export function newAttendanceEntries\(/);
+});
