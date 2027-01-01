@@ -24,6 +24,13 @@ export function allocatePayment(debts,{studentId,kind,period,amount,todayKey}){
  return {updatedDebts,remaining};
 }
 
+export function isValidISODate(value){
+ const text=String(value||"");
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(text))return false;
+ const date=new Date(text+"T00:00:00.000Z");
+ return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===text;
+}
+
 export function isValidDebtPeriod(kind,period){
  if(kind==="monthly")return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(period||""));
  if(kind==="annual")return /^\d{4}$/.test(String(period||""));
