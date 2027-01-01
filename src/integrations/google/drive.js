@@ -1,4 +1,5 @@
 import {SHEET_HEADERS} from "./schema.js";
+import {ensureDataTabs} from "./workbook-schema.js";
 import {api} from "./api.js";
 export function extractFolderId(value){
  const input=String(value||"").trim();
