@@ -305,3 +305,14 @@ test("new student and initial enrollment are created in one repository transacti
  assert.match(rules,/export function filterStudentsForRoster\(/);
  assert.match(rules,/student.status!=="deleted"/);
 });
+
+
+test("finance handlers delegate to focused payment and debt operations",async()=>{
+ const handlers=await source("../src/app/views/bind-finance-handlers.js");
+ assert.match(handlers,/function bindPaymentEditing\(/);
+ assert.match(handlers,/function bindDebtActions\(/);
+ assert.match(handlers,/function bindNewPaymentForm\(/);
+ assert.match(handlers,/async function buildPaymentEditWrites\(/);
+ assert.match(handlers,/await db\.putMany\(writes\)/);
+ assert.match(handlers,/export function bindFinanceHandlers\(/);
+});
