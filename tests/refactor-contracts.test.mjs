@@ -244,3 +244,24 @@ test("sync controller serializes real explicit sync operations",async()=>{
   else delete globalThis.navigator;
  }
 });
+
+test("forced setup sync rejects when the workbook operation fails",async()=>{
+ const {createSyncController}=await import("../src/app/services/sync-controller.js");
+ const previousNavigator=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{onLine:true}});
+ const failure=new Error("Google Sheets indisponível");
+ const runSync=createSyncController({
+  db:{get:async()=>({spreadsheetId:"test-sheet"}),put:async()=>{},pendingChanges:async()=>[]},
+  googleUser:async()=>({email:"sensei@example.com"}),
+  getFileAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  getFolderAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  syncWorkbook:async()=>{throw failure;},
+  getToken:()=>"active",maybeCreateScheduledBackup:async()=>null,render:async()=>{},getRoot:()=>({querySelector:()=>null})
+ });
+ try{
+  await assert.rejects(runSync({force:true}),error=>error===failure);
+ }finally{
+  if(previousNavigator)Object.defineProperty(globalThis,"navigator",previousNavigator);
+  else delete globalThis.navigator;
+ }
+});
