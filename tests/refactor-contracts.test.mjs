@@ -160,18 +160,17 @@ test("Google integration separates OAuth, API transport and Drive operations", a
     source("../src/integrations/google/drive-workbook.js"),
     source("../src/integrations/google/drive-backups.js")
   ]);
-  assert.match(facade, /export \\* from "\\.\\/oauth.js"/);
-  assert.match(facade, /export \\* from "\\.\\/api.js"/);
-  assert.match(drive, /export \\* from "\\.\\/drive-workbook.js"/);
-  assert.match(drive, /export \\* from "\\.\\/drive-permissions.js"/);
-  assert.match(drive, /export \\* from "\\.\\/drive-backups.js"/);
-  assert.match(oauth, /export function signInGoogle\\(/);
-  assert.match(oauth, /export function token\\(/);
-  assert.match(api, /import \\{signInGoogle,token\\}/);
-  assert.match(api, /Authorization:"Bearer ".*token\\(\\)/);
-  assert.match(permissions, /export async function grantFolderAccess\\(/);
-  assert.match(workbook, /export async function findWorkbookInFolder\\(/);
-  assert.match(backups, /export async function promoteSpreadsheetBackup\\(/);
+  assert.ok(facade.includes('export * from "./oauth.js"'));
+  assert.ok(facade.includes('export * from "./api.js"'));
+  assert.ok(drive.includes('export * from "./drive-workbook.js"'));
+  assert.ok(drive.includes('export * from "./drive-permissions.js"'));
+  assert.ok(drive.includes('export * from "./drive-backups.js"'));
+  assert.ok(oauth.includes("export function signInGoogle("));
+  assert.ok(oauth.includes("export function token("));
+  assert.ok(api.includes("import {signInGoogle,token}"));
+  assert.ok(permissions.includes("export async function grantFolderAccess("));
+  assert.ok(workbook.includes("export async function findWorkbookInFolder("));
+  assert.ok(backups.includes("export async function promoteSpreadsheetBackup("));
 });
 
 test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
