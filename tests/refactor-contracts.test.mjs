@@ -281,7 +281,7 @@ test("payment creation and editing persist payment, debt and credit together",as
   source("../src/data/repository.js")
  ]);
  assert.match(service,/import \{all,put,get,putMany\}/);
- assert.match(service,/const records=await putMany\(writes\)/);
+ assert.match(service,/records=await putMany\(writes\)/);
  assert.match(handlers,/await db\.putMany\(writes\)/);
  assert.match(facade,/putMany/);
 });
