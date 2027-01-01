@@ -151,8 +151,15 @@ test("navigation module exposes every current section and its icon", async () =>
 
 test("print module declares the dojo roster printing action", async () => {
   const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/app/print.js", import.meta.url), "utf8");
-  assert.match(source, /export function printDojoRoster\(/);
+  const [facade, roster, events] = await Promise.all([
+    readFile(new URL("../src/app/print.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/print-roster.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/print-events.js", import.meta.url), "utf8")
+  ]);
+  assert.ok(facade.includes('export {printDojoRoster} from "./print-roster.js"'));
+  assert.ok(facade.includes('export {printEventRoster} from "./print-events.js"'));
+  assert.match(roster, /export function printDojoRoster\(/);
+  assert.match(events, /export async function printEventRoster\(/);
 });
 
 test("isValidDebtPeriod accepts only valid monthly and annual period formats", async () => {
@@ -291,4 +298,39 @@ test("potential churn uses enrollment date for students who have never attended"
     ["new-21",21,"red",false],
     ["new-7",7,"yellow",false]
   ]);
+});
+
+
+test("dashboard birthday list follows Sunday-to-Saturday weeks", async () => {
+  const { birthdaysThisWeek } = await import("../src/domain/calendar-rules.js");
+  const friday = new Date(2027, 0, 1, 12);
+  const rows = [
+    { id: "today", next: new Date(2027, 0, 1) },
+    { id: "saturday", next: new Date(2027, 0, 2) },
+    { id: "sunday", next: new Date(2027, 0, 3) },
+    { id: "monday", next: new Date(2027, 0, 4) }
+  ];
+  assert.deepEqual(birthdaysThisWeek(rows, friday).map(row => row.id), ["today", "saturday"]);
+  const sunday = new Date(2027, 0, 3, 12);
+  const nextSaturday = new Date(2027, 0, 9);
+  const nextSunday = new Date(2027, 0, 10);
+  assert.deepEqual(birthdaysThisWeek([
+    { id: "sunday", next: new Date(2027, 0, 3) },
+    { id: "saturday", next: nextSaturday },
+    { id: "next-sunday", next: nextSunday }
+  ], sunday).map(row => row.id), ["sunday", "saturday"]);
+  assert.deepEqual(birthdaysThisWeek([], friday), []);
+});
+
+test("events are active within seven days before and after, future before that, then archived",async()=>{
+ const {groupEventsByDate}=await import("../src/domain/event-rules.js");
+ const now=new Date(2027,0,10,18);
+ const events=[-8,-7,0,7,8].map(days=>{
+  const date=new Date(2027,0,10+days);
+  return {id:String(days),date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")};
+ });
+ const groups=groupEventsByDate(events,now);
+ assert.deepEqual(groups.active.map(event=>event.id).sort(),["-7","0","7"]);
+ assert.deepEqual(groups.future.map(event=>event.id),["8"]);
+ assert.deepEqual(groups.archived.map(event=>event.id),["-8"]);
 });

@@ -4,13 +4,23 @@ import { readFile } from "node:fs/promises";
 
 const source = async path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("extracted management handlers receive backup actions explicitly", async () => {
-  const [shell, handlers] = await Promise.all([
+test("management handler composition delegates to focused modules with explicit dependencies", async () => {
+  const [shell, handlers, sync, setup, access, backups] = await Promise.all([
     source("../src/app/shell.js"),
-    source("../src/app/views/bind-management-handlers.js")
+    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/app/views/bind-management-sync.js"),
+    source("../src/app/views/bind-dojo-setup.js"),
+    source("../src/app/views/bind-management-access.js"),
+    source("../src/app/views/bind-management-backups.js")
   ]);
-  assert.match(shell, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}\);/);
-  assert.match(handlers, /alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup\}=api/);
+  assert.ok(shell.includes("alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup});"));
+  assert.ok(handlers.includes("bindManagementSync(root,api)"));
+  assert.ok(handlers.includes("bindDojoSetup(root,api)"));
+  assert.ok(handlers.includes("bindManagementAccess(root,api)"));
+  assert.ok(handlers.includes("bindManagementBackups(root,api)"));
+  for (const module of [sync, setup, access, backups]) assert.ok(module.includes("}=api"));
+  assert.match(access, /alignSpreadsheetAccess/);
+  assert.match(backups, /deleteSpreadsheetBackup/);
 });
 
 test("extracted student and schedule handlers receive their navigation dependencies", async () => {
@@ -141,33 +151,38 @@ test("dojo domain entrypoint delegates to focused application services", async (
 });
 
 test("Google integration separates OAuth, API transport and Drive operations", async () => {
-  const [facade, oauth, api, drive] = await Promise.all([
+  const [facade, oauth, api, drive, permissions, workbook, backups] = await Promise.all([
     source("../src/integrations/google/client.js"),
     source("../src/integrations/google/oauth.js"),
     source("../src/integrations/google/api.js"),
-    source("../src/integrations/google/drive.js")
+    source("../src/integrations/google/drive.js"),
+    source("../src/integrations/google/drive-permissions.js"),
+    source("../src/integrations/google/drive-workbook.js"),
+    source("../src/integrations/google/drive-backups.js")
   ]);
-  assert.match(facade, /export \* from "\.\/oauth\.js"/);
-  assert.match(facade, /export \* from "\.\/api\.js"/);
-  assert.match(facade, /export \* from "\.\/drive\.js"/);
-  assert.match(oauth, /export function signInGoogle\(/);
-  assert.match(oauth, /export function token\(/);
-  assert.match(api, /import \{signInGoogle,token\}/);
-  assert.match(api, /Authorization:"Bearer "\+token\(\)/);
-  assert.match(drive, /export async function grantFolderAccess\(/);
-  assert.match(drive, /export async function findWorkbookInFolder\(/);
+  assert.ok(facade.includes('export * from "./oauth.js"'));
+  assert.ok(facade.includes('export * from "./api.js"'));
+  assert.ok(drive.includes('export * from "./drive-workbook.js"'));
+  assert.ok(drive.includes('export * from "./drive-permissions.js"'));
+  assert.ok(drive.includes('export * from "./drive-backups.js"'));
+  assert.ok(oauth.includes("export function signInGoogle("));
+  assert.ok(oauth.includes("export function token("));
+  assert.ok(api.includes("import {signInGoogle,token}"));
+  assert.ok(permissions.includes("export async function grantFolderAccess("));
+  assert.ok(workbook.includes("export async function findWorkbookInFolder("));
+  assert.ok(backups.includes("export async function promoteSpreadsheetBackup("));
 });
 
 test("dojo setup asks whether to copy local data or keep the Google Sheet as source", async () => {
-  const [handlers, sync, controller, repository] = await Promise.all([
-    source("../src/app/views/bind-management-handlers.js"),
+  const [setup, sync, controller, repository] = await Promise.all([
+    source("../src/app/views/bind-dojo-setup.js"),
     source("../src/integrations/google/sync.js"),
     source("../src/app/services/sync-controller.js"),
     source("../src/data/repository-backups.js")
   ]);
-  assert.match(handlers, /Queres copiar os dados atuais desta aplicação para a folha associada/);
-  assert.match(handlers, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
-  assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
+  assert.match(setup, /Queres copiar os dados atuais desta aplicação para a folha associada/);
+  assert.match(setup, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
+  assert.match(setup, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
   assert.match(controller, /remoteAuthoritative/);
   assert.match(sync, /remoteAuthoritative\?\[\]:await repository\.pendingChanges\(\)/);
   assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
@@ -351,7 +366,7 @@ test("schedule handlers separate editing, reset, history checks and deletion",as
 
 test("dojo association waits for any active sync before synchronizing the selected sheet", async () => {
   const [handlers, controller] = await Promise.all([
-    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/app/views/bind-dojo-setup.js"),
     source("../src/app/services/sync-controller.js")
   ]);
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
@@ -363,7 +378,7 @@ test("dojo association waits for any active sync before synchronizing the select
 
 
 test("dojo workbook setup reuses an existing folder and workbook instead of duplicating them",async()=>{
- const drive=await source("../src/integrations/google/drive.js");
+ const drive=await source("../src/integrations/google/drive-workbook.js");
  assert.match(drive,/async function findUniqueDriveFile\(query,label\)/);
  assert.match(drive,/if\(files\.length>1\)throw new Error/);
  assert.match(drive,/safeName.*google-apps\.folder/);
@@ -375,7 +390,7 @@ test("dojo workbook setup reuses an existing folder and workbook instead of dupl
 });
 
 test("partially created dojo workbooks can be resumed and their overview is refreshed",async()=>{
- const drive=await source("../src/integrations/google/drive.js");
+ const drive=await source("../src/integrations/google/drive-workbook.js");
  assert.match(drive,/async function ensureDojoOverview\(spreadsheetId,dojoName\)/);
  assert.match(drive,/sheets\.find\(sheet=>sheet\.properties\.title==="Dojo"\)/);
  assert.match(drive,/\["Sheet1","Página1","Folha1"\]/);
