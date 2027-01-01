@@ -285,3 +285,19 @@ test("payment creation and editing persist payment, debt and credit together",as
  assert.match(handlers,/await db\.putMany\(writes\)/);
  assert.match(facade,/putMany/);
 });
+
+test("enrollment event, student status and annual debt are persisted atomically",async()=>{
+ const service=await source("../src/domain/enrollment-service.js");
+ assert.match(service,/isValidISODate\(effectiveDate\)/);
+ assert.match(service,/isValidISODate\(eventDate\)/);
+ assert.match(service,/const records=await putMany\(writes\)/);
+ assert.match(service,/table:"studentEnrollments"/);
+ assert.match(service,/table:"students"/);
+ assert.match(service,/table:"debts"/);
+});
+test("new student and initial enrollment are created in one repository transaction",async()=>{
+ const handlers=await source("../src/app/views/bind-student-handlers.js");
+ assert.match(handlers,/const studentId=db\.uuid\(\)/);
+ assert.match(handlers,/await db\.putMany\(writes\)/);
+ assert.match(handlers,/eventType:"initial_enrollment"/);
+});
