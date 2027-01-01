@@ -215,3 +215,32 @@ test("Google session restoration reports failures without hiding them",async()=>
  assert.match(session,/return true/);
  assert.match(shell,/onError:error=>\{console\.warn\(/);
 });
+
+test("sync controller serializes real explicit sync operations",async()=>{
+ const {createSyncController}=await import("../src/app/services/sync-controller.js");
+ const previousNavigator=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{onLine:true}});
+ let running=0,maxRunning=0,sequence=0;
+ const db={
+  get:async()=>({spreadsheetId:"test-sheet"}),
+  put:async()=>{},
+  pendingChanges:async()=>[]
+ };
+ const root={querySelector:()=>null};
+ const runSync=createSyncController({
+  db,googleUser:async()=>({email:"sensei@example.com"}),
+  getFileAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  getFolderAccess:async()=>({canEdit:true,ownerEmail:"sensei@example.com"}),
+  syncWorkbook:async()=>{running++;maxRunning=Math.max(maxRunning,running);const current=++sequence;await new Promise(resolve=>setTimeout(resolve,15));running--;return {url:"https://example.com/"+current};},
+  getToken:()=>"active",maybeCreateScheduledBackup:async()=>null,render:async()=>{},getRoot:()=>root
+ });
+ try{
+  const first=runSync({force:true}),second=runSync({force:true});
+  await Promise.all([first,second]);
+  assert.equal(sequence,2);
+  assert.equal(maxRunning,1);
+ }finally{
+  if(previousNavigator)Object.defineProperty(globalThis,"navigator",previousNavigator);
+  else delete globalThis.navigator;
+ }
+});
