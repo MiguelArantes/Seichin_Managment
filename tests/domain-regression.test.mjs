@@ -151,8 +151,15 @@ test("navigation module exposes every current section and its icon", async () =>
 
 test("print module declares the dojo roster printing action", async () => {
   const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/app/print.js", import.meta.url), "utf8");
-  assert.match(source, /export function printDojoRoster\(/);
+  const [facade, roster, events] = await Promise.all([
+    readFile(new URL("../src/app/print.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/print-roster.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/print-events.js", import.meta.url), "utf8")
+  ]);
+  assert.ok(facade.includes('export {printDojoRoster} from "./print-roster.js"'));
+  assert.ok(facade.includes('export {printEventRoster} from "./print-events.js"'));
+  assert.match(roster, /export function printDojoRoster\(/);
+  assert.match(events, /export async function printEventRoster\(/);
 });
 
 test("isValidDebtPeriod accepts only valid monthly and annual period formats", async () => {
