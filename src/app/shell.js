@@ -1,6 +1,6 @@
 import * as db from "../data/repository.js";
 import {escapeHtml as esc,today} from "./utils.js";
-import {generateMissingDebts,createMonthlyDebts} from "../domain/dojo.js";
+import {generateMissingDebts} from "../domain/dojo.js";
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,alignSpreadsheetAccess,removeSpreadsheetDirectAccess,findWorkbookInFolder,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 import {createSyncController} from "./services/sync-controller.js";
@@ -54,7 +54,7 @@ async function render(root){
  if(current==="graduations")content=await graduationsView();
  if(current==="schedules")content=await schedulesView();
  if(current==="management")content=await managementView({db,googleToken,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,listSpreadsheetBackups,esc});
- root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"&&access?.spreadsheetId){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-edit-schedule],[data-register-event],[data-toggle-registration],[data-annul-debt],[data-delete-debt],[data-edit-payment],#new-student,#new-event,#new-graduation,#generate-debts,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: podes consultar os dados, mas não os alterar.";root.querySelector("main.content")?.prepend(note);}
+ root.innerHTML=layout(content);bind(root);const access=await db.get("meta","google");if(access?.accessRole==="reader"&&access?.spreadsheetId){root.querySelectorAll("form").forEach(form=>{form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);});root.querySelectorAll("[data-edit-student],[data-delete-student],[data-delete-schedule],[data-edit-schedule],[data-register-event],[data-toggle-registration],[data-annul-debt],[data-delete-debt],[data-edit-payment],#new-student,#new-event,#new-graduation,#backup-import").forEach(control=>control.disabled=true);const note=document.createElement("p");note.className="hint";note.textContent="Modo só de leitura: podes consultar os dados, mas não os alterar.";root.querySelector("main.content")?.prepend(note);}
 }
 
 async function withButtonFeedback(button,action,{busy="A trabalhar…",status=null}={}){
@@ -72,7 +72,7 @@ function bind(root){
  bindStudentFilters(root);
  bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render,setCurrent:value=>{current=value;}});
  bindEnrollmentHandlers(root,{render});
- bindQuickActions(root,{setCurrent:value=>{current=value;},render,createMonthlyDebts});
+ bindQuickActions(root,{setCurrent:value=>{current=value;},render});
  bindFinanceFilters(root);
  bindGraduationFilters(root);
  bindFinanceHandlers(root,{render});

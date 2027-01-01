@@ -111,3 +111,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary{display:flex!important;width:100%!important;height:50px!important;min-height:50px!important;padding:0 16px!important;margin:0!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important}
 .dashboard-total-disclosure:not([open])>.dashboard-collapsible-summary h2{margin:0!important}
 footer{position:static!important;padding:12px 14px!important;margin:0!important;text-align:center!important;line-height:1.4!important;background:transparent!important;color:var(--muted)!important}
+
+
+/* Separação entre o filtro de eventos e a primeira secção. */
+.event-section{margin-top:20px}
