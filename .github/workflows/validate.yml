@@ -1,9 +1,9 @@
 name: Validate application
 on:
   push:
-    branches: [main, refactor/architecture-cleanup]
+    branches: [main, stable, refactor/architecture-review-2]
   pull_request:
-    branches: [main]
+    branches: [main, stable]
 jobs:
   syntax:
     runs-on: ubuntu-latest
