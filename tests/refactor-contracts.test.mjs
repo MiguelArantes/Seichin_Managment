@@ -167,7 +167,7 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   ]);
   assert.match(handlers, /Queres copiar os dados atuais desta aplicação para a folha associada/);
   assert.match(handlers, /Queres criar a pasta e a folha já com os dados atuais desta aplicação/);
-  assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData\}\)/);
+  assert.match(handlers, /runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/);
   assert.match(controller, /remoteAuthoritative/);
   assert.match(sync, /remoteAuthoritative\?\[\]:await repository\.pendingChanges\(\)/);
   assert.match(sync, /repository\.replaceWithSyncedData\(remoteByTable\)/);
