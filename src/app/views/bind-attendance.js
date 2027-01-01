@@ -42,10 +42,11 @@ function bindScheduleSelection(root,api){
   updateStudents();
  });
 
- return {updateStudents};
+ const clearSelectedSchedule=()=>{selectedSchedule="";setSelectedSchedule("");};
+ return {updateStudents,clearSelectedSchedule};
 }
 
-function bindAttendanceDate(root,api,updateStudents){
+function bindAttendanceDate(root,api,updateStudents,clearSelectedSchedule){
  const {attendanceSchedules,setSelectedSchedule,esc}=api;
  $("#attendance-date",root)?.addEventListener("change",event=>{
   const date=event.target.value;
@@ -53,7 +54,7 @@ function bindAttendanceDate(root,api,updateStudents){
   const day=dayNames[new Date(date+"T00:00:00").getDay()];
   const select=$("#attendance-schedule",root);
 
-  setSelectedSchedule("");
+  clearSelectedSchedule();
   if(select){
    select.value="";
    select.innerHTML='<option value="">Escolher manualmente · todas as turmas</option>'+
@@ -91,6 +92,6 @@ async function submitAttendance(event,root,api){
 
 export function bindAttendanceHandlers(root,api){
  const scheduleBinding=bindScheduleSelection(root,api);
- bindAttendanceDate(root,api,scheduleBinding.updateStudents);
+ bindAttendanceDate(root,api,scheduleBinding.updateStudents,scheduleBinding.clearSelectedSchedule);
  $("#attendance-form",root)?.addEventListener("submit",event=>submitAttendance(event,root,api));
 }
