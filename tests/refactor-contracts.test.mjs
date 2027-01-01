@@ -348,3 +348,13 @@ test("schedule handlers separate editing, reset, history checks and deletion",as
  assert.match(handlers,/await saveSchedule\(/);
  assert.match(handlers,/await render\(root\)/);
 });
+
+test("dojo association waits for any active sync before synchronizing the selected sheet", async () => {
+  const [handlers, controller] = await Promise.all([
+    source("../src/app/views/bind-management-handlers.js"),
+    source("../src/app/services/sync-controller.js")
+  ]);
+  assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
+  assert.match(controller, /runSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
+  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return;\s*await activeRun;/);
+});
