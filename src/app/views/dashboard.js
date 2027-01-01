@@ -2,10 +2,12 @@ import * as db from "../../data/repository.js";
 import {today,escapeHtml as esc} from "../utils.js";
 import {ageGroup,ageOn,datePT,dashboardData,graduationAlerts,birthdays} from "../../domain/dojo.js";
 import {potentialChurn} from "../../domain/dojo-insights.js";
+import {birthdaysThisWeek} from "../../domain/calendar-rules.js";
 
 export async function dashboardView(){
  const d=await dashboardData();
- const [alerts,bday,students,attendance,churn]=await Promise.all([graduationAlerts(),birthdays(),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance"),potentialChurn()]);
+ const [alerts,allBirthdays,students,attendance,churn]=await Promise.all([graduationAlerts(),birthdays(),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("attendance"),potentialChurn()]);
+ const bday=birthdaysThisWeek(allBirthdays);
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
  const recent=attendance.filter(a=>new Date(a.date+"T00:00:00")>=cutoff);
  const presentIds=new Set(recent.map(a=>a.studentId));
@@ -15,7 +17,7 @@ export async function dashboardView(){
  const graduationRows=alerts.map(a=>"<article class=\"list-row\"><div><strong>"+esc(a.student.name)+"</strong><small>"+esc(a.modality)+" · Última graduação: "+datePT(a.lastDate)+"</small></div><strong>"+a.days+" dias</strong></article>").join("");
  const churnRows=churn.map(item=>"<article class=\"list-row churn-row\"><div><strong>"+esc(item.student.name)+"</strong><small>"+(item.hasAttendance?"Última presença: ":"Inscrição: ")+datePT(item.lastDate)+"</small></div><div class=\"churn-meta\"><span class=\"churn-chip churn-"+item.risk+"\">"+(item.risk==="yellow"?"Atenção":item.risk==="orange"?"Alerta":"Risco elevado")+"</span><strong>"+item.days+" dias</strong></div></article>").join("");
  const collapsiblePanel=(title,count,rows,emptyText)=>"<details class=\"panel dashboard-collapsible\"><summary class=\"dashboard-collapsible-summary\"><h2>"+title+"</h2><span class=\"dashboard-panel-count\">"+count+" alunos</span></summary>"+(rows||'<p class="empty">'+emptyText+'</p>')+"</details>";
- const notices=collapsiblePanel("Aniversários",bday.slice(0,8).length,birthdayRows,"Não há aniversários próximos.")+collapsiblePanel("Próximas graduações",alerts.length,graduationRows,"Não há graduações a acompanhar.")+collapsiblePanel("Risco de abandono",churn.length,churnRows,"Não há alunos ativos com 7 ou mais dias sem presença.");
+ const notices=collapsiblePanel("Esta semana",bday.length,birthdayRows,"Não há aniversários esta semana.")+collapsiblePanel("Próximas graduações",alerts.length,graduationRows,"Não há graduações a acompanhar.")+collapsiblePanel("Risco de abandono",churn.length,churnRows,"Não há alunos ativos com 7 ou mais dias sem presença.");
  const detailRows=d.modalities.map(m=>`<div class="dashboard-total-detail"><strong>${esc(m.name)}</strong><span>${m.active} / ${m.enrolled}</span></div>`);
  const ageRanges=["3–5","6–8","9–12","13–17"];
  ageRanges.forEach(range=>{
