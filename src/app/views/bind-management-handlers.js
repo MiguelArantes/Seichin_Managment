@@ -62,7 +62,7 @@ export function bindManagementHandlers(root,api){
     if(includeLocalData){status.textContent="A preparar folhas e a carregar os dados…";await initializeWorkbookData(created.spreadsheetId,db);}
     await db.put("meta",{id:"google",...created,ownerEmail:user.email,currentUserEmail:user.email,accessRole:"owner",invalidSpreadsheet:false,connectedAt:new Date().toISOString()});
     status.textContent=includeLocalData?"Dados preparados. A sincronizar…":"A preparar a folha vazia…";
-    await runSync({remoteAuthoritative:!includeLocalData});
+    await runSync({remoteAuthoritative:!includeLocalData,force:true});
    },{busy:"A criar dojo…",status});
   }catch(err){status.textContent=err?.message||"Não foi possível criar o dojo.";}
  });
