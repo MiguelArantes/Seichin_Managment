@@ -323,6 +323,6 @@ test("attendance handler builds a batch and persists it atomically",async()=>{
   source("../src/domain/attendance-rules.js")
  ]);
  assert.match(handler,/newAttendanceEntries\(studentIds,existing/);
- assert.match(handler,/await db\.putMany\(writes\)/);
+ assert.match(handler,/await api\.db\.putMany\(writes\)/);
  assert.match(rules,/export function newAttendanceEntries\(/);
 });
