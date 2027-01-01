@@ -355,6 +355,6 @@ test("dojo association waits for any active sync before synchronizing the select
     source("../src/app/services/sync-controller.js")
   ]);
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
-  assert.match(controller, /runSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
+  assert.match(controller, /async function executeSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);\n  assert.match(controller, /return function runSync\(options=\{\}\)/);
   assert.match(controller, /if\(!remoteAuthoritative&&!force\)return;\s*await activeRun;/);
 });
