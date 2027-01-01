@@ -11,7 +11,7 @@ export function openDatabase(){
  dbPromise=new Promise((resolve,reject)=>{
   const request=indexedDB.open(DB_NAME,DB_VERSION);
   request.onupgradeneeded=()=>{const db=request.result;for(const name of [...TABLES,QUEUE,"backups"])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:"id"});};
-  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{const database=request.result;database.onversionchange=()=>{database.close();dbPromise=null;};resolve(database);};request.onerror=()=>{dbPromise=null;reject(request.error);};
  });
  return dbPromise;
 }
