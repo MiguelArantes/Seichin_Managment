@@ -1,6 +1,6 @@
 import * as db from "../data/repository.js";
 import {escapeHtml as esc,today} from "./utils.js";
-import {generateMissingDebts,createMonthlyDebts} from "../domain/dojo.js";
+import {generateMissingDebts} from "../domain/dojo.js";
 import {googleConfigured,signInGoogle,findOrCreateDojoWorkbook,googleUser,getFileAccess,getFolderAccess,listFolderPermissions,grantFolderAccess,revokeFolderAccess,alignSpreadsheetAccess,removeSpreadsheetDirectAccess,findWorkbookInFolder,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup} from "../integrations/google/client.js";
 import {syncWorkbook,initializeWorkbookData} from "../integrations/google/sync.js";
 import {createSyncController} from "./services/sync-controller.js";
@@ -72,7 +72,7 @@ function bind(root){
  bindStudentFilters(root);
  bindStudentHandlers(root,{openStudent,openStudentProfile,withButtonFeedback,render,setCurrent:value=>{current=value;}});
  bindEnrollmentHandlers(root,{render});
- bindQuickActions(root,{setCurrent:value=>{current=value;},render,createMonthlyDebts});
+ bindQuickActions(root,{setCurrent:value=>{current=value;},render});
  bindFinanceFilters(root);
  bindGraduationFilters(root);
  bindFinanceHandlers(root,{render});
