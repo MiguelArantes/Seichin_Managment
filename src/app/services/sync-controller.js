@@ -3,7 +3,7 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
  const $=(selector,root=document)=>root.querySelector(selector);
  async function executeSync({incremental=false,remoteAuthoritative=false,force=false}={}){
   if(!getToken()||!navigator.onLine){
-   if(remoteAuthoritative)throw new Error("É necessária uma ligação à Google e à internet para concluir a configuração do dojo.");
+   if(remoteAuthoritative||force)throw new Error("É necessária uma ligação à Google e à internet para concluir a configuração do dojo.");
    return;
   }
   const root=getRoot(),label=$("#sync-state",root||document);
@@ -54,7 +54,7 @@ export function createSyncController({db,googleUser,getFileAccess,getFolderAcces
    activeRun=queued;
    return queued.finally(()=>{if(activeRun===queued)activeRun=null;});
   }
-  const operation=executeSync({incremental,remoteAuthoritative});
+  const operation=executeSync({incremental,remoteAuthoritative,force});
   activeRun=operation;
   return operation.finally(()=>{if(activeRun===operation)activeRun=null;});
  };
