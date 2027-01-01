@@ -182,8 +182,8 @@ test("Google Sheets sync operations are serialized without dropping explicit set
   assert.match(controller, /previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync/);
   assert.match(controller, /activeRun=queued/);
   assert.match(controller, /if\(activeRun===queued\)activeRun=null/);
-  assert.match(controller, /if\(remoteAuthoritative\)throw error/);
-  assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
+  assert.match(controller, /if\(remoteAuthoritative\|\|force\)throw error/);
+  assert.match(controller, /if\(remoteAuthoritative\|\|force\)throw new Error\("É necessária uma ligação/);
 });
 
 test("remote-authoritative setup clears local dojo records and pending changes", async () => {
