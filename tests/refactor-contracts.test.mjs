@@ -174,10 +174,14 @@ test("dojo setup asks whether to copy local data or keep the Google Sheet as sou
   assert.match(repository, /export async function replaceWithSyncedData\(/);
 });
 
-test("authoritative dojo setup sync is queued behind an active background sync", async () => {
+test("Google Sheets sync operations are serialized without dropping explicit setup", async () => {
   const controller = await source("../src/app/services/sync-controller.js");
   assert.match(controller, /let activeRun=null/);
-  assert.match(controller, /if\(activeRun\)\s*\{\s*if\(!remoteAuthoritative\)return;\s*await activeRun;/);
+  assert.match(controller, /if\(!remoteAuthoritative&&!force\)return activeRun/);
+  assert.match(controller, /const previous=activeRun/);
+  assert.match(controller, /previous\.catch\(\(\)=>null\)\.then\(\(\)=>executeSync/);
+  assert.match(controller, /activeRun=queued/);
+  assert.match(controller, /if\(activeRun===queued\)activeRun=null/);
   assert.match(controller, /if\(remoteAuthoritative\)throw error/);
   assert.match(controller, /if\(remoteAuthoritative\)throw new Error\("É necessária uma ligação/);
 });
@@ -200,4 +204,14 @@ test("dojo association waits for any active sync before synchronizing the select
   assert.equal((handlers.match(/runSync\(\{remoteAuthoritative:!includeLocalData,force:true\}\)/g)||[]).length, 2);
   assert.match(controller, /runSync\(\{incremental=false,remoteAuthoritative=false,force=false\}=\{\}\)/);
   assert.match(controller, /if\(!remoteAuthoritative&&!force\)return;\s*await activeRun;/);
+});
+
+
+test("queued setup syncs reserve their place before awaiting the previous operation", async () => {
+  const controller = await source("../src/app/services/sync-controller.js");
+  const reserve = controller.indexOf("const queued=previous.catch");
+  const assign = controller.indexOf("activeRun=queued", reserve);
+  const returnQueued = controller.indexOf("return queued.finally", assign);
+  assert.ok(reserve >= 0 && assign > reserve && returnQueued > assign);
+  assert.doesNotMatch(controller, /await activeRun;\s*const operation=/);
 });
