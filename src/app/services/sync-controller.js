@@ -1,11 +1,11 @@
 export function createSyncController({db,googleUser,getFileAccess,getFolderAccess,syncWorkbook,getToken,maybeCreateScheduledBackup,render,getRoot}){
  let activeRun=null;
  const $=(selector,root=document)=>root.querySelector(selector);
- return async function runSync({incremental=false,remoteAuthoritative=false}={}){
+ return async function runSync({incremental=false,remoteAuthoritative=false,force=false}={}){
   // A setup action that changes the source of truth must never be dropped
   // just because a background refresh is already running.
   if(activeRun){
-   if(!remoteAuthoritative)return;
+   if(!remoteAuthoritative&&!force)return;
    await activeRun;
   }
   if(!getToken()||!navigator.onLine){
