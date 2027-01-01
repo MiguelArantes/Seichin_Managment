@@ -14,10 +14,7 @@ export function bindManagementHandlers(root,api){
   const button=e.currentTarget,status=$("#sync-status",root),link=$("#dojo-folder-link",root)?.value.trim();
   if(!link){status.textContent="Cola o link da pasta do dojo.";$("#dojo-folder-link",root)?.focus();return;}
   const includeLocalData=chooseInitialDataMode(
-   "Queres copiar os dados atuais desta aplicação para a folha associada?
-
-OK — incluir os dados atuais.
-Cancelar — manter os dados que já existem na folha.",
+   "Queres copiar os dados atuais desta aplicação para a folha associada?\n\nOK — incluir os dados atuais.\nCancelar — manter os dados que já existem na folha.",
    "A aplicação passará a usar os dados que já existem na folha. Os dados locais atuais serão substituídos; se a folha estiver vazia, a aplicação ficará vazia. Queres continuar?"
   );
   if(includeLocalData===null)return;
@@ -40,10 +37,7 @@ Cancelar — manter os dados que já existem na folha.",
   const button=e.currentTarget,status=$("#sync-status",root),dojoName=$("#new-dojo-name",root)?.value.trim();
   if(!dojoName){status.textContent="Indica o nome da pasta do dojo.";return;}
   const includeLocalData=chooseInitialDataMode(
-   "Queres criar a pasta e a folha já com os dados atuais desta aplicação?
-
-OK — incluir os dados atuais.
-Cancelar — criar a folha vazia.",
+   "Queres criar a pasta e a folha já com os dados atuais desta aplicação?\n\nOK — incluir os dados atuais.\nCancelar — criar a folha vazia.",
    "A folha será criada vazia e os dados locais atuais desta aplicação serão substituídos. Se quiseres manter esses dados, escolhe OK na pergunta anterior. Queres continuar?"
   );
   if(includeLocalData===null)return;
