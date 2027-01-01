@@ -8,11 +8,11 @@ A validação continua a proteger contra folhas incompletas, cabeçalhos fora de
 
 ## Testes automatizados
 
-- [ ] Sintaxe de todos os módulos JavaScript.
-- [ ] Testes de domínio e regressões.
-- [ ] Grafo de imports e arranque/navegação no browser.
-- [ ] Integridade do dataset fictício.
-- [ ] Correspondência exata entre campos de domínio, ordem dos cabeçalhos e serialização.
+- [x] Sintaxe de todos os módulos JavaScript (GitHub Actions).
+- [x] Testes de domínio e regressões (GitHub Actions).
+- [x] Grafo de imports e arranque/navegação no browser (GitHub Actions).
+- [x] Integridade do dataset fictício (GitHub Actions).
+- [x] Correspondência exata entre campos de domínio, ordem dos cabeçalhos e serialização (validação automatizada).
 - [ ] Criação de todas as folhas e cabeçalhos numa Google Sheets nova.
 - [ ] Inicialização de Modalidades, TiposAula e AlunoModalidade.
 - [ ] Leitura e escrita de todos os tipos de registo.
@@ -28,6 +28,7 @@ Usar uma conta e uma pasta Google Drive exclusivas para testes. Nunca associar o
 - [ ] Confirmar que os históricos permanecem associados ao aluno.
 
 ### Presenças e horários
+- [ ] Confirmar que o Risco de abandono considera também alunos sem qualquer presença, usando a data de inscrição como referência.
 - [ ] Criar, editar e eliminar horários.
 - [ ] Selecionar uma turma e confirmar que a lista apresenta apenas os alunos ativos associados a essa turma.
 - [ ] Registar presenças individuais e em lote.
