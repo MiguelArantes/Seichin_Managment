@@ -321,3 +321,16 @@ test("dashboard birthday list follows Sunday-to-Saturday weeks", async () => {
   ], sunday).map(row => row.id), ["sunday", "saturday"]);
   assert.deepEqual(birthdaysThisWeek([], friday), []);
 });
+
+test("events are active within seven days before and after, future before that, then archived",async()=>{
+ const {groupEventsByDate}=await import("../src/domain/event-rules.js");
+ const now=new Date(2027,0,10,18);
+ const events=[-8,-7,0,7,8].map(days=>{
+  const date=new Date(2027,0,10+days);
+  return {id:String(days),date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")};
+ });
+ const groups=groupEventsByDate(events,now);
+ assert.deepEqual(groups.active.map(event=>event.id).sort(),["-7","0","7"]);
+ assert.deepEqual(groups.future.map(event=>event.id),["8"]);
+ assert.deepEqual(groups.archived.map(event=>event.id),["-8"]);
+});
