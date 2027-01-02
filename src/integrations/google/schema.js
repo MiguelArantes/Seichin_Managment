@@ -10,7 +10,7 @@ export const BASE_HEADERS={
  Presencas:["id","aluno_id","modalidade_id","tipo_aula_id","data","horario_id"],
  Eventos:["id","nome","tipo","modalidade_id","data","local","notas"],
  Inscricoes:["id","evento_id","aluno_id","presente","peso_kg"],
- Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas"],
+ Graduacoes:["id","aluno_id","modalidade_id","catalogo_graduacao_id","graduacao_texto","data","notas","tipo_graduacao","valor_graduacao","cor_cinto"],
  CatalogoGraduacoes:["id","modalidade_id","designacao","cor_base","meio_cinto","numero_tiras","ordem"],
  Dividas:["id","aluno_id","tipo","periodo","valor","pago","estado","criado_em"],
  Pagamentos:["id","aluno_id","tipo","periodo","valor","nota","data","metodo","fatura_emitida","numero_fatura"],
