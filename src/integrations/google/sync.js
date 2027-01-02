@@ -157,13 +157,9 @@ export async function resolveSyncConflict(repository,conflictId,choice){
  if(choice==="local"){
   await repository.requeuePendingChange(local);
  }else if(choice==="remote"){
-  if(isDeleted(remote))await repository.applySyncedDelete(table,recordId);
-  else{
-   const record=deserialize(table,remote);
-   if(!record)throw new Error("Não foi possível ler a versão partilhada.");
-   await repository.applySyncedRecord(table,record);
-  }
-  await repository.discardPendingChange(table,recordId);
+  const record=isDeleted(remote)?null:deserialize(table,remote);
+  if(!isDeleted(remote)&&!record)throw new Error("Não foi possível ler a versão partilhada.");
+  await repository.applyResolvedRemote(table,recordId,record,isDeleted(remote),local.changeId);
  }else throw new Error("Escolhe a versão local ou a versão partilhada.");
  await repository.deleteLocalMeta(conflictId);
  return {table,recordId,choice};
