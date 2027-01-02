@@ -40,8 +40,11 @@ function bindScheduleSelection(root,api){
   selectedSchedule=schedule?.id||"";
   setSelectedSchedule(selectedSchedule);
   if(schedule){
-   $("#attendance-modality",root).value=schedule.modality;
-   $("#attendance-form",root).elements.group.value=schedule.group;
+   const modality=$("#attendance-modality",root),group=$("#attendance-form",root).elements.group;
+   modality.value=schedule.modality;
+   const groups=trainingGroupsForModality(schedule.modality);
+   group.innerHTML=groups.map(item=>"<option>"+item+"</option>").join("");
+   group.value=schedule.group;
   }
   updateStudents();
  });
