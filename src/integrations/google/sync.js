@@ -24,11 +24,17 @@ async function writeRecord(spreadsheetId,table,item){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
   if(remoteStamp>stamp){
    if(JSON.stringify(remote.slice(0,headers.length-1))===JSON.stringify(row.slice(0,headers.length-1)))return false;
-   throw new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). A versão partilhada é mais recente e contém dados diferentes. Os dados locais foram mantidos para revisão.");
+   const error=new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). A versão partilhada é mais recente e contém dados diferentes. Os dados locais foram mantidos para revisão.");
+   error.code="SYNC_CONFLICT";
+   error.details={table,recordId:item.recordId,local:item,remote};
+   throw error;
   }
   if(remoteStamp===stamp){
    if(JSON.stringify(remote.slice(0,headers.length))===JSON.stringify(row))return false;
-   throw new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). Existem alterações diferentes com a mesma data. Os dados locais foram mantidos para revisão.");
+   const error=new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). Existem alterações diferentes com a mesma data. Os dados locais foram mantidos para revisão.");
+   error.code="SYNC_CONFLICT";
+   error.details={table,recordId:item.recordId,local:item,remote};
+   throw error;
   }
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
@@ -89,7 +95,19 @@ export async function initializeWorkbookData(spreadsheetId,repository){
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false,remoteAuthoritative=false}={}){
  if(!incremental)await ensureDataTabs(spreadsheetId,{readOnly});
  const pending=readOnly||remoteAuthoritative?[]:await repository.pendingChanges();
- for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
+ for(const item of pending){
+  if(!shouldSyncRecord(item.table,item.payload||{id:item.recordId}))continue;
+  try{
+   await writeRecord(spreadsheetId,item.table,item);
+  }catch(error){
+   if(error?.code==="SYNC_CONFLICT"){
+    const details=error.details||{};
+    await repository.put("meta",{id:"sync-conflict:"+details.table+":"+details.recordId,type:"sync-conflict",createdAt:new Date().toISOString(),...details});
+    error.message+=" O conflito ficou guardado neste dispositivo para revisão.";
+   }
+   throw error;
+  }
+ }
  const remoteByTable={};
  for(const [table,name] of Object.entries(SHEET_FOR)){
   const result=await readSheet(spreadsheetId,name),rows=result.values||[];
