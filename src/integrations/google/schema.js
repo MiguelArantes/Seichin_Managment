@@ -18,4 +18,5 @@ export const BASE_HEADERS={
  Configuracoes:["id","valor"],
  Metadados:["id","valor"]
 };
+export const SHEET_HEADER_ADDITIONS={Graduacoes:["tipo_graduacao","valor_graduacao","cor_cinto"]};
 export const SHEET_HEADERS=Object.fromEntries(Object.entries(BASE_HEADERS).map(([name,headers])=>[name,[...headers,"apagado","sync_atualizado_em"]]));
