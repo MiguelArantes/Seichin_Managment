@@ -2,12 +2,15 @@ import {all,put,get,putMany} from "../data/repository.js";
 import {allocatePayment,isValidDebtPeriod,isValidISODate} from "./financial-rules.js";
 import {monthlyChargePeriods,annualDebtEligible} from "./debt-rules.js";
 
+const debtId=(studentId,kind,period)=>"debt:"+[studentId,kind,period].map(value=>encodeURIComponent(String(value))).join(":");
+
 async function consumeCredit(studentId){
  const key="credit:"+studentId,credit=await get("settings",key);
- if(!credit?.credit)return;
- const allocation=allocatePayment(await all("debts"),{studentId,kind:"credit",amount:Number(credit.credit),todayKey:new Date().toISOString().slice(0,10)});
- for(const debt of allocation.updatedDebts)await put("debts",debt);
- await put("settings",{...credit,credit:allocation.remaining});
+ const amount=Number(credit?.credit)||0;
+ if(amount<=0)return;
+ const allocation=allocatePayment(await all("debts"),{studentId,kind:"credit",amount,todayKey:new Date().toISOString().slice(0,10)});
+ if(!allocation.updatedDebts.length)return;
+ await putMany([...allocation.updatedDebts.map(value=>({table:"debts",value})),{table:"settings",value:{...credit,credit:allocation.remaining}}]);
 }
 
 export async function generateMissingDebts(now=new Date()){
@@ -25,7 +28,7 @@ export async function generateMissingDebts(now=new Date()){
   const periods=monthlyChargePeriods(history,student.id,firstOfMonth);
   for(const period of periods){
    if(Number(student.monthlyFee)>0&&!debts.some(debt=>debt.studentId===student.id&&debt.kind==="monthly"&&debt.period===period)){
-    const debt=await put("debts",{studentId:student.id,kind:"monthly",period,amount:Number(student.monthlyFee)||0,paid:0,status:"open"});
+    const debt=await put("debts",{id:debtId(student.id,"monthly",period),studentId:student.id,kind:"monthly",period,amount:Number(student.monthlyFee)||0,paid:0,status:"open"});
     debts.push(debt);created.push(debt);
    }
   }
@@ -51,7 +54,7 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
   if(!annualDebtEligible(history,student.id,year))continue;
   const period=String(year);
   if(Number(student.annualFee)<=0||debts.some(debt=>debt.studentId===student.id&&debt.kind==="annual"&&debt.period===period))continue;
-  const debt=await put("debts",{studentId:student.id,kind:"annual",period,amount:Number(student.annualFee)||0,paid:0,status:"open"});
+  const debt=await put("debts",{id:debtId(student.id,"annual",period),studentId:student.id,kind:"annual",period,amount:Number(student.annualFee)||0,paid:0,status:"open"});
   debts.push(debt);created.push(debt);
  }
  return created;
@@ -72,7 +75,7 @@ export async function applyPayment({studentId,kind,period,amount,note="",date=ne
   if(!existing){
    const student=await get("students",studentId),fee=Number(kind==="annual"?student?.annualFee:student?.monthlyFee)||0;
    if(student&&fee>0){
-    const debt={studentId,kind,period,amount:fee,paid:0,status:"open"};
+    const debt={id:debtId(studentId,kind,period),studentId,kind,period,amount:fee,paid:0,status:"open"};
     debts.push(debt);writes.push({table:"debts",value:debt});
    }
   }
