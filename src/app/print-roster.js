@@ -1,11 +1,41 @@
 import {escapeHtml as esc,today} from "./utils.js";
 import {datePT} from "../domain/formatters.js";
+
 export function printDojoRoster(title,subtitle,rows,headers){
  const printWindow=window.open("","_blank");
  if(!printWindow){alert("O navegador bloqueou a janela de impressão. Permite janelas de pop-up para esta aplicação e tenta novamente.");return;}
  const logoUrl=new URL("./assets/seichin-logo.webp",window.location.href).href;
  const head=headers.map(h=>"<th>"+esc(h)+"</th>").join("");
  const body=rows.map((values,index)=>"<tr><td class='number'>"+(index+1)+"</td>"+values.map(value=>"<td>"+esc(value??"—")+"</td>").join("")+"</tr>").join("");
- const html="<!doctype html><html lang='pt-PT'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(title)+" · Seichin Dojo</title><style>@page{size:A4;margin:17mm 16mm 19mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#24211d;margin:0;font-size:10.5pt;background:#fff}.masthead{display:flex;align-items:center;gap:17px;padding:0 0 15px;border-bottom:3px solid #b49351}.logo{width:76px;height:76px;object-fit:contain;flex:0 0 76px}.brand{font-size:10pt;letter-spacing:3.2px;font-weight:800;color:#28231c;margin:0 0 5px}.document-label{font-size:8pt;letter-spacing:1.8px;text-transform:uppercase;color:#9a7a3d;font-weight:700}.event-title{font-family:Georgia,'Times New Roman',serif;font-size:24pt;line-height:1.12;font-weight:700;margin:5px 0 3px;color:#211e19}.subtitle{font-size:9pt;color:#6d665c;letter-spacing:.5px}.event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:17px 0 0;padding:12px 14px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}.event-meta strong{color:#28231c;font-weight:700}.summary{display:flex;align-items:center;justify-content:space-between;margin:19px 0 9px}.summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.4px;color:#81796c;font-weight:700}.summary-count{font-size:10pt;color:#3b352c}.summary-count strong{font-size:16pt;color:#9a793b;margin-right:4px}table{width:100%;border-collapse:collapse;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#29251f;color:#f8f5ee;padding:10px 11px;text-align:left;font-size:8pt;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}td{padding:9px 11px;border-bottom:1px solid #e8e3d9;font-size:9.5pt;vertical-align:middle}tbody tr:nth-child(even){background:#faf9f6}.number{width:9%;text-align:center;color:#8b754c}th.number{text-align:center}.closing{margin-top:24px;padding-top:10px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:12px}@page{@bottom-right{content:'SEICHIN DOJO  ·  ' counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header class='masthead'><img class='logo' src='"+esc(logoUrl)+"' alt='Símbolo Seichin Dojo'><div><p class='brand'>SEICHIN DOJO</p><div class='document-label'>Documento de gestão</div><h1 class='event-title'>"+esc(title)+"</h1><div class='subtitle'>"+esc(subtitle)+"</div></div></header><section class='event-meta'><span><strong>Data de emissão:</strong> "+datePT(today())+"</span><span><strong>Tipo:</strong> Lista de gestão</span></section><div class='summary'><span class='summary-label'>Registos apresentados</span><span class='summary-count'><strong>"+rows.length+"</strong> registos</span></div><table><thead><tr><th class='number'>N.º</th>"+head+"</tr></thead><tbody>"+body+"</tbody></table><footer class='closing'><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em "+datePT(today())+"</span></footer><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},350);};<\\/script></body></html>";
+ const html="<!doctype html><html lang='pt-PT'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(title)+" · Seichin Dojo</title><style>
+ @page{size:A4;margin:14mm 13mm 17mm}
+ *{box-sizing:border-box}
+ html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}
+ body{font-family:Arial,Helvetica,sans-serif;color:#24211d;font-size:10pt;background:#fff}
+ .masthead{display:flex;align-items:center;gap:15px;width:100%;min-width:0;padding:0 0 13px;border-bottom:3px solid #b49351}
+ .logo{display:block;width:72px;height:72px;max-width:72px;object-fit:contain;object-position:center;flex:0 0 72px}
+ .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
+ .brand-copy{min-width:0;flex:1}
+ .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
+ .event-title{font-family:Georgia,'Times New Roman',serif;font-size:23pt;line-height:1.08;font-weight:700;margin:5px 0 3px;color:#211e19;overflow-wrap:anywhere}
+ .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.3px;overflow-wrap:anywhere}
+ .event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:15px 0 0;padding:11px 13px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}
+ .event-meta strong{color:#28231c;font-weight:700}
+ .summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 8px;min-width:0}
+ .summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.2px;color:#81796c;font-weight:700}
+ .summary-count{font-size:10pt;color:#3b352c;white-space:nowrap}
+ .summary-count strong{font-size:16pt;color:#9a793b;margin-right:4px}
+ table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
+ thead{display:table-header-group}
+ tr{break-inside:avoid;page-break-inside:avoid}
+ th{background:#29251f;color:#f8f5ee;padding:9px 7px;text-align:left;font-size:7.5pt;letter-spacing:.7px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere}
+ td{padding:8px 7px;border-bottom:1px solid #e8e3d9;font-size:9pt;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
+ tbody tr:nth-child(even){background:#faf9f6}
+ .number{width:8%;text-align:center;color:#8b754c}
+ th.number{text-align:center}
+ .closing{margin-top:22px;padding-top:9px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:10px}
+ @page{@bottom-right{content:'SEICHIN DOJO  ·  ' counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
+ @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style></head><body><header class='masthead'><img class='logo' src='"+esc(logoUrl)+"' alt='Símbolo Seichin Dojo'><div class='brand-copy'><p class='brand'>SEICHIN DOJO</p><div class='document-label'>Documento de gestão</div><h1 class='event-title'>"+esc(title)+"</h1><div class='subtitle'>"+esc(subtitle)+"</div></div></header><section class='event-meta'><span><strong>Data de emissão:</strong> "+datePT(today())+"</span><span><strong>Tipo:</strong> Lista de gestão</span></section><div class='summary'><span class='summary-label'>Registos apresentados</span><span class='summary-count'><strong>"+rows.length+"</strong> registos</span></div><table><colgroup><col style='width:8%'>"+headers.map(()=>"<col>").join("")+"</colgroup><thead><tr><th class='number'>N.º</th>"+head+"</tr></thead><tbody>"+body+"</tbody></table><footer class='closing'><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em "+datePT(today())+"</span></footer><script>window.onload=function(){window.focus();setTimeout(function(){window.print();},150);};<\\/script></body></html>";
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
 }
