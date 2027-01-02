@@ -1,4 +1,5 @@
 import {newAttendanceEntries} from "../../domain/attendance-rules.js";
+import {trainingGroupsForModality} from "../../domain/training-catalog.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
@@ -23,6 +24,9 @@ function bindScheduleSelection(root,api){
  };
 
  $("#attendance-modality",root)?.addEventListener("change",event=>{
+  const groupSelect=$("#attendance-form",root).elements.group,groups=trainingGroupsForModality(event.target.value),previous=groupSelect.value;
+  groupSelect.innerHTML=groups.map(group=>"<option>"+group+"</option>").join("");
+  if(groups.includes(previous))groupSelect.value=previous;
   if(restoreSelectedSchedule())return;
   $("#attendance-students",root).innerHTML=attendanceStudentOptions(
    attendanceStudents,event.target.value
