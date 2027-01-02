@@ -1,7 +1,9 @@
 import {MODALITIES,AGE_GROUPS} from "../../domain/dojo-constants.js";
+import {normalizeModalityLabel} from "../../domain/training-catalog.js";
 export {MODALITIES};
 export const CLASS_TYPES=[...AGE_GROUPS,"Kata","Kumite"];
-export const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+export const modalityId=name=>"mod-"+String(normalizeModalityLabel(name)||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const modalityFromId=id=>MODALITIES.find(m=>modalityId(m)===id)||(id=== "mod-defesa-pessoal"?"MMA":id);
 export const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase().replace(/^-|-$/g,"");
 const rowUpdatedAt=row=>row.at(-1)||"";
 
@@ -32,12 +34,12 @@ export function deserialize(table,row){
  switch(table){
   case "students":{
    let modalities=[],classIds=[];
-   try{modalities=JSON.parse(row[13]||"[]");}catch{}
+   try{modalities=JSON.parse(row[13]||"[]").map(normalizeModalityLabel);}catch{}
    try{classIds=JSON.parse(row[20]||"[]");}catch{}
    return {id,name:value(row[1]),birthDate:value(row[2]),status:value(row[3]),phone1:value(row[4]),phone2:value(row[5]),email1:value(row[6]),email2:value(row[7]),monthlyFee:Number(row[8])||0,annualFee:Number(row[9])||0,notes:value(row[10]),createdAt:value(row[11]),updatedAt:rowUpdatedAt(row)||value(row[12]),modalities,memberNumber:value(row[14]),karateFederationNumber:value(row[15]),jiuJitsuFederationNumber:value(row[16]),enrollmentDate:value(row[17]),karateAssociationNumber:value(row[18]),jiuJitsuAssociationNumber:value(row[19]),classIds};
   }
   case "studentEnrollments":return {id,studentId:value(row[1]),eventType:value(row[2]),eventDate:value(row[3]),effectiveDate:value(row[4]),enrollmentYear:value(row[5]),notes:value(row[6]),updatedAt:rowUpdatedAt(row)};
-  case "attendance":return {id,studentId:value(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||value(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||value(row[3]),date:value(row[4]),scheduleId:value(row[5]),updatedAt:rowUpdatedAt(row)};
+  case "attendance":return {id,studentId:value(row[1]),modality:modalityFromId(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||value(row[3]),date:value(row[4]),scheduleId:value(row[5]),updatedAt:rowUpdatedAt(row)};
   case "events":return {id,name:value(row[1]),type:value(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||value(row[3]),date:value(row[4]),location:value(row[5]),notes:value(row[6]),updatedAt:rowUpdatedAt(row)};
   case "registrations":return {id,eventId:value(row[1]),studentId:value(row[2]),present:String(row[3]).toLowerCase()==="true",weightKg:value(row[4]),updatedAt:rowUpdatedAt(row)};
   case "graduations":return {id,studentId:value(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||value(row[2]),catalogueGraduationId:value(row[3]),belt:value(row[4]),date:value(row[5]),notes:value(row[6]),rankType:value(row[7]),rankValue:value(row[8]),beltColour:value(row[9]),updatedAt:rowUpdatedAt(row)};
