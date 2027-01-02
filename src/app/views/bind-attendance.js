@@ -19,7 +19,9 @@ function bindScheduleSelection(root,api){
   $("#attendance-students",root).innerHTML=attendanceStudentOptions(
    attendanceStudents,
    $("#attendance-modality",root).value,
-   selectedSchedule
+   selectedSchedule,
+   attendanceSchedules,
+   $("#attendance-form",root).elements.group.value
   );
  };
 
@@ -29,11 +31,14 @@ function bindScheduleSelection(root,api){
   if(groups.includes(previous))groupSelect.value=previous;
   if(restoreSelectedSchedule())return;
   $("#attendance-students",root).innerHTML=attendanceStudentOptions(
-   attendanceStudents,event.target.value
+   attendanceStudents,event.target.value,"",attendanceSchedules,groupSelect.value
   );
  });
 
- $("#attendance-form",root)?.elements.group.addEventListener("change",restoreSelectedSchedule);
+ $("#attendance-form",root)?.elements.group.addEventListener("change",()=>{
+  if(restoreSelectedSchedule())return;
+  updateStudents();
+ });
 
  $("#attendance-schedule",root)?.addEventListener("change",event=>{
   const schedule=attendanceSchedules.find(item=>item.id===event.target.value);
