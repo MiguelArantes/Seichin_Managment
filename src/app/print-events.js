@@ -1,6 +1,7 @@
 import {escapeHtml as esc,today} from "./utils.js";
 import {datePT} from "../domain/formatters.js";
 import * as db from "../data/repository.js";
+
 export async function printEventRoster(eventId){
  const [events,regs,students,graduations]=await Promise.all([db.all("events"),db.all("registrations"),db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted")),db.all("graduations")]);
  const event=events.find(e=>e.id===eventId);
@@ -25,45 +26,48 @@ export async function printEventRoster(eventId){
  const printWindow=window.open("","_blank");
  if(!printWindow){alert("O navegador bloqueou a janela de impressão. Permite janelas de pop-up para esta aplicação e tenta novamente.");return;}
  const showWeight=event.type==="Competição";
- const rows=participants.map((p,i)=>`<tr><td class="number">${i+1}</td><td class="participant-name">${esc(p.name)}</td><td class="age">${p.age===null?"—":p.age}</td>${showWeight?`<td class="weight">${p.weightKg?esc(p.weightKg)+" kg":"—"}</td>`:""}<td>${esc(p.belt)}</td></tr>`).join("");
+ const rows=participants.map((p,i)=>`<tr><td class="number">${i+1}</td><td class="participant-name">${esc(p.name)}</td><td class="age">${p.age===null?"—":p.age}</td>${showWeight?`<td class="weight">${p.weightKg?esc(p.weightKg)+" kg":"Por pesar"}</td>`:""}<td>${esc(p.belt)}</td></tr>`).join("");
  const logoUrl=new URL("./assets/seichin-logo.webp",window.location.href).href;
  const eventName=esc(event.name||"Competição");
  const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${eventName} · Seichin Dojo</title><style>
- @page{size:A4;margin:17mm 16mm 19mm}
+ @page{size:A4;margin:14mm 13mm 17mm}
  *{box-sizing:border-box}
- body{font-family:Arial,Helvetica,sans-serif;color:#24211d;margin:0;font-size:10.5pt;background:#fff}
- .masthead{display:flex;align-items:center;gap:17px;padding:0 0 15px;border-bottom:3px solid #b49351}
- .logo{width:76px;height:76px;object-fit:contain;flex:0 0 76px}
- .brand{font-size:10pt;letter-spacing:3.2px;font-weight:800;color:#28231c;margin:0 0 5px}
- .document-label{font-size:8pt;letter-spacing:1.8px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
- .event-title{font-family:Georgia,"Times New Roman",serif;font-size:24pt;line-height:1.12;font-weight:700;margin:5px 0 3px;color:#211e19}
- .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.5px}
- .event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:17px 0 0;padding:12px 14px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}
+ html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}
+ body{font-family:Arial,Helvetica,sans-serif;color:#24211d;font-size:10pt;background:#fff}
+ .masthead{display:flex;align-items:center;gap:15px;width:100%;min-width:0;padding:0 0 13px;border-bottom:3px solid #b49351}
+ .logo{display:block;width:72px;height:72px;max-width:72px;object-fit:contain;object-position:center;flex:0 0 72px}
+ .brand-copy{min-width:0;flex:1}
+ .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
+ .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
+ .event-title{font-family:Georgia,"Times New Roman",serif;font-size:23pt;line-height:1.08;font-weight:700;margin:5px 0 3px;color:#211e19;overflow-wrap:anywhere}
+ .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.3px}
+ .event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:15px 0 0;padding:11px 13px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}
  .event-meta strong{color:#28231c;font-weight:700}
- .summary{display:flex;align-items:center;justify-content:space-between;margin:19px 0 9px}
- .summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.4px;color:#81796c;font-weight:700}
- .summary-count{font-size:10pt;color:#3b352c}
+ .summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 8px;min-width:0}
+ .summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.2px;color:#81796c;font-weight:700}
+ .summary-count{font-size:10pt;color:#3b352c;white-space:nowrap}
  .summary-count strong{font-size:16pt;color:#9a793b;margin-right:4px}
- table{width:100%;border-collapse:collapse;table-layout:fixed}
+ table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
  thead{display:table-header-group}
  tr{break-inside:avoid;page-break-inside:avoid}
- th{background:#29251f;color:#f8f5ee;padding:10px 11px;text-align:left;font-size:8pt;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}
- td{padding:9px 11px;border-bottom:1px solid #e8e3d9;font-size:9.5pt;vertical-align:middle}
+ th{background:#29251f;color:#f8f5ee;padding:9px 7px;text-align:left;font-size:7.5pt;letter-spacing:.7px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere}
+ td{padding:8px 7px;border-bottom:1px solid #e8e3d9;font-size:9pt;vertical-align:middle;overflow-wrap:anywhere}
  tbody tr:nth-child(even){background:#faf9f6}
- .number{width:9%;text-align:center;color:#8b754c}
- .age{width:15%;text-align:center;font-variant-numeric:tabular-nums}
- th.number,th.age{text-align:center}
- .participant-name{font-weight:600}
- th:last-child,td:last-child{width:25%}
- .closing{margin-top:24px;padding-top:10px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:12px}
+ .number{width:8%;text-align:center;color:#8b754c}
+ .participant-name{width:37%;font-weight:600}
+ .age{width:12%;text-align:center;font-variant-numeric:tabular-nums}
+ .weight{width:18%;text-align:center}
+ .belt{width:25%}
+ th.number,th.age,th.weight{text-align:center}
+ .closing{margin-top:22px;padding-top:9px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:10px}
  @page{@bottom-right{content:"SEICHIN DOJO  ·  " counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>
- <header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div><p class="brand">SEICHIN DOJO</p><div class="document-label">Lista oficial de participantes</div><h1 class="event-title">${eventName}</h1><div class="subtitle">Relação de atletas inscritos</div></div></header>
+ <header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div class="brand-copy"><p class="brand">SEICHIN DOJO</p><div class="document-label">Lista oficial de participantes</div><h1 class="event-title">${eventName}</h1><div class="subtitle">Relação de atletas inscritos</div></div></header>
  <section class="event-meta"><span><strong>Data:</strong> ${datePT(event.date)}</span>${event.type?`<span><strong>Tipo:</strong> ${esc(event.type)}</span>`:""}${event.location?`<span><strong>Local:</strong> ${esc(event.location)}</span>`:""}${event.modality?`<span><strong>Modalidade:</strong> ${esc(event.modality)}</span>`:""}</section>
  <div class="summary"><span class="summary-label">Inscrições confirmadas</span><span class="summary-count"><strong>${participants.length}</strong> participantes</span></div>
- <table><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class=\"weight\">Peso</th>":""}<th>Graduação</th></tr></thead><tbody>${rows}</tbody></table>
+ <table><colgroup><col style="width:8%"><col style="width:37%"><col style="width:12%">${showWeight?'<col style="width:18%">':' '}<col style="width:25%"></colgroup><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class='weight'>Peso</th>":""}<th class="belt">Graduação</th></tr></thead><tbody>${rows}</tbody></table>
  <footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer>
- <script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},350);<\/script></body></html>`;
+ <script>window.onload=()=>{window.focus();setTimeout(()=>window.print(),150)};<\\/script></body></html>`;
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
 }
