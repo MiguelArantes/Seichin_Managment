@@ -1,10 +1,30 @@
 import * as db from "../../data/repository.js";
 import {localDate} from "../utils.js";
+import {resolveSyncConflict} from "../../integrations/google/sync.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 export function bindManagementSync(root,api){
  const {render,withButtonFeedback,loadGIS,signInGoogle,googleUser,setGoogleToken,findWorkbookInFolder,findOrCreateDojoWorkbook,initializeWorkbookData,runSync,listFolderPermissions,revokeFolderAccess,removeSpreadsheetDirectAccess,grantFolderAccess,alignSpreadsheetAccess,exportBackup,importBackup,listSpreadsheetBackups,deleteSpreadsheetBackup,promoteSpreadsheetBackup}=api;
-$("#sync-now",root)?.addEventListener("click",async event=>{
+
+ root.querySelectorAll("[data-resolve-sync-conflict]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   const choice=button.dataset.resolveSyncConflict;
+   const conflictId=button.dataset.conflictId;
+   const label=choice==="local"?"versão deste dispositivo":"versão partilhada";
+   if(!confirm("Queres manter a "+label+"? Esta escolha substitui a outra versão neste dispositivo."))return;
+   try{
+    await withButtonFeedback(button,async()=>{
+     await resolveSyncConflict(db,conflictId,choice);
+     if(choice==="local")await runSync();
+    },{busy:"A resolver conflito…"});
+    await render(root);
+   }catch(error){
+    alert("Não foi possível resolver o conflito: "+(error?.message||"erro desconhecido"));
+   }
+  });
+ });
+
+ $("#sync-now",root)?.addEventListener("click",async event=>{
   const button=event.currentTarget,status=$("#sync-status",root);
   if(!navigator.onLine){if(status)status.textContent="Sem ligação à internet. Liga-te para sincronizar os dados.";return;}
   try{

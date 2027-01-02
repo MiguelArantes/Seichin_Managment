@@ -192,7 +192,8 @@ function bindNewPaymentForm(root,{render}){
     await saveDebtFromForm(data);
     alert("Valor a pagar registado.");
    }else{
-    await applyPayment(data);
+    form.dataset.pendingPaymentId ||= db.uuid();
+    await applyPayment({...data,paymentId:form.dataset.pendingPaymentId});
     alert("Valor recebido registado.");
    }
    await render(root);

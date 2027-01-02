@@ -22,10 +22,28 @@ async function writeRecord(spreadsheetId,table,item){
  const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",stamp];
  if(index>=0){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
-  if(remoteStamp>=stamp)return false;
+  if(remoteStamp>stamp){
+   if(JSON.stringify(remote.slice(0,headers.length-1))===JSON.stringify(row.slice(0,headers.length-1)))return false;
+   const error=new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). A versão partilhada é mais recente e contém dados diferentes. Os dados locais foram mantidos para revisão.");
+   error.code="SYNC_CONFLICT";
+   error.details={table,recordId:item.recordId,local:item,remote};
+   throw error;
+  }
+  if(remoteStamp===stamp){
+   if(JSON.stringify(remote.slice(0,headers.length))===JSON.stringify(row))return false;
+   const error=new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). Existem alterações diferentes com a mesma data. Os dados locais foram mantidos para revisão.");
+   error.code="SYNC_CONFLICT";
+   error.details={table,recordId:item.recordId,local:item,remote};
+   throw error;
+  }
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
+ }
+ const verified=await readSheet(spreadsheetId,name);
+ const matches=(verified.values||[]).slice(1).filter(candidate=>candidate[0]===item.recordId);
+ if(matches.length!==1||JSON.stringify(matches[0].slice(0,headers.length))!==JSON.stringify(row)){
+  throw new Error("Não foi possível confirmar a gravação de "+name+" ("+item.recordId+"). A alteração local continua pendente; sincroniza novamente depois de verificar os dados.");
  }
 }
 async function seedInitial(spreadsheetId,repository){
@@ -77,7 +95,19 @@ export async function initializeWorkbookData(spreadsheetId,repository){
 export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incremental=false,remoteAuthoritative=false}={}){
  if(!incremental)await ensureDataTabs(spreadsheetId,{readOnly});
  const pending=readOnly||remoteAuthoritative?[]:await repository.pendingChanges();
- for(const item of pending)if(shouldSyncRecord(item.table,item.payload||{id:item.recordId}))await writeRecord(spreadsheetId,item.table,item);
+ for(const item of pending){
+  if(!shouldSyncRecord(item.table,item.payload||{id:item.recordId}))continue;
+  try{
+   await writeRecord(spreadsheetId,item.table,item);
+  }catch(error){
+   if(error?.code==="SYNC_CONFLICT"){
+    const details=error.details||{};
+    await repository.put("meta",{id:"sync-conflict:"+details.table+":"+details.recordId,type:"sync-conflict",createdAt:new Date().toISOString(),...details});
+    error.message+=" O conflito ficou guardado neste dispositivo para revisão.";
+   }
+   throw error;
+  }
+ }
  const remoteByTable={};
  for(const [table,name] of Object.entries(SHEET_FOR)){
   const result=await readSheet(spreadsheetId,name),rows=result.values||[];
@@ -117,4 +147,20 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
   }
  }
  return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
+}
+
+export async function resolveSyncConflict(repository,conflictId,choice){
+ const conflict=await repository.get("meta",conflictId);
+ if(!conflict||conflict.type!=="sync-conflict")throw new Error("Este conflito já não está disponível.");
+ const {table,recordId,local,remote}=conflict;
+ if(!table||!recordId||!local||!Array.isArray(remote))throw new Error("Os dados do conflito estão incompletos.");
+ if(choice==="local"){
+  await repository.requeuePendingChange(local);
+ }else if(choice==="remote"){
+  const record=isDeleted(remote)?null:deserialize(table,remote);
+  if(!isDeleted(remote)&&!record)throw new Error("Não foi possível ler a versão partilhada.");
+  await repository.applyResolvedRemote(table,recordId,record,isDeleted(remote),local.changeId);
+ }else throw new Error("Escolhe a versão local ou a versão partilhada.");
+ await repository.deleteLocalMeta(conflictId);
+ return {table,recordId,choice};
 }
