@@ -12,7 +12,7 @@ export const IOGKF_KYU_PROGRESS = Object.freeze([
  {value:"7",label:"7.º Kyu",colour:"Laranja"},
  {value:"6",label:"6.º Kyu",colour:"Verde"},
  {value:"5",label:"5.º Kyu",colour:"Verde"},
- {value:"4",label:"4.º Kyu",colour:"Azul"},
+ {value:"4",label:"4.º Kyu",colour:"Vermelho"},
  {value:"3",label:"3.º Kyu",colour:"Vermelho"},
  {value:"2",label:"2.º Kyu",colour:"Castanho"},
  {value:"1",label:"1.º Kyu",colour:"Castanho"}
@@ -22,7 +22,8 @@ export const KARATE_GRADE_OPTIONS = Object.freeze([
  {value:"8/7",label:"8.º/7.º Kyu (intermédio)",colour:"Amarelo / Laranja"},
  {value:"7/6",label:"7.º/6.º Kyu (intermédio)",colour:"Laranja / Verde"},
  {value:"6/5",label:"6.º/5.º Kyu (intermédio)",colour:"Verde / Azul"},
- {value:"5/4",label:"5.º/4.º Kyu (intermédio)",colour:"Azul"}
+ {value:"9/8",label:"9.º/8.º Kyu (intermédio)",colour:"Branco / Amarelo"},
+ {value:"5/4",label:"5.º/4.º Kyu (intermédio)",colour:"Azul / Vermelho"}
 ]);
 export const DAN_GRADE_OPTIONS = Object.freeze(Array.from({length:10},(_,i)=>({value:String(i+1),label:(i+1)+"º Dan",colour:"Preto"})));
 export const GRADUATION_SYSTEMS = Object.freeze({
