@@ -22,10 +22,20 @@ async function writeRecord(spreadsheetId,table,item){
  const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",stamp];
  if(index>=0){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
-  if(remoteStamp>=stamp)return false;
+  if(remoteStamp>stamp)return false;
+  if(remoteStamp===stamp){
+   if(JSON.stringify(remote.slice(0,headers.length))===JSON.stringify(row))return false;
+   throw new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). Existem alterações diferentes com a mesma data. Os dados locais foram mantidos para revisão.");
+  }
   await api(sheetUrl(spreadsheetId,name,`A${line}:${end}${line}`)+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[row]})});
  }else{
   await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:[row]})});
+ }
+ const verified=await readSheet(spreadsheetId,name);
+ const matches=(verified.values||[]).slice(1).filter(candidate=>candidate[0]===item.recordId);
+ if(matches.length!==1||JSON.stringify(matches[0].slice(0,headers.length))!==JSON.stringify(row)){
+  throw new Error("Não foi possível confirmar a gravação de "+name+" ("+item.recordId+"). A alteração local continua pendente; sincroniza novamente depois de verificar os dados.");
+ }
  }
 }
 async function seedInitial(spreadsheetId,repository){
