@@ -21,12 +21,9 @@ function bindRegistrationDialogs(root){
  root.querySelectorAll("[data-register-event]").forEach(button=>{
   button.addEventListener("click",async()=>{
    const form=$("#register-form",root);
-   const event=await db.get("events",button.dataset.registerEvent);
-   const weightField=$("#registration-weight-field",root);
    if(!form)return;
    form.reset();
    form.elements.eventId.value=button.dataset.registerEvent;
-   if(weightField)weightField.hidden=event?.type!=="Competição";
    $("#register-dialog",root).showModal();
   });
  });
@@ -53,6 +50,19 @@ function bindRegistrationActions(root,render){
    if(await db.remove("registrations",button.dataset.removeRegistration))await render(root);
   });
  });
+ root.querySelectorAll("[data-edit-registration-weight]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   const registration=await db.get("registrations",button.dataset.editRegistrationWeight);
+   if(!registration)return;
+   const form=$("#registration-weight-form",root);
+   if(!form)return;
+   form.reset();
+   form.elements.registrationId.value=registration.id;
+   form.elements.weightKg.value=registration.weightKg||"";
+   $("#registration-weight-dialog",root).showModal();
+   form.elements.weightKg.focus();
+  });
+ });
 }
 
 async function submitRegistration(form,root,render){
@@ -64,8 +74,19 @@ async function submitRegistration(form,root,render){
   alert("Este aluno já está inscrito neste evento.");
   return;
  }
- await db.put("registrations",{...data,weightKg:data.weightKg||""});
+ await db.put("registrations",{...data,weightKg:""});
  $("#register-dialog",root).close();
+ await render(root);
+}
+
+async function saveRegistrationWeight(form,root,render){
+ const data=Object.fromEntries(new FormData(form));
+ const registration=await db.get("registrations",data.registrationId);
+ if(!registration)throw new Error("Não foi possível encontrar a inscrição.");
+ const parsed=Number(String(data.weightKg).replace(",","."));
+ if(!Number.isFinite(parsed)||parsed<1||parsed>300)throw new Error("Indica um peso válido entre 1 e 300 kg.");
+ await db.put("registrations",{...registration,weightKg:String(parsed)});
+ $("#registration-weight-dialog",root).close();
  await render(root);
 }
 
@@ -83,5 +104,10 @@ export function bindEventHandlers(root,{render}){
   event.preventDefault();
   try{await submitRegistration(event.currentTarget,root,render);}
   catch(error){alert(error?.message||"Não foi possível guardar a inscrição.");}
+ });
+ $("#registration-weight-form",root)?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{await saveRegistrationWeight(event.currentTarget,root,render);}
+  catch(error){alert(error?.message||"Não foi possível guardar o peso.");}
  });
 }
