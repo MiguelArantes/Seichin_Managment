@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {BASE_HEADERS,SHEET_HEADERS} from "../src/integrations/google/schema.js";
 import {serialize,deserialize,modalityRows,MODALITIES,CLASS_TYPES} from "../src/integrations/google/record-codec.js";
 import {validateSheetHeaders} from "../src/integrations/google/schema-validation.js";
+import {KARATE_GRADE_OPTIONS,DAN_GRADE_OPTIONS} from "../src/domain/training-catalog.js";
 
 assert.equal(Object.keys(BASE_HEADERS).length,Object.keys(SHEET_HEADERS).length);
 for(const [sheet,headers] of Object.entries(SHEET_HEADERS)){
@@ -46,4 +47,26 @@ assert.ok(CLASS_TYPES.includes("13+"));
 assert.ok(CLASS_TYPES.includes("Kata"));
 assert.ok(CLASS_TYPES.includes("Kumite"));
 assert.ok(SHEET_HEADERS.CatalogoGraduacoes,"Graduation catalogue sheet must be created");
+
+assert.deepEqual(BASE_HEADERS.Alunos.slice(-2),["numero_associado_jiu_jitsu","turmas_ids"]);
+assert.deepEqual(BASE_HEADERS.Graduacoes.slice(-3),["tipo_graduacao","valor_graduacao","cor_cinto"]);
+assert.deepEqual(CLASS_TYPES.slice(-2),["Kata","Kumite"]);
+assert.deepEqual(MODALITIES,["Karate","Jiu-Jitsu","MMA"]);
+for(const grade of KARATE_GRADE_OPTIONS){
+ const record={id:"grade-"+grade.value,studentId:"student-1",modality:"Karate",rankType:"Kyu",rankValue:grade.value,beltColour:grade.colour,belt:grade.label+" · "+grade.colour,date:"2027-01-02",notes:""};
+ const row=serialize("graduations",record);
+ assert.equal(row.length,BASE_HEADERS.Graduacoes.length,"graduation row width "+grade.value);
+ const restored=deserialize("graduations",[...row,"false","2027-01-02T10:00:00.000Z"]);
+ assert.equal(restored.rankValue,grade.value,"graduation rank round-trip "+grade.value);
+ assert.equal(restored.beltColour,grade.colour,"graduation colour round-trip "+grade.value);
+}
+for(const grade of DAN_GRADE_OPTIONS){
+ const record={id:"dan-"+grade.value,studentId:"student-1",modality:"Karate",rankType:"Dan",rankValue:grade.value,beltColour:grade.colour,belt:grade.label+" · "+grade.colour,date:"2027-01-02",notes:""};
+ const row=serialize("graduations",record);
+ const restored=deserialize("graduations",[...row,"false","2027-01-02T10:00:00.000Z"]);
+ assert.equal(restored.rankType,"Dan");
+ assert.equal(restored.rankValue,grade.value);
+ assert.equal(restored.beltColour,"Preto");
+}
+
 console.log("Fresh Google Sheets schema and semantic codec validation OK:",Object.keys(SHEET_HEADERS).length,"tabs.");
