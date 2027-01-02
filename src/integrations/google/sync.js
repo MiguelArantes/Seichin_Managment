@@ -148,3 +148,23 @@ export async function syncWorkbook(spreadsheetId,repository,{readOnly=false,incr
  }
  return {count:Object.values(remoteByTable).reduce((n,rows)=>n+rows.length,0),url:"https://docs.google.com/spreadsheets/d/"+spreadsheetId+"/edit"};
 }
+
+export async function resolveSyncConflict(repository,conflictId,choice){
+ const conflict=await repository.get("meta",conflictId);
+ if(!conflict||conflict.type!=="sync-conflict")throw new Error("Este conflito já não está disponível.");
+ const {table,recordId,local,remote}=conflict;
+ if(!table||!recordId||!local||!Array.isArray(remote))throw new Error("Os dados do conflito estão incompletos.");
+ if(choice==="local"){
+  await repository.requeuePendingChange(local);
+ }else if(choice==="remote"){
+  if(isDeleted(remote))await repository.applySyncedDelete(table,recordId);
+  else{
+   const record=deserialize(table,remote);
+   if(!record)throw new Error("Não foi possível ler a versão partilhada.");
+   await repository.applySyncedRecord(table,record);
+  }
+  await repository.discardPendingChange(table,recordId);
+ }else throw new Error("Escolhe a versão local ou a versão partilhada.");
+ await repository.deleteLocalMeta(conflictId);
+ return {table,recordId,choice};
+}
