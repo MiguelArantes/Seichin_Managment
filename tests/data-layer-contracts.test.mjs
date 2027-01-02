@@ -154,10 +154,10 @@ test("sync conflict resolution offers local and shared versions and preserves th
  assert.match(sync,/choice==="local"/);
  assert.match(sync,/repository\.requeuePendingChange\(local\)/);
  assert.match(sync,/choice==="remote"/);
- assert.match(sync,/repository\.discardPendingChange\(table,recordId\)/);
+ assert.match(sync,/repository\.applyResolvedRemote\(table,recordId,record,isDeleted\(remote\),local\.changeId\)/);
  assert.match(sync,/repository\.deleteLocalMeta\(conflictId\)/);
  assert.match(core,/export async function requeuePendingChange\(/);
- assert.match(core,/export async function discardPendingChange\(/);
+ assert.match(core,/export async function discardPendingChange\(/);\n assert.match(core,/export async function applyResolvedRemote\(/);\n assert.match(core,/current\.changeId!==expectedChangeId/);
  assert.match(core,/export async function deleteLocalMeta\(/);
  assert.match(management,/data-resolve-sync-conflict="local"/);
  assert.match(management,/data-resolve-sync-conflict="remote"/);
