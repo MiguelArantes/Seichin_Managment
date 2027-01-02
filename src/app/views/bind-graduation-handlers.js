@@ -36,6 +36,16 @@ async function submitGraduationForm(form,root,render){
 }
 
 export function bindGraduationHandlers(root,{render}){
+ const modality=$("#graduation-modality",root);
+ const updateGraduationFields=()=>{
+  const value=modality?.value||"Karate",form=$("#graduation-form",root);
+  $("#karate-graduation-fields",root).hidden=value!=="Karate";
+  $("#jiujitsu-graduation-fields",root).hidden=value!=="Jiu-Jitsu";
+  $("#mma-graduation-fields",root).hidden=value!=="MMA";
+  if(form){form.elements.rankValue.required=value==="Karate";form.elements.beltColour.required=value==="Karate";form.elements.belt.required=value==="Jiu-Jitsu";}
+ };
+ modality?.addEventListener("change",updateGraduationFields);
+ updateGraduationFields();
  $("#print-graduation-alerts",root)?.addEventListener("click",async()=>{
   try{
    await printGraduationAlerts();
