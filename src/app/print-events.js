@@ -68,6 +68,6 @@ export async function printEventRoster(eventId){
  <div class="summary"><span class="summary-label">Inscrições confirmadas</span><span class="summary-count"><strong>${participants.length}</strong> participantes</span></div>
  <table><colgroup><col style="width:8%"><col style="width:37%"><col style="width:12%">${showWeight?'<col style="width:18%">':' '}<col style="width:25%"></colgroup><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class='weight'>Peso</th>":""}<th class="belt">Graduação</th></tr></thead><tbody>${rows}</tbody></table>
  <footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer>
- <script>window.onload=()=>{window.focus();setTimeout(()=>window.print(),150)};<\\/script></body></html>`;
+ <script>window.onload=async function(){const logo=document.querySelector('.logo');try{if(logo?.decode)await logo.decode();else if(logo&&!logo.complete)await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;});}catch(error){console.warn('Não foi possível carregar o logótipo para impressão.',error);}window.focus();window.print();};<\\/script></body></html>`;
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
 }
