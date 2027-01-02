@@ -39,10 +39,15 @@ export function bindGraduationHandlers(root,{render}){
  const modality=$("#graduation-modality",root);
  const updateGraduationFields=()=>{
   const value=modality?.value||"Karate",form=$("#graduation-form",root);
-  $("#karate-graduation-fields",root).hidden=value!=="Karate";
-  $("#jiujitsu-graduation-fields",root).hidden=value!=="Jiu-Jitsu";
-  $("#mma-graduation-fields",root).hidden=value!=="MMA";
-  if(form){form.elements.rankValue.required=value==="Karate";form.elements.beltColour.required=value==="Karate";form.elements.belt.required=value==="Jiu-Jitsu";}
+  const karate=$("#karate-graduation-fields",root),jiujitsu=$("#jiujitsu-graduation-fields",root),mma=$("#mma-graduation-fields",root);
+  if(karate)karate.hidden=value!=="Karate";
+  if(jiujitsu)jiujitsu.hidden=value!=="Jiu-Jitsu";
+  if(mma)mma.hidden=value!=="MMA";
+  if(form){
+   if(form.elements.rankValue)form.elements.rankValue.required=value==="Karate";
+   if(form.elements.beltColour)form.elements.beltColour.required=value==="Karate";
+   if(form.elements.belt)form.elements.belt.required=value==="Jiu-Jitsu";
+  }
  };
  modality?.addEventListener("change",updateGraduationFields);
  updateGraduationFields();
