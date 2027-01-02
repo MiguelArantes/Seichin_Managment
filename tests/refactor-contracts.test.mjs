@@ -115,7 +115,7 @@ test("session restoration and background tasks are managed by dedicated services
   assert.match(background, /export function startBackgroundTasks\(/);
 });
 
-test("Google workbook creation validates the fresh canonical schema", async () => {
+test("Google workbook creation validates the canonical schema and applies declared additive migrations", async () => {
   const [sync, schema, validator] = await Promise.all([
     source("../src/integrations/google/sync.js"),
     source("../src/integrations/google/workbook-schema.js"),
@@ -125,7 +125,9 @@ test("Google workbook creation validates the fresh canonical schema", async () =
   assert.doesNotMatch(sync, /migrateLegacyLog/);
   assert.match(schema, /export async function ensureDataTabs\s*\(/);
   assert.match(schema, /validateSheetHeaders/);
-  assert.doesNotMatch(schema, /insertDimension|legacyStudentHeaders|previousStudentHeaders/);
+  assert.match(schema, /SHEET_HEADER_ADDITIONS/);
+  assert.match(schema, /insertDimension/);
+  assert.match(schema, /Only explicitly declared additive migrations/);
   assert.match(validator, /não corresponde à estrutura esperada/);
 });
 
