@@ -93,6 +93,39 @@ export async function clearPendingChanges(snapshot=[]){
   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });
 }
+export async function discardPendingChange(table,id){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(QUEUE,"readwrite");
+  tx.objectStore(QUEUE).delete(table+":"+id);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+export async function requeuePendingChange(item){
+ if(!item?.table||!item?.recordId)throw new Error("Alteração inválida para sincronização.");
+ const db=await openDatabase();
+ const access=await new Promise((resolve,reject)=>{
+  const tx=db.transaction("meta","readonly"),req=tx.objectStore("meta").get("google");
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+ if(access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura.");
+ const now=new Date().toISOString();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(QUEUE,"readwrite");
+  const change={...item,id:item.table+":"+item.recordId,changeId:uuid(),updatedAt:now};
+  if(change.operation!=="delete"&&change.payload)change.payload={...change.payload,updatedAt:now};
+  tx.objectStore(QUEUE).put(change);
+  tx.oncomplete=()=>{changed();resolve(change);};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+export async function deleteLocalMeta(id){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("meta","readwrite");
+  tx.objectStore("meta").delete(id);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
 export async function applySyncedRecord(table,record){
  const db=await openDatabase();
  return new Promise((resolve,reject)=>{const tx=db.transaction(table,"readwrite");tx.objectStore(table).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
