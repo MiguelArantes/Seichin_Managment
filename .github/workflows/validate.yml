@@ -1,7 +1,7 @@
 name: Validate application
 on:
   push:
-    branches: [main, stable, refactor/architecture-review-2]
+    branches: [main, stable, refactor/architecture-review-2, refactoring/modalities-graduations-groups]
   pull_request:
     branches: [main, stable]
 jobs:
