@@ -8,34 +8,34 @@ export function printDojoRoster(title,subtitle,rows,headers){
  const head=headers.map(h=>"<th>"+esc(h)+"</th>").join("");
  const body=rows.map((values,index)=>"<tr><td class='number'>"+(index+1)+"</td>"+values.map(value=>"<td>"+esc(value??"—")+"</td>").join("")+"</tr>").join("");
  const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Seichin Dojo</title><style>
- @page{size:A4;margin:14mm 13mm 17mm}
+ @page{size:A4 portrait;margin:12mm 12mm 15mm}
  *{box-sizing:border-box}
- html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}
+ html,body{width:100%;max-width:100%;margin:0;padding:0;overflow:visible}
  body{font-family:Arial,Helvetica,sans-serif;color:#24211d;font-size:10pt;background:#fff}
- .masthead{display:flex;align-items:center;gap:15px;width:100%;min-width:0;padding:0 0 13px;border-bottom:3px solid #b49351}
- .logo{display:block;width:72px;height:72px;max-width:72px;object-fit:contain;object-position:center;flex:0 0 72px}
+ .masthead{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:0 0 10px;border-bottom:3px solid #b49351;break-inside:avoid;page-break-inside:avoid}
+ .logo{display:block;width:56px;height:56px;max-width:56px;object-fit:contain;object-position:center;flex:0 0 56px}
  .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
  .brand-copy{min-width:0;flex:1}
  .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
- .event-title{font-family:Georgia,'Times New Roman',serif;font-size:23pt;line-height:1.08;font-weight:700;margin:5px 0 3px;color:#211e19;overflow-wrap:anywhere}
+ .event-title{font-family:Georgia,'Times New Roman',serif;font-size:21pt;line-height:1.08;font-weight:700;margin:4px 0 3px;color:#211e19;overflow-wrap:anywhere;word-break:normal}
  .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.3px;overflow-wrap:anywhere}
- .event-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:15px 0 0;padding:11px 13px;background:#f7f4ed;border-left:3px solid #b49351;font-size:9pt;color:#514a40}
+ .event-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:9px 11px;background:#f7f4ed;border-left:3px solid #b49351;font-size:8.5pt;color:#514a40;max-width:100%;break-inside:avoid;page-break-inside:avoid}
  .event-meta strong{color:#28231c;font-weight:700}
- .summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 8px;min-width:0}
+ .summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 7px;min-width:0;max-width:100%}
  .summary-label{font-size:8pt;text-transform:uppercase;letter-spacing:1.2px;color:#81796c;font-weight:700}
  .summary-count{font-size:10pt;color:#3b352c;white-space:nowrap}
  .summary-count strong{font-size:16pt;color:#9a793b;margin-right:4px}
  table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
  thead{display:table-header-group}
  tr{break-inside:avoid;page-break-inside:avoid}
- th{background:#29251f;color:#f8f5ee;padding:9px 7px;text-align:left;font-size:7.5pt;letter-spacing:.7px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere}
- td{padding:8px 7px;border-bottom:1px solid #e8e3d9;font-size:9pt;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
+ th{background:#29251f;color:#f8f5ee;padding:7px 6px;text-align:left;font-size:7pt;letter-spacing:.35px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere;word-break:normal}
+ td{padding:7px 6px;border-bottom:1px solid #e8e3d9;font-size:8.5pt;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
  tbody tr:nth-child(even){background:#faf9f6}
  .number{width:8%;text-align:center;color:#8b754c}
  th.number{text-align:center}
- .closing{margin-top:22px;padding-top:9px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:10px}
+ .closing{margin-top:16px;padding-top:8px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:7.5pt;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 10px;max-width:100%}.closing span:first-child{flex:1 1 58%}.closing span:last-child{flex:0 1 auto;text-align:right}
  @page{@bottom-right{content:'SEICHIN DOJO  ·  ' counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
- @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ @media print{html,body{width:100%;max-width:100%;overflow:visible}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body><header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div class="brand-copy"><p class="brand">SEICHIN DOJO</p><div class="document-label">Documento de gestão</div><h1 class="event-title">${esc(title)}</h1><div class="subtitle">${esc(subtitle)}</div></div></header><section class="event-meta"><span><strong>Data de emissão:</strong> ${datePT(today())}</span><span><strong>Tipo:</strong> Lista de gestão</span></section><div class="summary"><span class="summary-label">Registos apresentados</span><span class="summary-count"><strong>${rows.length}</strong> registos</span></div><table><colgroup><col style="width:8%">${headers.map(()=>"<col>").join("")}</colgroup><thead><tr><th class="number">N.º</th>${head}</tr></thead><tbody>${body}</tbody></table><footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer><script>window.onload=async function(){const logo=document.querySelector('.logo');try{if(logo?.decode)await logo.decode();else if(logo&&!logo.complete)await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;});}catch(error){console.warn('Não foi possível carregar o logótipo para impressão.',error);}window.focus();window.print();};<\\/script></body></html>`;
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
 }
