@@ -75,7 +75,8 @@ test("credit consumption updates all affected debts and remaining credit atomica
 
 test("Google sync detects equal-timestamp conflicts and verifies each write", async()=>{
  const sync=await source("../src/integrations/google/sync.js");
- assert.match(sync,/if\(remoteStamp>stamp\)return false/);
+ assert.match(sync,/if\(remoteStamp>stamp\)/);
+ assert.match(sync,/A versão partilhada é mais recente e contém dados diferentes/);
  assert.match(sync,/remoteStamp===stamp/);
  assert.match(sync,/Conflito de sincronização/);
  assert.match(sync,/const verified=await readSheet\(spreadsheetId,name\)/);
