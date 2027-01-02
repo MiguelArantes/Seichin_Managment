@@ -17,7 +17,7 @@ const cases={
  attendance:{id:"att-1",studentId:"student-1",modality:"Karate",group:"9–12",date:"2026-12-31",scheduleId:"turma-1"},
  events:{id:"event-1",name:"Estágio",type:"stage",modality:"Karate",date:"2026-12-31",location:"Porto",notes:"evento"},
  registrations:{id:"reg-1",eventId:"event-1",studentId:"student-1",present:true,weightKg:42},
- graduations:{id:"grad-1",studentId:"student-1",modality:"Jiu-Jitsu",catalogueGraduationId:"belt-1",belt:"Amarela",date:"2026-12-31",notes:"graduação"},
+ graduations:{id:"grad-1",studentId:"student-1",modality:"Karate",catalogueGraduationId:"kyu-1",belt:"6.º Kyu · Verde",date:"2026-12-31",notes:"graduação",rankType:"Kyu",rankValue:"6.º",beltColour:"Verde"},
  debts:{id:"debt-1",studentId:"student-1",kind:"monthly",period:"2026-12",amount:35,paid:10,status:"partial",createdAt:"2026-12-01"},
  payments:{id:"payment-1",studentId:"student-1",kind:"monthly",period:"2026-12",amount:10,note:"pagamento",date:"2026-12-31",method:"MB Way",invoiceIssued:true,invoiceNumber:"FT-1"},
  schedules:{id:"turma-1",day:"Segunda-feira",time:"18:00",modality:"Karate",group:"9–12",name:"Infantis",teacher:"Sensei"},
@@ -36,8 +36,11 @@ for(const [table,record] of Object.entries(cases)){
 assert.deepEqual(BASE_HEADERS.Alunos,["id","nome","nascimento","estado","telefone1","telefone2","email1","email2","mensalidade","anuidade","notas","criado_em","atualizado_em","modalidades","numero_associado","numero_federacao_karate","numero_federacao_jiu_jitsu","data_inscricao","numero_associado_karate","numero_associado_jiu_jitsu","turmas_ids"]);
 assert.deepEqual(BASE_HEADERS.Pagamentos,["id","aluno_id","tipo","periodo","valor","nota","data","metodo","fatura_emitida","numero_fatura"]);
 assert.deepEqual(BASE_HEADERS.Presencas,["id","aluno_id","modalidade_id","tipo_aula_id","data","horario_id"]);
+assert.deepEqual(BASE_HEADERS.Graduacoes.slice(-3),["tipo_graduacao","valor_graduacao","cor_cinto"]);
 assert.equal(modalityRows([{id:"student-1",modalities:["Karate"],updatedAt:"2026-12-31"}])[0].length,SHEET_HEADERS.AlunoModalidade.length);
-assert.deepEqual(MODALITIES,["Karate","Jiu-Jitsu","Defesa Pessoal"]);
+assert.deepEqual(MODALITIES,["Karate","Jiu-Jitsu","MMA"]);
 assert.ok(CLASS_TYPES.includes("13+"));
+assert.ok(CLASS_TYPES.includes("Kata"));
+assert.ok(CLASS_TYPES.includes("Kumite"));
 assert.ok(SHEET_HEADERS.CatalogoGraduacoes,"Graduation catalogue sheet must be created");
 console.log("Fresh Google Sheets schema and semantic codec validation OK:",Object.keys(SHEET_HEADERS).length,"tabs.");
