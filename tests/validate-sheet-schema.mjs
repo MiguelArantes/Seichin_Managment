@@ -38,6 +38,9 @@ assert.deepEqual(BASE_HEADERS.Pagamentos,["id","aluno_id","tipo","periodo","valo
 assert.deepEqual(BASE_HEADERS.Presencas,["id","aluno_id","modalidade_id","tipo_aula_id","data","horario_id"]);
 assert.deepEqual(BASE_HEADERS.Graduacoes.slice(-3),["tipo_graduacao","valor_graduacao","cor_cinto"]);
 assert.equal(modalityRows([{id:"student-1",modalities:["Karate"],updatedAt:"2026-12-31"}])[0].length,SHEET_HEADERS.AlunoModalidade.length);
+assert.equal(serialize("graduations",{id:"g",studentId:"s",modality:"Karate",rankType:"Dan",rankValue:"2",beltColour:"Preto",belt:"2º Dan · Preto",date:"2027-01-02",notes:""})[7],"Dan");
+assert.equal(deserialize("attendance",["a","s","mod-defesa-pessoal","tipo-kata","2027-01-02",""] ).modality,"MMA");
+assert.equal(deserialize("attendance",["a","s","mod-karate","tipo-kata","2027-01-02",""] ).group,"Kata");
 assert.deepEqual(MODALITIES,["Karate","Jiu-Jitsu","MMA"]);
 assert.ok(CLASS_TYPES.includes("13+"));
 assert.ok(CLASS_TYPES.includes("Kata"));
