@@ -26,7 +26,7 @@ export function bindGraduationHandlers(root,{render}){
  const updateSuggestedColour=()=>{
   if(!rankType||!rankValue||!beltColour)return;
   const suggested=karateSuggestedColour(rankType.value,rankValue.value);
-  const choices=rankType.value==="Dan"?["Preto"]:suggested==="Azul ou Castanho"?["Azul","Castanho"]:suggested==="Azul / Castanho"?["Azul / Castanho"]:suggested.split(" / ");
+  const choices=rankType.value==="Dan"?["Preto"]:suggested.split(" / ");
   beltColour.innerHTML=choices.map(colour=>"<option value=\""+colour+"\">"+colour+"</option>").join("");
  };
  const updateGraduationFields=()=>{
