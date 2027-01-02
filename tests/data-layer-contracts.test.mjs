@@ -82,3 +82,41 @@ test("Google sync detects equal-timestamp conflicts and verifies each write", as
  assert.match(sync,/matches\.length!==1/);
  assert.match(sync,/A alteração local continua pendente/);
 });
+
+
+test("payment allocation applies only the requested debt and preserves any remainder", async()=>{
+ const {allocatePayment}=await import("../src/domain/financial-rules.js");
+ const debts=[
+  {id:"old",studentId:"s1",kind:"monthly",period:"2026-11",amount:40,paid:10,status:"partial"},
+  {id:"current",studentId:"s1",kind:"monthly",period:"2026-12",amount:50,paid:0,status:"open"},
+  {id:"other-student",studentId:"s2",kind:"monthly",period:"2026-12",amount:30,paid:0,status:"open"}
+ ];
+ const result=allocatePayment(debts,{studentId:"s1",kind:"monthly",period:"2026-12",amount:60,todayKey:"2026-12-20"});
+ assert.deepEqual(result.updatedDebts.map(row=>[row.id,row.paid,row.status]),[["current",50,"paid"]]);
+ assert.equal(result.remaining,10);
+ assert.equal(debts[1].paid,0,"allocation must not mutate source records");
+});
+
+test("credit allocation does not consume future debts or another student's debt", async()=>{
+ const {allocatePayment}=await import("../src/domain/financial-rules.js");
+ const debts=[
+  {id:"due",studentId:"s1",kind:"monthly",period:"2026-11",amount:20,paid:0,status:"open"},
+  {id:"future",studentId:"s1",kind:"monthly",period:"2027-01",amount:30,paid:0,status:"open"},
+  {id:"other",studentId:"s2",kind:"annual",period:"2026",amount:40,paid:0,status:"open"}
+ ];
+ const result=allocatePayment(debts,{studentId:"s1",kind:"credit",amount:35,todayKey:"2026-12-20"});
+ assert.deepEqual(result.updatedDebts.map(row=>[row.id,row.paid]),[["due",20]]);
+ assert.equal(result.remaining,15);
+});
+
+test("payment allocation skips settled debts and caps applied amounts", async()=>{
+ const {allocatePayment}=await import("../src/domain/financial-rules.js");
+ const debts=[
+  {id:"settled",studentId:"s1",kind:"monthly",period:"2026-10",amount:25,paid:25,status:"paid"},
+  {id:"annulled",studentId:"s1",kind:"monthly",period:"2026-11",amount:25,paid:0,status:"annulled"},
+  {id:"open",studentId:"s1",kind:"monthly",period:"2026-12",amount:25,paid:5,status:"partial"}
+ ];
+ const result=allocatePayment(debts,{studentId:"s1",kind:"monthly",amount:40,todayKey:"2026-12-20"});
+ assert.deepEqual(result.updatedDebts.map(row=>[row.id,row.paid,row.status]),[["open",25,"paid"]]);
+ assert.equal(result.remaining,20);
+});
