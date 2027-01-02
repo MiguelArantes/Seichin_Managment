@@ -22,7 +22,10 @@ async function writeRecord(spreadsheetId,table,item){
  const row=[...base,...Array(Math.max(0,headers.length-2-base.length)).fill(""),item.operation==="delete"?"true":"false",stamp];
  if(index>=0){
   const line=index+1,end=col(headers.length),remote=rows.values[index]||[],remoteStamp=remote.at(-1)||"";
-  if(remoteStamp>stamp)return false;
+  if(remoteStamp>stamp){
+   if(JSON.stringify(remote.slice(0,headers.length-1))===JSON.stringify(row.slice(0,headers.length-1)))return false;
+   throw new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). A versão partilhada é mais recente e contém dados diferentes. Os dados locais foram mantidos para revisão.");
+  }
   if(remoteStamp===stamp){
    if(JSON.stringify(remote.slice(0,headers.length))===JSON.stringify(row))return false;
    throw new Error("Conflito de sincronização em "+name+" ("+item.recordId+"). Existem alterações diferentes com a mesma data. Os dados locais foram mantidos para revisão.");
