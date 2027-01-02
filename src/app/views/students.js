@@ -1,8 +1,9 @@
 import * as db from "../../data/repository.js";
 import {MODALITIES} from "../../domain/dojo.js";
+import {normalizeModalityLabel} from "../../domain/training-catalog.js";
 import {escapeHtml as esc} from "../utils.js";
 
-export function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
+export function studentRow(s){return `<article class="list-row" data-name="${esc(s.name.toLowerCase())}" data-status="${s.status==="inactive"?"inactive":"active"}" data-modalities="${esc((s.modalities||[]).map(normalizeModalityLabel).join("|"))}"><div><strong>${esc(s.name)}</strong><small>${(s.modalities||[]).map(normalizeModalityLabel).map(esc).join(" · ")||"Sem modalidade"} · ${s.status==="inactive"?"Inativo":"Ativo"}</small></div><div class="row-actions"><button class="text-btn" data-view-student="${s.id}">Ficha</button><button class="text-btn" data-edit-student="${s.id}">Editar</button><button class="text-btn danger" data-delete-student="${s.id}">×</button></div></article>`;}
 
 export async function studentsView(){
  const students=(await db.all("students").then(rows=>rows.filter(s=>s.status!=="deleted"))).filter(s=>s.status!=="deleted");
