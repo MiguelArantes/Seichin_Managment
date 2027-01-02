@@ -16,7 +16,7 @@ export async function dashboardData(){
 
 export async function graduationAlerts(now=new Date()){
  const [students,graduations]=await Promise.all([all("students"),all("graduations")]);
- return students.filter(student=>student.status!=="inactive"&&student.status!=="deleted").flatMap(student=>(student.modalities||[]).filter(modality=>GRADUATION_SYSTEMS[modality]?.rankTypes?.length).map(modality=>{
+ return students.filter(student=>student.status!=="inactive"&&student.status!=="deleted").flatMap(student=>(student.modalities||[]).filter(modality=>GRADUATION_SYSTEMS[modality==="Defesa Pessoal"?"MMA":modality]?.rankTypes?.length && modality!=="Defesa Pessoal").map(modality=>{
   const latest=graduations.filter(row=>row.studentId===student.id&&row.modality===modality).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const base=latest?.date||student.enrollmentDate||student.joinDate||student.createdAt?.slice(0,10);
   if(!base)return null;
