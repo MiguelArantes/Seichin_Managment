@@ -7,7 +7,9 @@ export async function recordGraduation(data){
  if(data.modality==="Karate"){
   if(!["Kyu","Dan"].includes(data.rankType)||!String(data.rankValue||"").trim())throw new Error("Indica o Kyu ou Dan.");
   if(!String(data.beltColour||"").trim())throw new Error("Indica a cor do cinto correspondente.");
-  data.belt=String(data.rankValue).trim()+" "+data.rankType+" · "+String(data.beltColour).trim();
+  const rankValue=String(data.rankValue).trim();
+  const rankLabel=/^\\d+$/.test(rankValue)?rankValue+"º":rankValue;
+  data.belt=rankLabel+" "+data.rankType+" · "+String(data.beltColour).trim();
  }else if(data.modality==="Jiu-Jitsu"){
   if(!String(data.belt||"").trim())throw new Error("Indica a graduação/cinto de Jiu-Jitsu.");
   data.rankType="Belt";
