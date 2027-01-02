@@ -9,6 +9,8 @@ function openScheduleEditor(button,root){
  return rowPromise.then(row=>{
   const form=$("#schedule-form",root);
   if(!row||!form)return;
+  form.elements.modality.value=row.modality;
+  form.elements.modality.dispatchEvent(new Event("change"));
   for(const [key,value] of Object.entries(row)){
    if(form.elements[key])form.elements[key].value=value;
   }
