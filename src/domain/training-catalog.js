@@ -17,7 +17,7 @@ export function normalizeModalityLabel(value){
 export function graduationLabel(row){
  if(row?.rankType==="Kyu"||row?.rankType==="Dan"){
   let value=String(row.rankValue||row.rankNumber||"").trim();
-  if(/^\\d+$/.test(value))value+="º";
+  if(/^[0-9]+$/.test(value))value+="º";
   return value?value+" "+row.rankType:row.rankType;
  }
  return String(row?.belt||row?.displayLabel||"").trim();
