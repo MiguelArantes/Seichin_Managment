@@ -39,7 +39,7 @@ export async function printEventRoster(eventId){
  .brand-copy{min-width:0;flex:1}
  .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
  .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
- .event-title{font-family:Georgia,"Times New Roman",serif;font-size:21pt;line-height:1.08;font-weight:700;margin:4px 0 3px;color:#211e19;overflow-wrap:anywhere;word-break:normal}
+ .event-title{font-family:Georgia,"Times New Roman",serif;font-size:21pt;line-height:1.08;font-weight:700;margin:4px 0 3px;color:#211e19;overflow-wrap:break-word;word-break:normal;hyphens:none}
  .subtitle{font-size:9pt;color:#6d665c;letter-spacing:.3px}
  .event-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:9px 11px;background:#f7f4ed;border-left:3px solid #b49351;font-size:8.5pt;color:#514a40;max-width:100%;break-inside:avoid;page-break-inside:avoid}
  .event-meta strong{color:#28231c;font-weight:700}
@@ -51,22 +51,22 @@ export async function printEventRoster(eventId){
  thead{display:table-header-group}
  tr{break-inside:avoid;page-break-inside:avoid}
  th{background:#29251f;color:#f8f5ee;padding:7px 6px;text-align:left;font-size:7pt;letter-spacing:.35px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere;word-break:normal}
- td{padding:7px 6px;border-bottom:1px solid #e8e3d9;font-size:8.5pt;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
+ td{padding:7px 6px;border-bottom:1px solid #e8e3d9;font-size:8.5pt;vertical-align:middle;overflow-wrap:break-word;word-break:normal;hyphens:none}
  tbody tr:nth-child(even){background:#faf9f6}
  .number{width:9%;text-align:center;color:#8b754c;white-space:nowrap}
- .participant-name{width:36%;font-weight:600}
+ .participant-name{width:32%;font-weight:600}
  .age{width:13%;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
  .weight{width:17%;text-align:center;white-space:nowrap}
- .belt{width:25%}
+ .belt{width:31%}
  th.number,th.age,th.weight{text-align:center}
  .closing{margin-top:16px;padding-top:8px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:7.5pt;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 10px;max-width:100%}.closing span:first-child{flex:1 1 58%}.closing span:last-child{flex:0 1 auto;text-align:right}
  @page{@bottom-right{content:"SEICHIN DOJO  ·  " counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
- @media screen{html{background:#e9e6df;min-height:100%}body{display:block;width:calc(100% - 24px);max-width:210mm;min-height:0;margin:12px auto;padding:16px;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.12);overflow-wrap:anywhere}.masthead,.event-meta,.summary,table,.closing{width:100%;max-width:100%;min-width:0}.masthead{gap:10px;align-items:center}.logo{width:60px;height:auto;max-width:60px;max-height:60px;flex:0 0 auto;object-fit:contain;object-position:center;overflow:visible;clip-path:none}.summary{flex-wrap:wrap}.summary-label{min-width:0;overflow-wrap:anywhere}.event-meta span{min-width:0;overflow-wrap:anywhere}} @media print{html,body{width:100%;max-width:100%;overflow:visible}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ @media screen{html{background:#e9e6df;min-height:100%;width:100%}body{display:block;width:100%;max-width:none;min-height:100vh;margin:0;padding:16px;background:#fff;box-shadow:none;overflow-wrap:break-word}.masthead,.event-meta,.summary,table,.closing{width:100%;max-width:100%;min-width:0}.masthead{gap:10px;align-items:center}.logo{width:64px;height:auto;max-width:64px;max-height:none;flex:0 0 64px;object-fit:contain;object-position:center;overflow:visible;clip-path:none}.summary{flex-wrap:wrap}.summary-label{min-width:0;overflow-wrap:anywhere}.event-meta span{min-width:0;overflow-wrap:anywhere}} @media print{html,body{width:100%;max-width:100%;overflow:visible}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>
  <header class="masthead"><img class="logo" src="${esc(logoUrl)}" alt="Símbolo Seichin Dojo"><div class="brand-copy"><p class="brand">SEICHIN DOJO</p><div class="document-label">Lista oficial de participantes</div><h1 class="event-title">${eventName}</h1><div class="subtitle">Relação de atletas inscritos</div></div></header>
  <section class="event-meta"><span><strong>Data:</strong> ${datePT(event.date)}</span>${event.type?`<span><strong>Tipo:</strong> ${esc(event.type)}</span>`:""}${event.location?`<span><strong>Local:</strong> ${esc(event.location)}</span>`:""}${event.modality?`<span><strong>Modalidade:</strong> ${esc(event.modality)}</span>`:""}</section>
  <div class="summary"><span class="summary-label">Inscrições confirmadas</span><span class="summary-count"><strong>${participants.length}</strong> participantes</span></div>
- <table><colgroup><col style="width:9%"><col style="width:36%"><col style="width:13%">${showWeight?'<col style="width:17%">':''}<col style="width:25%"></colgroup><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class='weight'>Peso</th>":""}<th class="belt">Graduação</th></tr></thead><tbody>${rows}</tbody></table>
+ <table><colgroup><col style="width:8%"><col style="width:32%"><col style="width:10%">${showWeight?'<col style="width:16%">':''}<col style="width:${showWeight?34:50}%"></colgroup><thead><tr><th class="number">N.º</th><th>Nome do participante</th><th class="age">Idade</th>${showWeight?"<th class='weight'>Peso</th>":""}<th class="belt">Graduação</th></tr></thead><tbody>${rows}</tbody></table>
  <footer class="closing"><span>Seichin Dojo · Documento de apoio à organização</span><span>Emitido em ${datePT(today())}</span></footer>
  <script>window.onload=async function(){const logo=document.querySelector('.logo');try{if(logo?.decode)await logo.decode();else if(logo&&!logo.complete)await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;});}catch(error){console.warn('Não foi possível carregar o logótipo para impressão.',error);}window.focus();window.print();};<\\/script></body></html>`;
  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
