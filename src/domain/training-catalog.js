@@ -1,65 +1,23 @@
-
-/**
- * Training taxonomy kept separate from student age bands.
- * Group IDs are stable persistence values; labels are presentation values.
- */
 export const ACTIVE_MODALITIES = Object.freeze(["Karate","Jiu-Jitsu","MMA"]);
-
-export const LEGACY_MODALITY_LABELS = Object.freeze({
- "Defesa Pessoal": "MMA"
+export const LEGACY_MODALITY_LABELS = Object.freeze({"Defesa Pessoal":"MMA"});
+export const KARATE_GROUPS = Object.freeze(["Kata","Kumite"]);
+export const AGE_TRAINING_GROUPS = Object.freeze(["3–5","6–8","9–12","13–17","18+","13+","Todos"]);
+export const GRADUATION_SYSTEMS = Object.freeze({
+ Karate:Object.freeze({rankTypes:["Kyu","Dan"],supportsIntermediateRanks:true,requiresBeltColour:true}),
+ "Jiu-Jitsu":Object.freeze({rankTypes:["Belt"],supportsStripes:true,requiresBeltColour:true}),
+ MMA:Object.freeze({rankTypes:[],requiresBeltColour:false})
 });
-
-const DEFAULT_AGE_GROUPS = ["3–5","6–9","9–12","13–17","18+"];
-
-const ageGroups = DEFAULT_AGE_GROUPS
- .map((label,index) => Object.freeze({
-  id: "age-"+String(index+1),
-  label,
-  kind: "age",
-  modalities: ACTIVE_MODALITIES
- }));
-
-export const TRAINING_GROUPS = Object.freeze([
- ...ageGroups,
- Object.freeze({id:"karate-kumite",label:"Kumite",kind:"discipline",modalities:["Karate"]}),
- Object.freeze({id:"karate-kata",label:"Kata",kind:"discipline",modalities:["Karate"]})
-]);
-
-export function trainingGroupsForModality(modality) {
- return TRAINING_GROUPS.filter(group => group.modalities.includes(modality));
+export function trainingGroupsForModality(modality){
+ return modality==="Karate"?[...AGE_TRAINING_GROUPS,...KARATE_GROUPS]:[...AGE_TRAINING_GROUPS];
 }
-
-export function normalizeModalityLabel(value) {
+export function normalizeModalityLabel(value){
  const label=String(value||"").trim();
  return LEGACY_MODALITY_LABELS[label]||label;
 }
-
-/**
- * Graduation systems describe the rank, while belt/colour is a derived
- * presentation attribute. Colour mappings must come from the dojo's
- * validated graduation catalogue; this module deliberately invents none.
- */
-export const GRADUATION_SYSTEMS = Object.freeze({
- Karate: Object.freeze({
-  rankTypes: Object.freeze(["Kyu","Dan"]),
-  requiresBeltColour: true,
-  supportsIntermediateRanks: true
- }),
- "Jiu-Jitsu": Object.freeze({
-  rankTypes: Object.freeze(["Belt"]),
-  requiresBeltColour: true,
-  supportsStripes: true
- }),
- MMA: Object.freeze({
-  rankTypes: Object.freeze([]),
-  requiresBeltColour: false
- })
-});
-
-export function graduationLabel(graduation) {
- if(!graduation)return "";
- const type=String(graduation.rankType||"").trim();
- const number=String(graduation.rankNumber??"").trim();
- if(type==="Kyu"||type==="Dan")return number?number+"º "+type:type;
- return String(graduation.displayLabel||graduation.belt||"").trim();
+export function graduationLabel(row){
+ if(row?.rankType==="Kyu"||row?.rankType==="Dan"){
+  const value=String(row.rankValue||row.rankNumber||"").trim();
+  return value?value+" "+row.rankType:row.rankType;
+ }
+ return String(row?.belt||row?.displayLabel||"").trim();
 }
