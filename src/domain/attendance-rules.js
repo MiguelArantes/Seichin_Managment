@@ -1,8 +1,9 @@
-export function attendanceRoster(students,modality,scheduleId=""){
+export function attendanceRoster(students,modality,scheduleId="",schedules=[],group=""){
  const matchesModality=student=>(student.modalities||[]).some(value=>(value==="Defesa Pessoal"?"MMA":value)===modality);
  const active=students.filter(student=>student.status!=="inactive"&&student.status!=="deleted");
- const regular=active.filter(student=>scheduleId?(student.classIds||[]).includes(scheduleId):matchesModality(student)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
- const other=scheduleId?[]:active.filter(student=>!regular.some(row=>row.id===student.id)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
+ const groupScheduleIds=new Set(schedules.filter(row=>row.modality===modality&&row.group===group).map(row=>row.id));
+ const regular=active.filter(student=>scheduleId?(student.classIds||[]).includes(scheduleId):groupScheduleIds.size?(student.classIds||[]).some(id=>groupScheduleIds.has(id)):matchesModality(student)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
+ const other=scheduleId?[]:active.filter(student=>matchesModality(student)&&!regular.some(row=>row.id===student.id)).sort((a,b)=>a.name.localeCompare(b.name,"pt-PT"));
  return {regular,other};
 }
 
