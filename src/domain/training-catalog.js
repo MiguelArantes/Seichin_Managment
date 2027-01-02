@@ -13,7 +13,7 @@ export const IOGKF_KYU_PROGRESS = Object.freeze([
  {value:"6",label:"6.º Kyu",colour:"Verde"},
  {value:"5",label:"5.º Kyu",colour:"Verde"},
  {value:"4",label:"4.º Kyu",colour:"Vermelho"},
- {value:"3",label:"3.º Kyu",colour:"Vermelho"},
+ {value:"3",label:"3.º Kyu",colour:"Castanho"},
  {value:"2",label:"2.º Kyu",colour:"Castanho"},
  {value:"1",label:"1.º Kyu",colour:"Castanho"}
 ]);
