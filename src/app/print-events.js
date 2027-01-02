@@ -34,8 +34,8 @@ export async function printEventRoster(eventId){
  *{box-sizing:border-box}
  html,body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden}
  body{font-family:Arial,Helvetica,sans-serif;color:#24211d;font-size:10pt;background:#fff}
- .masthead{display:flex;align-items:center;gap:15px;width:100%;min-width:0;padding:0 0 13px;border-bottom:3px solid #b49351}
- .logo{display:block;width:72px;height:72px;max-width:72px;object-fit:contain;object-position:center;flex:0 0 72px}
+ .masthead{display:flex;align-items:center;gap:15px;width:100%;min-width:0;min-height:88px;padding:4px 0 13px;border-bottom:3px solid #b49351}
+ .logo{display:block;width:84px;height:84px;max-width:84px;object-fit:contain;object-position:center;flex:0 0 84px;overflow:visible}
  .brand-copy{min-width:0;flex:1}
  .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
  .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
@@ -53,13 +53,13 @@ export async function printEventRoster(eventId){
  th{background:#29251f;color:#f8f5ee;padding:9px 7px;text-align:left;font-size:7.5pt;letter-spacing:.7px;text-transform:uppercase;font-weight:700;overflow-wrap:anywhere}
  td{padding:8px 7px;border-bottom:1px solid #e8e3d9;font-size:9pt;vertical-align:middle;overflow-wrap:anywhere}
  tbody tr:nth-child(even){background:#faf9f6}
- .number{width:8%;text-align:center;color:#8b754c}
- .participant-name{width:37%;font-weight:600}
- .age{width:12%;text-align:center;font-variant-numeric:tabular-nums}
- .weight{width:18%;text-align:center}
+ .number{width:9%;text-align:center;color:#8b754c;white-space:nowrap}
+ .participant-name{width:36%;font-weight:600}
+ .age{width:13%;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .weight{width:17%;text-align:center;white-space:nowrap}
  .belt{width:25%}
  th.number,th.age,th.weight{text-align:center}
- .closing{margin-top:22px;padding-top:9px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;justify-content:space-between;gap:10px}
+ .closing{margin-top:22px;padding-top:9px;border-top:1px solid #d8cfbd;color:#8b8377;font-size:8pt;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}.closing span:first-child{flex:1 1 58%}.closing span:last-child{flex:0 1 auto;text-align:right}
  @page{@bottom-right{content:"SEICHIN DOJO  ·  " counter(page);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#8b8377}}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.event-meta,th,tbody tr:nth-child(even){-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>
