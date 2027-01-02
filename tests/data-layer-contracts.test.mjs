@@ -133,3 +133,13 @@ test("payment retries reuse a stable id and return an existing payment without r
  assert.match(handler,/form\.dataset\.pendingPaymentId \|\|= db\.uuid\(\)/);
  assert.match(handler,/paymentId:form\.dataset\.pendingPaymentId/);
 });
+
+
+test("sync conflicts retain local and remote snapshots in local metadata",async()=>{
+ const sync=await source("../src/integrations/google/sync.js");
+ assert.match(sync,/error\.code="SYNC_CONFLICT"/);
+ assert.match(sync,/details=\{table,recordId:item\.recordId,local:item,remote\}/);
+ assert.match(sync,/id:"sync-conflict:"\+details\.table\+":"\+details\.recordId/);
+ assert.match(sync,/type:"sync-conflict"/);
+ assert.match(sync,/await repository\.put\("meta"/);
+});
