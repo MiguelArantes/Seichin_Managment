@@ -60,9 +60,12 @@ export async function createAnnualDebts(year=new Date().getFullYear()+1){
  return created;
 }
 
-export async function applyPayment({studentId,kind,period,amount,note="",date=new Date().toISOString().slice(0,10),method="",invoiceIssued=false,invoiceNumber=""}){
+export async function applyPayment({paymentId,studentId,kind,period,amount,note="",date=new Date().toISOString().slice(0,10),method="",invoiceIssued=false,invoiceNumber=""}){
  amount=Number(amount);
  if(!studentId||!Number.isFinite(amount)||amount<=0)throw new Error("Indica um aluno e um valor válido.");
+ const id=paymentId||crypto.randomUUID();
+ const previous=await get("payments",id);
+ if(previous)return previous;
  if(!isValidISODate(date))throw new Error("Indica uma data de pagamento válida.");
  if(!isValidDebtPeriod(kind,period)){
   if(kind==="monthly")throw new Error("A mensalidade exige mês e ano no formato AAAA-MM.");
@@ -80,7 +83,7 @@ export async function applyPayment({studentId,kind,period,amount,note="",date=ne
    }
   }
  }
- const payment={studentId,kind,period,amount,note,date,method,invoiceIssued:invoiceIssued===true||invoiceIssued==="true",invoiceNumber:String(invoiceNumber||"").trim()};
+ const payment={id,studentId,kind,period,amount,note,date,method,invoiceIssued:invoiceIssued===true||invoiceIssued==="true",invoiceNumber:String(invoiceNumber||"").trim()};
  writes.push({table:"payments",value:payment});
  const todayKey=new Date().toISOString().slice(0,10);
  const allocation=allocatePayment(debts,{studentId,kind,period,amount,todayKey});
