@@ -58,3 +58,27 @@ test("putMany writes records and sync queue entries in one IndexedDB transaction
  assert.match(core,/tx\.oncomplete=\(\)=>\{changed\(\);resolve\(records\.map/);
  assert.match(facade,/putMany/);
 });
+
+test("finance debt IDs are deterministic across devices and periods", async()=>{
+ const finance=await source("../src/domain/finance-service.js");
+ assert.match(finance,/const debtId=\(studentId,kind,period\)=>"debt:"/);
+ assert.match(finance,/id:debtId\(student\.id,"monthly",period\)/);
+ assert.match(finance,/id:debtId\(student\.id,"annual",period\)/);
+ assert.match(finance,/id:debtId\(studentId,kind,period\)/);
+});
+
+test("credit consumption updates all affected debts and remaining credit atomically", async()=>{
+ const finance=await source("../src/domain/finance-service.js");
+ assert.match(finance,/await putMany\(\[\.\.\.allocation\.updatedDebts\.map/);
+ assert.doesNotMatch(finance,/for\(const debt of allocation\.updatedDebts\)await put\("debts",debt\)/);
+});
+
+test("Google sync detects equal-timestamp conflicts and verifies each write", async()=>{
+ const sync=await source("../src/integrations/google/sync.js");
+ assert.match(sync,/if\(remoteStamp>stamp\)return false/);
+ assert.match(sync,/remoteStamp===stamp/);
+ assert.match(sync,/Conflito de sincronização/);
+ assert.match(sync,/const verified=await readSheet\(spreadsheetId,name\)/);
+ assert.match(sync,/matches\.length!==1/);
+ assert.match(sync,/A alteração local continua pendente/);
+});
