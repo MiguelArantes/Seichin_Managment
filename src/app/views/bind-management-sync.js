@@ -23,7 +23,8 @@ export function bindManagementSync(root,api){
    }
   });
  });
-\n $("#sync-now",root)?.addEventListener("click",async event=>{
+
+ $("#sync-now",root)?.addEventListener("click",async event=>{
   const button=event.currentTarget,status=$("#sync-status",root);
   if(!navigator.onLine){if(status)status.textContent="Sem ligação à internet. Liga-te para sincronizar os dados.";return;}
   try{
