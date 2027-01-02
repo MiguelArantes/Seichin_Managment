@@ -36,7 +36,6 @@ async function writeRecord(spreadsheetId,table,item){
  if(matches.length!==1||JSON.stringify(matches[0].slice(0,headers.length))!==JSON.stringify(row)){
   throw new Error("Não foi possível confirmar a gravação de "+name+" ("+item.recordId+"). A alteração local continua pendente; sincroniza novamente depois de verificar os dados.");
  }
- }
 }
 async function seedInitial(spreadsheetId,repository){
  const students=await repository.all("students");
