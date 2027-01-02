@@ -18,7 +18,7 @@ test("Kata and Kumite are Karate-only training groups, not age bands",()=>{
   assert.deepEqual(group.modalities,["Karate"]);
   assert.equal(trainingGroupsForModality("MMA").some(item=>item.label===label),false);
  }
- assert.deepEqual(TRAINING_GROUPS.filter(group=>group.kind==="age").map(group=>group.label),["3–5","6–9","9–12","13–17","18+"]);
+ assert.deepEqual(TRAINING_GROUPS.filter(group=>group.kind==="age").map(group=>group.label),["3–5","6–8","9–12","13–17","18+"]);
 });
 
 test("legacy modality label is recognized without rewriting persisted history",()=>{
