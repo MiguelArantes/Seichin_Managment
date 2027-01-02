@@ -26,6 +26,14 @@ export const KARATE_GRADE_OPTIONS = Object.freeze([
  {value:"5/4",label:"5.º/4.º Kyu (intermédio)",colour:"Azul / Vermelho"}
 ]);
 export const DAN_GRADE_OPTIONS = Object.freeze(Array.from({length:10},(_,i)=>({value:String(i+1),label:(i+1)+"º Dan",colour:"Preto"})));
+// Adult Jiu-Jitsu belt colours observed at Seichin; stripe rules remain to be confirmed.
+export const JIU_JITSU_ADULT_BELT_OPTIONS = Object.freeze([
+ {value:"Branca",label:"Branca",colour:"#f5f5f2"},
+ {value:"Azul",label:"Azul",colour:"#2563eb"},
+ {value:"Roxa",label:"Roxa",colour:"#7e22ce"},
+ {value:"Castanha",label:"Castanha",colour:"#854d0e"},
+ {value:"Preta",label:"Preta",colour:"#171717"}
+]);
 export const GRADUATION_SYSTEMS = Object.freeze({
  Karate:Object.freeze({rankTypes:["Kyu","Dan"],supportsIntermediateRanks:true,requiresBeltColour:true}),
  "Jiu-Jitsu":Object.freeze({rankTypes:["Belt"],supportsStripes:true,requiresBeltColour:true}),
