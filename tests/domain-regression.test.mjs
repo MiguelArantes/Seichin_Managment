@@ -334,3 +334,22 @@ test("events are active within seven days before and after, future before that, 
  assert.deepEqual(groups.future.map(event=>event.id),["8"]);
  assert.deepEqual(groups.archived.map(event=>event.id),["-8"]);
 });
+
+
+test("attendance roster filters independently by each selected class group", async () => {
+  const { attendanceRoster } = await import("../src/domain/attendance-rules.js");
+  const schedules = [
+    { id: "adult", modality: "Karate", group: "13+" },
+    { id: "kata", modality: "Karate", group: "Kata" },
+    { id: "kumite", modality: "Karate", group: "Kumite" }
+  ];
+  const students = [
+    { id: "both", name: "Ana", modalities: ["Karate"], classIds: ["adult", "kata", "kumite"] },
+    { id: "kata-only", name: "Bruno", modalities: ["Karate"], classIds: ["kata"] },
+    { id: "kumite-only", name: "Carla", modalities: ["Karate"], classIds: ["kumite"] },
+    { id: "other-modality", name: "Duarte", modalities: ["Jiu-Jitsu"], classIds: ["adult"] }
+  ];
+  assert.deepEqual(attendanceRoster(students, "Karate", "", schedules, "13+").regular.map(s => s.id), ["both"]);
+  assert.deepEqual(attendanceRoster(students, "Karate", "", schedules, "Kata").regular.map(s => s.id), ["both", "kata-only"]);
+  assert.deepEqual(attendanceRoster(students, "Karate", "", schedules, "Kumite").regular.map(s => s.id), ["both", "kumite-only"]);
+});
