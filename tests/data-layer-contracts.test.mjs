@@ -143,3 +143,30 @@ test("sync conflicts retain local and remote snapshots in local metadata",async(
  assert.match(sync,/type:"sync-conflict"/);
  assert.match(sync,/await repository\.put\("meta"/);
 });
+
+
+test("sync conflict resolution offers local and shared versions and preserves the chosen one",async()=>{
+ const sync=await source("../src/integrations/google/sync.js");
+ const core=await source("../src/data/repository-core.js");
+ const management=await source("../src/app/views/management.js");
+ const handlers=await source("../src/app/views/bind-management-sync.js");
+ assert.match(sync,/export async function resolveSyncConflict\(/);
+ assert.match(sync,/choice==="local"/);
+ assert.match(sync,/repository\.requeuePendingChange\(local\)/);
+ assert.match(sync,/choice==="remote"/);
+ assert.match(sync,/repository\.discardPendingChange\(table,recordId\)/);
+ assert.match(sync,/repository\.deleteLocalMeta\(conflictId\)/);
+ assert.match(core,/export async function requeuePendingChange\(/);
+ assert.match(core,/export async function discardPendingChange\(/);
+ assert.match(core,/export async function deleteLocalMeta\(/);
+ assert.match(management,/data-resolve-sync-conflict="local"/);
+ assert.match(management,/data-resolve-sync-conflict="remote"/);
+ assert.match(handlers,/resolveSyncConflict\(db,conflictId,choice\)/);
+});
+
+test("requeueing a local conflict updates local record and queue in one transaction",async()=>{
+ const core=await source("../src/data/repository-core.js");
+ assert.match(core,/db\.transaction\(\[item\.table,QUEUE\],"readwrite"\)/);
+ assert.match(core,/tx\.objectStore\(item\.table\)\.put\(change\.payload\)/);
+ assert.match(core,/tx\.objectStore\(QUEUE\)\.put\(change\)/);
+});
