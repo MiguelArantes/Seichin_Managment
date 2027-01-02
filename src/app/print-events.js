@@ -35,7 +35,7 @@ export async function printEventRoster(eventId){
  html,body{width:100%;max-width:100%;margin:0;padding:0;overflow:visible}
  body{font-family:Arial,Helvetica,sans-serif;color:#24211d;font-size:10pt;background:#fff}
  .masthead{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:0 0 10px;border-bottom:3px solid #b49351;break-inside:avoid;page-break-inside:avoid}
- .logo{display:block;width:68px;height:auto;max-width:68px;max-height:68px;object-fit:contain;object-position:center;flex:0 0 auto;align-self:center;overflow:visible;border:0;clip-path:none}
+ .logo{display:block;width:64px;height:auto;max-width:64px;max-height:none;object-fit:contain;object-position:center;flex:0 0 64px;align-self:center;overflow:visible;border:0;clip-path:none}
  .brand-copy{min-width:0;flex:1}
  .brand{font-size:10pt;letter-spacing:3px;font-weight:800;color:#28231c;margin:0 0 5px}
  .document-label{font-size:8pt;letter-spacing:1.6px;text-transform:uppercase;color:#9a7a3d;font-weight:700}
