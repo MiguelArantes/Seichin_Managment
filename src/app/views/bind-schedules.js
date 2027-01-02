@@ -1,5 +1,6 @@
 import * as db from "../../data/repository.js";
 import {saveSchedule} from "../../domain/dojo.js";
+import {trainingGroupsForModality} from "../../domain/training-catalog.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
@@ -59,6 +60,11 @@ export function bindScheduleHandlers(root,{render}){
   });
  });
  $("#cancel-schedule-edit",root)?.addEventListener("click",()=>resetScheduleEditor(root));
+ $("#schedule-modality",root)?.addEventListener("change",event=>{
+  const select=$("#schedule-group",root),groups=trainingGroupsForModality(event.target.value),previous=select.value;
+  select.innerHTML=groups.map(group=>"<option>"+group+"</option>").join("");
+  if(groups.includes(previous))select.value=previous;
+ });
  $("#schedule-form",root)?.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
