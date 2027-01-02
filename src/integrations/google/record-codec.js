@@ -1,6 +1,6 @@
 import {MODALITIES,AGE_GROUPS} from "../../domain/dojo-constants.js";
 export {MODALITIES};
-export const CLASS_TYPES=AGE_GROUPS;
+export const CLASS_TYPES=[...AGE_GROUPS,"Kata","Kumite"];
 export const modalityId=name=>"mod-"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export const classTypeId=label=>"tipo-"+String(label||"").replace(/[^0-9a-zA-Z]+/g,"-").toLowerCase().replace(/^-|-$/g,"");
 const rowUpdatedAt=row=>row.at(-1)||"";
@@ -17,7 +17,7 @@ export function serialize(table,record){
   case "attendance":return [record.id,value(record.studentId),modalityId(record.modality),classTypeId(record.group),value(record.date),value(record.scheduleId)];
   case "events":return [record.id,value(record.name),value(record.type),modalityId(record.modality),value(record.date),value(record.location),value(record.notes)];
   case "registrations":return [record.id,value(record.eventId),value(record.studentId),record.present===true,value(record.weightKg)];
-  case "graduations":return [record.id,value(record.studentId),modalityId(record.modality),value(record.catalogueGraduationId),value(record.belt),value(record.date),value(record.notes)];
+  case "graduations":return [record.id,value(record.studentId),modalityId(record.modality),value(record.catalogueGraduationId),value(record.belt),value(record.date),value(record.notes),value(record.rankType),value(record.rankValue),value(record.beltColour)];
   case "debts":return [record.id,value(record.studentId),value(record.kind),value(record.period),Number(record.amount)||0,Number(record.paid)||0,value(record.status),value(record.createdAt)];
   case "payments":return [record.id,value(record.studentId),value(record.kind),value(record.period),Number(record.amount)||0,value(record.note),value(record.date),value(record.method),record.invoiceIssued===true,value(record.invoiceNumber)];
   case "schedules":return [record.id,value(record.day),value(record.time),modalityId(record.modality),classTypeId(record.group),value(record.name),value(record.teacher)];
@@ -40,7 +40,7 @@ export function deserialize(table,row){
   case "attendance":return {id,studentId:value(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||value(row[2]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[3])||value(row[3]),date:value(row[4]),scheduleId:value(row[5]),updatedAt:rowUpdatedAt(row)};
   case "events":return {id,name:value(row[1]),type:value(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||value(row[3]),date:value(row[4]),location:value(row[5]),notes:value(row[6]),updatedAt:rowUpdatedAt(row)};
   case "registrations":return {id,eventId:value(row[1]),studentId:value(row[2]),present:String(row[3]).toLowerCase()==="true",weightKg:value(row[4]),updatedAt:rowUpdatedAt(row)};
-  case "graduations":return {id,studentId:value(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||value(row[2]),catalogueGraduationId:value(row[3]),belt:value(row[4]),date:value(row[5]),notes:value(row[6]),updatedAt:rowUpdatedAt(row)};
+  case "graduations":return {id,studentId:value(row[1]),modality:MODALITIES.find(m=>modalityId(m)===row[2])||value(row[2]),catalogueGraduationId:value(row[3]),belt:value(row[4]),date:value(row[5]),notes:value(row[6]),rankType:value(row[7]),rankValue:value(row[8]),beltColour:value(row[9]),updatedAt:rowUpdatedAt(row)};
   case "debts":return {id,studentId:value(row[1]),kind:value(row[2]),period:value(row[3]),amount:Number(row[4])||0,paid:Number(row[5])||0,status:value(row[6]),createdAt:value(row[7]),updatedAt:rowUpdatedAt(row)};
   case "payments":return {id,studentId:value(row[1]),kind:value(row[2]),period:value(row[3]),amount:Number(row[4])||0,note:value(row[5]),date:value(row[6]),method:value(row[7]),invoiceIssued:String(row[8]).toLowerCase()==="true",invoiceNumber:value(row[9]),updatedAt:rowUpdatedAt(row)};
   case "schedules":return {id,day:value(row[1]),time:value(row[2]),modality:MODALITIES.find(m=>modalityId(m)===row[3])||value(row[3]),group:CLASS_TYPES.find(t=>classTypeId(t)===row[4])||value(row[4]),name:value(row[5]),teacher:value(row[6]),updatedAt:rowUpdatedAt(row)};
