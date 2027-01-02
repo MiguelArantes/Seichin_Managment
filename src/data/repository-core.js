@@ -111,9 +111,9 @@ export async function requeuePendingChange(item){
  if(access?.accessRole==="reader")throw new Error("A tua conta tem acesso só de leitura.");
  const now=new Date().toISOString();
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction(QUEUE,"readwrite");
+  const tx=db.transaction([item.table,QUEUE],"readwrite");
   const change={...item,id:item.table+":"+item.recordId,changeId:uuid(),updatedAt:now};
-  if(change.operation!=="delete"&&change.payload)change.payload={...change.payload,updatedAt:now};
+  if(change.operation!=="delete"&&change.payload){change.payload={...change.payload,updatedAt:now};tx.objectStore(item.table).put(change.payload);}
   tx.objectStore(QUEUE).put(change);
   tx.oncomplete=()=>{changed();resolve(change);};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });
