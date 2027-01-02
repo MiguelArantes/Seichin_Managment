@@ -101,6 +101,23 @@ export async function discardPendingChange(table,id){
   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });
 }
+export async function applyResolvedRemote(table,id,record,deleted,expectedChangeId){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction([table,QUEUE],"readwrite"),queue=tx.objectStore(QUEUE),request=queue.get(table+":"+id);
+  let conflict=false;
+  request.onsuccess=()=>{
+   const current=request.result;
+   if(current&&current.changeId!==expectedChangeId){conflict=true;tx.abort();return;}
+   if(current)queue.delete(current.id);
+   if(deleted)tx.objectStore(table).delete(id);
+   else tx.objectStore(table).put(record);
+  };
+  tx.oncomplete=()=>{changed();resolve(true);};
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(conflict?new Error("Este registo voltou a ser alterado desde que o conflito foi apresentado. Atualiza a página e resolve o conflito mais recente."):tx.error);
+ });
+}
 export async function requeuePendingChange(item){
  if(!item?.table||!item?.recordId)throw new Error("Alteração inválida para sincronização.");
  const db=await openDatabase();
