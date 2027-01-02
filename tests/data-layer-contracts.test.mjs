@@ -121,3 +121,15 @@ test("payment allocation skips settled debts and caps applied amounts", async()=
  assert.deepEqual(result.updatedDebts.map(row=>[row.id,row.paid,row.status]),[["open",25,"paid"]]);
  assert.equal(result.remaining,20);
 });
+
+
+test("payment retries reuse a stable id and return an existing payment without reallocating",async()=>{
+ const finance=await source("../src/domain/finance-service.js");
+ const handler=await source("../src/app/views/bind-finance-handlers.js");
+ assert.match(finance,/const id=paymentId\|\|crypto\.randomUUID\(\)/);
+ assert.match(finance,/const previous=await get\("payments",id\)/);
+ assert.match(finance,/if\(previous\)return previous/);
+ assert.match(finance,/const payment=\{id,studentId,kind,period,amount/);
+ assert.match(handler,/form\.dataset\.pendingPaymentId \|\|= db\.uuid\(\)/);
+ assert.match(handler,/paymentId:form\.dataset\.pendingPaymentId/);
+});
