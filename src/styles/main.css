@@ -115,3 +115,6 @@ footer{position:static!important;padding:12px 14px!important;margin:0!important;
 
 /* Separação entre o filtro de eventos e a primeira secção. */
 .event-section{margin-top:20px}
+
+/* O logótipo é apresentado sem recorte, máscara ou decoração. */
+.topbar .dojo-logo{object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;background:transparent!important;}
