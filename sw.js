@@ -1,4 +1,4 @@
-const CACHE_NAME="seichin-dojo-shell-v45";
+const CACHE_NAME="seichin-dojo-shell-v46";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./assets/seichin-logo.webp","./assets/icon-192.png","./assets/icon-512.png","./src/styles/main.css","./src/app/main.js","./src/app/shell.js","./src/app/print-roster.js","./src/app/print-events.js","./src/data/repository.js","./src/domain/dojo.js","./src/integrations/google/client.js","./src/integrations/google/sync.js"];
 const APP_ROOT=new URL(self.registration.scope).pathname;
 const NETWORK_FIRST=url=>url.pathname===APP_ROOT||url.pathname.endsWith("/index.html")||(url.pathname.startsWith(APP_ROOT+"src/")&&(url.pathname.endsWith(".js")||url.pathname.endsWith(".css")));
