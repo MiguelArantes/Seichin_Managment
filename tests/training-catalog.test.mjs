@@ -41,7 +41,12 @@ test("IOGKF-style Okinawan Goju-Ryu reference progression is explicit and config
  assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="8").colour,"Amarelo");
  assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="6").colour,"Verde");
  assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="1").colour,"Castanho");
- assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="6/5"));
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="9/8"&&item.colour==="Branco / Amarelo"));
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="8/7"&&item.colour==="Amarelo / Laranja"));
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="7/6"&&item.colour==="Laranja / Verde"));
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="6/5"&&item.colour==="Verde / Azul"));
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="5/4"&&item.colour==="Azul / Vermelho"));
+ assert.equal(karateSuggestedColour("Kyu","4"),"Vermelho");
  assert.equal(DAN_GRADE_OPTIONS[0].colour,"Preto");
  assert.equal(karateSuggestedColour("Dan","1"),"Preto");
 });
