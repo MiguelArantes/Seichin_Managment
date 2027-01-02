@@ -1,4 +1,3 @@
-import {AGE_GROUPS} from "./dojo-constants.js";
 
 /**
  * Training taxonomy kept separate from student age bands.
@@ -10,8 +9,9 @@ export const LEGACY_MODALITY_LABELS = Object.freeze({
  "Defesa Pessoal": "MMA"
 });
 
-const ageGroups = AGE_GROUPS
- .filter(label => !["13+","Todos"].includes(label))
+const DEFAULT_AGE_GROUPS = ["3–5","6–9","9–12","13–17","18+"];
+
+const ageGroups = DEFAULT_AGE_GROUPS
  .map((label,index) => Object.freeze({
   id: "age-"+String(index+1),
   label,
