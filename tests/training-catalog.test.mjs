@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
  ACTIVE_MODALITIES,KARATE_GROUPS,trainingGroupsForModality,
- normalizeModalityLabel,GRADUATION_SYSTEMS,graduationLabel
+ normalizeModalityLabel,GRADUATION_SYSTEMS,graduationLabel,JIU_JITSU_ADULT_BELT_OPTIONS
 } from "../src/domain/training-catalog.js";
 
 test("active modality catalogue includes MMA and excludes retired label",()=>{
@@ -49,4 +49,9 @@ test("IOGKF-style Okinawan Goju-Ryu reference progression is explicit and config
  assert.equal(karateSuggestedColour("Kyu","4"),"Vermelho");
  assert.equal(DAN_GRADE_OPTIONS[0].colour,"Preto");
  assert.equal(karateSuggestedColour("Dan","1"),"Preto");
+});
+
+test("adult Jiu-Jitsu belt catalogue contains the five Seichin colours in progression order",()=>{
+ assert.deepEqual(JIU_JITSU_ADULT_BELT_OPTIONS.map(item=>item.value),["Branca","Azul","Roxa","Castanha","Preta"]);
+ assert.ok(JIU_JITSU_ADULT_BELT_OPTIONS.every(item=>item.label&&item.colour));
 });
