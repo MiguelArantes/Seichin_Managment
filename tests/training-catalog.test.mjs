@@ -33,3 +33,15 @@ test("graduation systems distinguish Karate Kyu/Dan, Jiu-Jitsu belt and MMA",()=
  assert.equal(graduationLabel({rankType:"Dan",rankNumber:2}),"2º Dan");
  assert.equal(graduationLabel({belt:"Azul"}),"Azul");
 });
+
+test("IOGKF-style Okinawan Goju-Ryu reference progression is explicit and configurable",()=>{
+ const {IOGKF_KYU_PROGRESS,KARATE_GRADE_OPTIONS,DAN_GRADE_OPTIONS,karateSuggestedColour}=await import("../src/domain/training-catalog.js");
+ assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="10").colour,"Branco");
+ assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="9").colour,"Branco");
+ assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="8").colour,"Amarelo");
+ assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="6").colour,"Verde");
+ assert.equal(IOGKF_KYU_PROGRESS.find(item=>item.value==="1").colour,"Castanho");
+ assert.ok(KARATE_GRADE_OPTIONS.some(item=>item.value==="6/5"));
+ assert.equal(DAN_GRADE_OPTIONS[0].colour,"Preto");
+ assert.equal(karateSuggestedColour("Dan","1"),"Preto");
+});
