@@ -1,6 +1,7 @@
 import * as db from "../../data/repository.js";
 import {escapeHtml as esc} from "../utils.js";
 import {money,datePT} from "../../domain/dojo.js";
+import {normalizeModalityLabel} from "../../domain/training-catalog.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
@@ -15,7 +16,7 @@ export async function openStudentProfile(id){
  const studentEnrollments=enrollments.filter(x=>x.studentId===id).sort((a,b)=>(b.effectiveDate||"").localeCompare(a.effectiveDate||""));
  const section=(title,body)=>'<section class="profile-section"><h3>'+title+'</h3>'+body+'</section>';
  const lines=(items,fn,empty)=>items.length?items.map(fn).join(""):'<p class="empty">'+empty+'</p>';
- $("#student-profile-content").innerHTML='<div class="profile-summary"><strong>'+esc(student.name)+'</strong><p>'+esc((student.modalities||[]).join(" · ")||"Sem modalidade")+' · '+(student.status==="inactive"?"Inativo":"Ativo")+'</p></div>'+
+ $("#student-profile-content").innerHTML='<div class="profile-summary"><strong>'+esc(student.name)+'</strong><p>'+esc((student.modalities||[]).map(normalizeModalityLabel).join(" · ")||"Sem modalidade")+' · '+(student.status==="inactive"?"Inativo":"Ativo")+'</p></div>'+
  section("Dados pessoais",'<p>Nascimento: '+datePT(student.birthDate)+'<br>Telefone: '+esc(student.phone1||"—")+(student.phone2?" / "+esc(student.phone2):"")+'<br>Email: '+esc(student.email1||"—")+(student.email2?" / "+esc(student.email2):"")+'</p><p>N.º associado geral: '+esc(student.memberNumber||"—")+'</p>')+
  section("Números de associação e federação",'<p>Karate — associado: '+esc(student.karateAssociationNumber||"—")+' · Federação: '+esc(student.karateFederationNumber||"—")+'<br>Jiu-Jitsu — associado: '+esc(student.jiuJitsuAssociationNumber||"—")+' · Federação: '+esc(student.jiuJitsuFederationNumber||"—")+"</p>")+
  section("Turmas habituais",'<p>'+((student.classIds||[]).map(id=>{const x=schedules.find(row=>row.id===id);return x?esc(x.day)+" · "+esc(x.time)+" · "+esc(x.modality)+" · "+esc(x.group)+" · "+esc(x.name||"Turma"):"";}).filter(Boolean).join("<br>")||"Sem turmas habituais associadas.")+"</p>")+
@@ -33,7 +34,7 @@ export async function openStudentProfile(id){
 export async function openStudent(student=null){
  const dialog=$("#student-dialog"),form=$("#student-form");
  form.reset();$("#student-dialog-title").textContent=student?"Editar aluno":"Novo aluno";
- if(student){for(const [key,value] of Object.entries(student))if(form.elements[key])form.elements[key].value=value;form.elements.id.value=student.id;form.querySelectorAll('[name="modalities"]').forEach(control=>control.checked=(student.modalities||[]).includes(control.value));}
+ if(student){for(const [key,value] of Object.entries(student))if(form.elements[key])form.elements[key].value=value;form.elements.id.value=student.id;form.querySelectorAll('[name="modalities"]').forEach(control=>control.checked=(student.modalities||[]).some(value=>normalizeModalityLabel(value)===control.value));}
  const schedules=await db.all("schedules");
  $("#student-schedule-options").innerHTML=schedules.length?schedules.sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)).map(row=>'<label class="check"><input type="checkbox" name="classIds" value="'+esc(row.id)+'" '+((student?.classIds||[]).includes(row.id)?"checked":"")+"> "+esc(row.day)+" · "+esc(row.time)+" · "+esc(row.modality)+" · "+esc(row.group)+" · "+esc(row.name||"Turma")+"</label>").join(""):'<p class="empty">Cria primeiro os horários no separador Horários.</p>';
  dialog.showModal();

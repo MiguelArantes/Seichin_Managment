@@ -37,8 +37,10 @@ async function seedInitial(spreadsheetId,repository){
    const last=(current.values||[]).length;
    if(last>1)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A2:ZZ")}:clear`,{method:"POST",body:JSON.stringify({})});
    if(rows.length)await api(sheetUrl(spreadsheetId,name,"A2")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
-  }else if((current.values||[]).length<=1&&rows.length){
-   await api(sheetUrl(spreadsheetId,name,"A2")+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:rows})});
+  }else{
+   const existingIds=new Set((current.values||[]).slice(1).map(row=>row[0]).filter(Boolean));
+   const missing=rows.filter(row=>!existingIds.has(row[0]));
+   if(missing.length)await api(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${enc(name+"!A:ZZ")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:"POST",body:JSON.stringify({values:missing})});
   }
  }
 }

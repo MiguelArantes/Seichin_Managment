@@ -1,13 +1,14 @@
 import {all} from "../data/repository.js";
 import {activeOnDate} from "./enrollment-rules.js";
 import {MODALITIES} from "./dojo-constants.js";
+import {GRADUATION_SYSTEMS} from "./training-catalog.js";
 
 export async function dashboardData(){
  const [students,attendance]=await Promise.all([all("students"),all("attendance")]);
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
  const active=student=>student.status!=="inactive"&&student.status!=="deleted";
  return {total:students.length,modalities:MODALITIES.map(modality=>{
-  const enrolled=students.filter(student=>active(student)&&student.modalities?.includes(modality));
+  const enrolled=students.filter(student=>active(student)&&(student.modalities||[]).some(value=>(value==="Defesa Pessoal"?"MMA":value)===modality));
   const ids=new Set(attendance.filter(row=>row.modality===modality&&new Date(row.date+"T00:00:00")>=cutoff).map(row=>row.studentId));
   return {name:modality,active:enrolled.filter(student=>ids.has(student.id)).length,enrolled:enrolled.length};
  })};
@@ -15,7 +16,7 @@ export async function dashboardData(){
 
 export async function graduationAlerts(now=new Date()){
  const [students,graduations]=await Promise.all([all("students"),all("graduations")]);
- return students.filter(student=>student.status!=="inactive"&&student.status!=="deleted").flatMap(student=>(student.modalities||[]).filter(modality=>modality!=="Defesa Pessoal").map(modality=>{
+ return students.filter(student=>student.status!=="inactive"&&student.status!=="deleted").flatMap(student=>(student.modalities||[]).filter(modality=>GRADUATION_SYSTEMS[modality==="Defesa Pessoal"?"MMA":modality]?.rankTypes?.length && modality!=="Defesa Pessoal").map(modality=>{
   const latest=graduations.filter(row=>row.studentId===student.id&&row.modality===modality).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const base=latest?.date||student.enrollmentDate||student.joinDate||student.createdAt?.slice(0,10);
   if(!base)return null;

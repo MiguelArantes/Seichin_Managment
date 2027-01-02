@@ -1,5 +1,6 @@
 import * as db from "../../data/repository.js";
 import {saveSchedule} from "../../domain/dojo.js";
+import {trainingGroupsForModality} from "../../domain/training-catalog.js";
 
 const $=(selector,root=document)=>root.querySelector(selector);
 
@@ -8,6 +9,8 @@ function openScheduleEditor(button,root){
  return rowPromise.then(row=>{
   const form=$("#schedule-form",root);
   if(!row||!form)return;
+  form.elements.modality.value=row.modality;
+  form.elements.modality.dispatchEvent(new Event("change"));
   for(const [key,value] of Object.entries(row)){
    if(form.elements[key])form.elements[key].value=value;
   }
@@ -59,6 +62,11 @@ export function bindScheduleHandlers(root,{render}){
   });
  });
  $("#cancel-schedule-edit",root)?.addEventListener("click",()=>resetScheduleEditor(root));
+ $("#schedule-modality",root)?.addEventListener("change",event=>{
+  const select=$("#schedule-group",root),groups=trainingGroupsForModality(event.target.value),previous=select.value;
+  select.innerHTML=groups.map(group=>"<option>"+group+"</option>").join("");
+  if(groups.includes(previous))select.value=previous;
+ });
  $("#schedule-form",root)?.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
